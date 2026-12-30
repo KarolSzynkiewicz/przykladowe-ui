@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale">
+<head>
+<meta charset="utf-8">
+<title>Chrono — Ewidencja Godzin Zespołu · Widok Miesięczny</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+:root{
+  --txt:#eef1fb;--mut:#8b93ad;--dim:#5d6683;--pur:#a78bfa;--pur2:#7c5cff;
+  --grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;--cyn:#38bdf8;
+  --sans:'Inter','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+  --mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:0;top:0;width:1920px;height:1080px;
+  transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+  background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%);
+}
+html:not(.js-on) #stage,html.nojs-scale #stage{
+  left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));
+  transform-origin:center center;
+}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{
+  position:absolute;inset:0;z-index:40;display:block;
+  background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%);
+}
+html.js-on #poster{display:none!important}
+#poster .msg{
+  position:absolute;left:0;right:0;bottom:76px;text-align:center;
+  font-family:var(--mono);font-size:23px;letter-spacing:.04em;color:#e2e7fb;
+}
+#poster .msg span{font-size:17px;color:#8b93ad;display:block;margin-top:6px}
+
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{
+  position:absolute;inset:-100px;
+  background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);
+}
+.blob{position:absolute;border-radius:50%;filter:blur(95px);pointer-events:none}
+#b1{width:920px;height:920px;background:radial-gradient(circle,rgba(124,92,255,.44),transparent 65%)}
+#b2{width:820px;height:820px;background:radial-gradient(circle,rgba(56,120,255,.30),transparent 65%)}
+#b3{width:620px;height:620px;background:radial-gradient(circle,rgba(52,211,153,.13),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none;z-index:35}
+
+/* HUD & Footers */
+#hud{position:absolute;left:130px;right:130px;top:36px;display:flex;align-items:center;justify-content:space-between;z-index:20;opacity:0}
+.hleft{display:flex;align-items:center;gap:15px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hsep{color:#5d6683;font-family:var(--mono);font-size:15px}
+.hmod{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;color:#9aa3be;text-transform:uppercase}
+.hrole{font-family:var(--mono);font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:#c4b5fd;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.38);padding:5px 13px;border-radius:999px}
+.hdate{font-family:var(--mono);font-size:14px;color:#aeb6d1;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.18);padding:6px 14px;border-radius:999px}
+#lab1{position:absolute;left:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#6c7494;letter-spacing:.08em;z-index:25}
+#lab2{position:absolute;right:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#8b93ad;letter-spacing:.08em;z-index:25}
+
+/* Typography & Captions */
+.lbl{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#7a84a8}
+.cap{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none;z-index:15}
+.kick{position:absolute;left:130px;top:94px}
+.h2{position:absolute;left:130px;top:118px;font-size:48px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.gradp{background:linear-gradient(100deg,#dfd4ff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradg{background:linear-gradient(100deg,#a7f3d0,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grada{background:linear-gradient(100deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exm{display:inline-flex;align-items:center;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#aeb6d1;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.22);padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+/* Glass containers */
+.glass{
+  background:linear-gradient(160deg,rgba(24,32,58,.86),rgba(12,17,33,.84));
+  border:1px solid rgba(160,170,230,.19);
+  border-radius:24px;
+  box-shadow:0 28px 80px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.panel{position:absolute;left:130px;top:206px;width:1660px;height:786px;padding:24px 28px;display:flex;flex-direction:column}
+
+/* App Header & Toolbar */
+.app-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(160,170,230,.14)}
+.app-title-wrap{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+.app-title{font-size:25px;font-weight:800;letter-spacing:-.025em;color:#f4f6ff;white-space:nowrap}
+.proj-pill{
+  font-family:var(--mono);font-size:12.5px;font-weight:600;color:#cbd5f5;
+  background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.32);
+  padding:5px 12px;border-radius:999px;white-space:nowrap;
+}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;margin-bottom:14px}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-right{display:flex;align-items:center;gap:12px}
+
+.month-nav{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.18);
+  border-radius:14px;padding:5px 8px;
+}
+.mbtn{
+  font-size:13px;font-weight:600;color:#cfd6ee;background:rgba(255,255,255,.06);
+  border:1px solid rgba(160,170,230,.18);border-radius:9px;padding:7px 12px;white-space:nowrap;
+}
+.mcurr{font-family:var(--mono);font-size:14px;font-weight:700;color:#fff;padding:0 10px;white-space:nowrap}
+
+.layer-box{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.2);
+  border-radius:14px;padding:5px 8px 5px 14px;
+}
+.layer-lbl{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8b93ad;white-space:nowrap}
+.seg{display:flex;gap:6px}
+.seg-btn{
+  font-size:14px;font-weight:700;color:#9aa3be;padding:8px 16px;border-radius:10px;
+  border:1px solid transparent;transition:all .22s;white-space:nowrap;
+}
+.seg-btn.active-ours{background:rgba(96,165,250,.22);border-color:rgba(96,165,250,.55);color:#e0f2fe}
+.seg-btn.active-client{background:rgba(124,92,255,.28);border-color:rgba(167,139,250,.68);color:#f3e8ff;box-shadow:0 0 22px rgba(124,92,255,.25)}
+.seg-btn.hit{transform:scale(.95)}
+
+.save-btn{
+  font-size:14.5px;font-weight:700;color:#fff;padding:10px 20px;border-radius:12px;
+  background:linear-gradient(135deg,#7c5cff,#6366f1);border:1px solid rgba(196,181,253,.45);
+  box-shadow:0 8px 24px rgba(124,92,255,.28);white-space:nowrap;transition:all .2s;
+}
+.save-btn.hit{transform:scale(.95);box-shadow:0 0 0 4px rgba(167,139,250,.35)}
+.save-btn.saved{background:linear-gradient(135deg,#10b981,#059669);border-color:rgba(110,231,183,.55);box-shadow:0 8px 24px rgba(16,185,129,.32)}
+
+/* Banners */
+.info-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 16px;border-radius:14px;margin-bottom:14px;
+  background:linear-gradient(90deg,rgba(124,92,255,.16),rgba(56,189,248,.10));
+  border:1px solid rgba(167,139,250,.42);color:#e4e8fb;font-size:15px;font-weight:600;
+  transition:opacity .3s,transform .3s;
+}
+.info-banner .ib-left{display:flex;align-items:center;gap:10px}
+.ib-dot{width:10px;height:10px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px rgba(167,139,250,.9);flex:none}
+.diff-pill{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:700;
+  padding:6px 13px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.24);color:#cbd5f5;
+}
+.diff-pill.warn{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.58);color:#fde68a}
+.diff-pill.ok{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.58);color:#a7f3d0}
+
+/* Monthly Grid */
+.grid-wrap{
+  flex:1;overflow:hidden;border-radius:16px;
+  border:1px solid rgba(160,170,230,.18);background:rgba(9,13,26,.72);
+  display:flex;flex-direction:column;
+}
+.tgrid{width:100%;border-collapse:collapse;table-layout:fixed;flex:1}
+.tgrid th,.tgrid td{
+  border-right:1px solid rgba(160,170,230,.1);border-bottom:1px solid rgba(160,170,230,.1);
+  text-align:center;vertical-align:middle;
+}
+.tgrid th:last-child,.tgrid td:last-child{border-right:0}
+.tgrid tr:last-child td{border-bottom:0}
+.tgrid thead th{
+  height:54px;background:rgba(255,255,255,.04);font-family:var(--mono);font-size:13px;font-weight:700;color:#9aa3be;
+}
+.tgrid thead th .dw{display:block;font-size:10.5px;font-weight:600;color:#687394;margin-top:2px}
+.tgrid thead th.wknd{background:rgba(124,92,255,.09);color:#b7a6ff}
+.tgrid thead th.fut{background:rgba(255,255,255,.02);color:#5c6582}
+.tgrid thead th.today{background:rgba(56,189,248,.14);color:#7dd3fc}
+.tgrid tbody td{height:84px;font-family:var(--mono);font-size:17px;font-weight:700;color:#e6ebfa;position:relative}
+.tgrid .col-p{width:210px;text-align:left;padding-left:18px;font-family:var(--sans);font-size:16px;font-weight:700;color:#f3f6ff;background:rgba(18,24,45,.88)}
+.tgrid .col-p .role{display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;color:#7f89ab;margin-top:3px}
+.tgrid .col-sum{width:104px;background:rgba(255,255,255,.035);font-size:16px;color:#c4b5fd}
+
+/* Cell States */
+.cell-wknd{background:rgba(124,92,255,.07);color:#5a6282;font-size:13px}
+.cell-unassigned{
+  background:repeating-linear-gradient(-45deg,rgba(148,163,184,.06) 0,rgba(148,163,184,.06) 6px,rgba(15,23,42,.2) 6px,rgba(15,23,42,.2) 12px);
+  color:#586280;font-size:12px;
+}
+.cell-future{
+  background:rgba(248,113,113,.045);color:#606884;font-size:13px;
+}
+.cell-ok{background:rgba(52,211,153,.05)}
+.cell-client-copy{background:rgba(124,92,255,.065);color:#e9e4ff}
+.cell-editing{
+  background:rgba(124,92,255,.28)!important;
+  box-shadow:inset 0 0 0 2.5px #a78bfa,0 0 24px rgba(124,92,255,.45);
+  color:#fff!important;
+}
+.cell-diff{
+  background:rgba(251,191,36,.19)!important;
+  box-shadow:inset 0 0 0 2px rgba(251,191,36,.85);
+  color:#fef3c7!important;
+}
+.cell-diff .csub{
+  display:block;font-size:10.5px;font-weight:700;color:#fbbf24;margin-top:3px;letter-spacing:.01em;
+}
+.cell-diff-tag{
+  position:absolute;left:50%;top:-34px;transform:translateX(-50%);
+  background:#1c1917;border:1.5px solid rgba(251,191,36,.75);color:#fde68a;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;
+  white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.6);z-index:10;pointer-events:none;
+}
+
+/* Legend Bar */
+.legend-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin-top:14px;padding:11px 16px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.14);
+}
+.leg-items{display:flex;align-items:center;gap:24px}
+.leg-item{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:#aeb6d1;white-space:nowrap}
+.sw{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid rgba(160,170,230,.28)}
+.sw.wknd{background:rgba(124,92,255,.22);border-color:rgba(167,139,250,.5)}
+.sw.unas{background:repeating-linear-gradient(-45deg,rgba(148,163,184,.25) 0,rgba(148,163,184,.25) 4px,rgba(15,23,42,.5) 4px,rgba(15,23,42,.5) 8px)}
+.sw.fut{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.45)}
+.sw.dif{background:rgba(251,191,36,.28);border-color:rgba(251,191,36,.85)}
+
+/* Scene 3: Split Consensus Layout */
+.s3-wrap{position:absolute;left:130px;top:206px;width:1660px;height:786px;display:flex;gap:24px}
+.s3-main{flex:1;padding:26px 28px;display:flex;flex-direction:column}
+.s3-side{width:520px;display:flex;flex-direction:column;gap:18px}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(160,170,230,.14);margin-bottom:18px}
+.sec-title{font-size:26px;font-weight:800;letter-spacing:-.025em;color:#f4f6ff}
+
+.ctable{width:100%;border-collapse:collapse;border-radius:16px;overflow:hidden;border:1px solid rgba(160,170,230,.18);background:rgba(9,13,26,.72)}
+.ctable th{
+  text-align:left;padding:15px 18px;font-family:var(--mono);font-size:13px;font-weight:700;
+  color:#9aa3be;background:rgba(255,255,255,.045);border-bottom:1px solid rgba(160,170,230,.16);
+}
+.ctable td{
+  padding:22px 18px;font-size:16.5px;font-weight:600;color:#eef1fb;
+  border-bottom:1px solid rgba(160,170,230,.12);vertical-align:middle;
+}
+.ctable tr:last-child td{border-bottom:0}
+.ctable tr.resolved td{background:rgba(52,211,153,.075)}
+.num-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-width:68px;
+  font-family:var(--mono);font-size:16px;font-weight:700;padding:7px 12px;border-radius:10px;
+}
+.num-ours{background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.4);color:#bae6fd}
+.num-client{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.45);color:#fde68a}
+.cons-input{
+  display:inline-flex;align-items:center;justify-content:space-between;width:154px;
+  font-family:var(--mono);font-size:17px;font-weight:800;padding:9px 14px;border-radius:11px;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(160,170,230,.32);color:#9aa3be;
+  transition:all .25s;
+}
+.cons-input.typing{border-color:#a78bfa;background:rgba(124,92,255,.18);color:#fff;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.cons-input.done{border-color:rgba(52,211,153,.7);background:rgba(52,211,153,.16);color:#a7f3d0}
+
+.s3-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.cons-note{font-size:15px;color:#aeb6d1;display:flex;align-items:center;gap:10px}
+.resolved-banner{
+  margin-top:24px;padding:18px 22px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(52,211,153,.09));
+  border:1.5px solid rgba(52,211,153,.58);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  opacity:0;transform:translateY(14px);
+}
+.rb-title{font-size:18px;font-weight:800;color:#d1fae5}
+.rb-sub{font-family:var(--mono);font-size:13px;color:#6ee7b7;margin-top:4px}
+
+.layer-card{padding:22px 24px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+.lc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lc-name{font-size:17px;font-weight:800;color:#f3f6ff;white-space:nowrap}
+.lc-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.lc-badge.b{background:rgba(96,165,250,.16);border:1px solid rgba(96,165,250,.45);color:#bae6fd}
+.lc-badge.a{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.45);color:#fde68a}
+.lc-badge.g{background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.52);color:#a7f3d0}
+.lc-badge.m{background:rgba(255,255,255,.07);border:1px solid rgba(160,170,230,.24);color:#9aa3be}
+.lc-rows{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.lc-row{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:14px;color:#cbd5f5;
+  padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);
+}
+.lc-row strong{color:#fff}
+.lc-desc{font-size:13.5px;color:#8b93ad;line-height:1.4}
+.layer-card.hi-grn{border-color:rgba(52,211,153,.62);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 30px rgba(52,211,153,.16)}
+
+/* Scene 4: Benefits & End Card */
+.bwrap{position:absolute;left:130px;right:130px;top:248px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.bcard{padding:34px 32px;display:flex;flex-direction:column;gap:16px;min-height:460px}
+.bicon{
+  width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:rgba(124,92,255,.18);border:1px solid rgba(167,139,250,.4);color:#d8ccff;
+}
+.bicon.b{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#bae6fd}
+.bicon.g{background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.45);color:#a7f3d0}
+.brole{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a78bfa}
+.btitle{font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#f5f7ff}
+.btext{font-size:18px;line-height:1.55;color:#aeb6d1}
+.bfoot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(160,170,230,.14);font-family:var(--mono);font-size:13px;color:#8b93ad}
+
+/* Animated Pointer & Ripple */
+#ptr{
+  position:absolute;width:30px;height:30px;z-index:32;pointer-events:none;display:none;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.65));
+}
+#ripple{
+  position:absolute;width:64px;height:64px;margin-left:-32px;margin-top:-32px;border-radius:50%;
+  border:2.5px solid rgba(196,181,253,.9);background:rgba(124,92,255,.22);
+  z-index:31;pointer-events:none;display:none;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div class="blob" id="b3"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hleft">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#cg)" stroke="rgba(255,255,255,.28)"/>
+          <path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="cg" x1="2" y1="2" x2="26" y2="26"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+        </svg>
+        <span>Chrono</span>
+      </div>
+      <span class="hsep">·</span>
+      <span class="hmod">Ewidencja Godzin Zespołu – Widok Miesięczny</span>
+      <span class="hrole">Kierownik projektu · Rozliczenia</span>
+    </div>
+    <div class="hdate">wt 22.12.2026</div>
+  </div>
+
+  <div id="lab1">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+  <div id="lab2">DANE PRZYKŁADOWE · W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+
+  <div id="root">
+    <!-- Captions -->
+    <div class="cap" data-c="3.3,12.3">
+      <div class="lbl kick">01 · Warstwa godzin</div>
+      <div class="h2">Jeden widok miesięczny — <span class="gradp">„Nasze godziny” i „Wersja klienta”.</span></div>
+    </div>
+    <div class="cap" data-c="12.3,22.3">
+      <div class="lbl kick">02 · Wersja klienta</div>
+      <div class="h2">Nadpisujesz tylko różnice — <span class="grada">rozbieżności zapalają się od razu.</span></div>
+    </div>
+    <div class="cap" data-c="22.3,33.8">
+      <div class="lbl kick">03 · Niezgodności do wyjaśnienia</div>
+      <div class="h2">Zapisujesz konsensus — <span class="gradg">nasze wpisy zostają nietknięte.</span></div>
+    </div>
+
+    <!-- SCENE 0: HOOK (0.0 - 3.5s) -->
+    <div class="sc" id="s0">
+      <div class="abs" id="h0k" style="left:0;right:0;top:292px;text-align:center">
+        <span class="hrole" style="font-size:15px;padding:7px 18px">EWIDENCJA GODZIN ZESPOŁU · WIDOK MIESIĘCZNY</span>
+      </div>
+      <div class="abs" id="h1a" style="left:0;right:0;top:368px;text-align:center;font-size:88px;font-weight:800;letter-spacing:-.045em">Godziny brygady vs lista klienta</div>
+      <div class="abs" id="h1b" style="left:0;right:0;top:486px;text-align:center;font-size:74px;font-weight:800;letter-spacing:-.04em"><span class="gradp">koniec sporów na koniec miesiąca.</span></div>
+      <div class="abs" id="h1c" style="left:0;right:0;top:616px;text-align:center;font-size:24px;color:#aeb6d1">Warstwa „Nasze godziny”, „Wersja klienta” i „Konsensus po wyjaśnieniu z klientem” w jednym widoku.</div>
+    </div>
+
+    <!-- SCENE 1: WARSTWA GODZIN (3.2 - 12.5s) -->
+    <div class="sc" id="s1">
+      <div class="glass panel" data-a="3.2,22">
+        <div class="app-top">
+          <div class="app-title-wrap">
+            <div class="app-title">Ewidencja Godzin Zespołu – Widok Miesięczny</div>
+            <span class="proj-pill">Montaż linii · Gdańsk (przykład)</span>
+          </div>
+          <span class="exm">DANE PRZYKŁADOWE</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="tb-left">
+            <div class="month-nav">
+              <div class="mbtn">◀ Poprzedni miesiąc</div>
+              <div class="mcurr">Grudzień 2026</div>
+              <div class="mbtn">Następny miesiąc ▶</div>
+            </div>
+            <div class="layer-box">
+              <span class="layer-lbl">Warstwa godzin</span>
+              <div class="seg">
+                <div class="seg-btn active-ours" id="s1_ours">Nasze godziny</div>
+                <div class="seg-btn" id="s1_client">Wersja klienta</div>
+              </div>
+            </div>
+          </div>
+          <div class="tb-right">
+            <div class="save-btn">Zapisz zmiany</div>
+          </div>
+        </div>
+
+        <div class="info-banner" id="s1_banner" style="opacity:0;transform:translateY(-8px)">
+          <div class="ib-left">
+            <span class="ib-dot"></span>
+            <span>Startowo skopiowano nasze godziny. Nadpisujesz tylko rozbieżności z listą klienta — nasze wpisy zostają nietknięte.</span>
+          </div>
+          <span class="diff-pill">Warstwa: Wersja klienta</span>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="tgrid" id="s1_table">
+            <thead>
+              <tr>
+                <th class="col-p">Osoba</th>
+                <th>10<span class="dw">Cz</span></th>
+                <th>11<span class="dw">Pt</span></th>
+                <th class="wknd">12<span class="dw">Sb</span></th>
+                <th class="wknd">13<span class="dw">Nd</span></th>
+                <th>14<span class="dw">Pn</span></th>
+                <th>15<span class="dw">Wt</span></th>
+                <th>16<span class="dw">Śr</span></th>
+                <th>17<span class="dw">Cz</span></th>
+                <th>18<span class="dw">Pt</span></th>
+                <th class="wknd">19<span class="dw">Sb</span></th>
+                <th class="wknd">20<span class="dw">Nd</span></th>
+                <th>21<span class="dw">Pn</span></th>
+                <th class="today">22<span class="dw">Wt</span></th>
+                <th class="fut">23<span class="dw">Śr</span></th>
+                <th class="fut">24<span class="dw">Cz</span></th>
+                <th class="col-sum">Suma</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-p">Marek W.<span class="role">Monter · przykład</span></td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">10h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">74h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Tomasz N.<span class="role">Spawacz · przykład</span></td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">9h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">73h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Piotr S.<span class="role">Elektryk · przykład</span></td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">72h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Kamil R.<span class="role">Pomocnik · przykład</span></td>
+                <td class="cell-unassigned">—</td><td class="cell-unassigned">—</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-ok">8h</td><td class="cell-ok">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">56h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="legend-bar">
+          <div class="leg-items">
+            <div class="leg-item"><span class="sw wknd"></span>Weekend</div>
+            <div class="leg-item"><span class="sw unas"></span>Brak przypisania / poza okresem</div>
+            <div class="leg-item"><span class="sw fut"></span>Nie można wpisywać godzin na przyszłe dni</div>
+          </div>
+          <span class="mono" style="font-size:12.5px;color:#7f89ab">Dni 10–24.12.2026 (wycinek przykładowy)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 2: WERSJA KLIENTA + ROZBIEŻNOŚCI (12.2 - 22.5s) -->
+    <div class="sc" id="s2">
+      <div class="glass panel" data-a="12.2,18">
+        <div class="app-top">
+          <div class="app-title-wrap">
+            <div class="app-title">Ewidencja Godzin Zespołu – Widok Miesięczny</div>
+            <span class="proj-pill">Montaż linii · Gdańsk (przykład)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="diff-pill" id="s2_counter">Rozbieżność nasze ↔ klient: 0</span>
+            <span class="exm">DANE PRZYKŁADOWE</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tb-left">
+            <div class="month-nav">
+              <div class="mbtn">◀ Poprzedni miesiąc</div>
+              <div class="mcurr">Grudzień 2026</div>
+              <div class="mbtn">Następny miesiąc ▶</div>
+            </div>
+            <div class="layer-box">
+              <span class="layer-lbl">Warstwa godzin</span>
+              <div class="seg">
+                <div class="seg-btn">Nasze godziny</div>
+                <div class="seg-btn active-client">Wersja klienta</div>
+              </div>
+            </div>
+          </div>
+          <div class="tb-right">
+            <div class="save-btn" id="s2_save">Zapisz zmiany</div>
+          </div>
+        </div>
+
+        <div class="info-banner" style="opacity:1">
+          <div class="ib-left">
+            <span class="ib-dot"></span>
+            <span>Startowo skopiowano nasze godziny. Nadpisujesz tylko rozbieżności z listą klienta — nasze wpisy zostają nietknięte.</span>
+          </div>
+          <span class="diff-pill" id="s2_saved_tag" style="opacity:0">Zapisano · Niezgodności do wyjaśnienia: 2</span>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="tgrid">
+            <thead>
+              <tr>
+                <th class="col-p">Osoba</th>
+                <th>10<span class="dw">Cz</span></th>
+                <th>11<span class="dw">Pt</span></th>
+                <th class="wknd">12<span class="dw">Sb</span></th>
+                <th class="wknd">13<span class="dw">Nd</span></th>
+                <th>14<span class="dw">Pn</span></th>
+                <th>15<span class="dw">Wt</span></th>
+                <th>16<span class="dw">Śr</span></th>
+                <th>17<span class="dw">Cz</span></th>
+                <th>18<span class="dw">Pt</span></th>
+                <th class="wknd">19<span class="dw">Sb</span></th>
+                <th class="wknd">20<span class="dw">Nd</span></th>
+                <th>21<span class="dw">Pn</span></th>
+                <th class="today">22<span class="dw">Wt</span></th>
+                <th class="fut">23<span class="dw">Śr</span></th>
+                <th class="fut">24<span class="dw">Cz</span></th>
+                <th class="col-sum">Suma</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-p">Marek W.<span class="role">Monter · przykład</span></td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-client-copy" id="c_m16">
+                  <span id="c_m16_v">10h</span>
+                  <span class="csub" id="c_m16_s" style="display:none">10h ↔ 8h</span>
+                  </td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum" id="sum_m">74h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Tomasz N.<span class="role">Spawacz · przykład</span></td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-client-copy" id="c_t18">
+                  <span id="c_t18_v">9h</span>
+                  <span class="csub" id="c_t18_s" style="display:none">9h ↔ 8h</span>
+                  </td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum" id="sum_t">73h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Piotr S.<span class="role">Elektryk · przykład</span></td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">72h</td>
+              </tr>
+              <tr>
+                <td class="col-p">Kamil R.<span class="role">Pomocnik · przykład</span></td>
+                <td class="cell-unassigned">—</td><td class="cell-unassigned">—</td><td class="cell-wknd">—</td><td class="cell-wknd">—</td>
+                <td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-wknd">—</td><td class="cell-wknd">—</td><td class="cell-client-copy">8h</td><td class="cell-client-copy">8h</td>
+                <td class="cell-future">🔒</td><td class="cell-future">🔒</td>
+                <td class="col-sum">56h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="legend-bar">
+          <div class="leg-items">
+            <div class="leg-item"><span class="sw dif"></span>Rozbieżność nasze ↔ klient</div>
+            <div class="leg-item"><span class="sw wknd"></span>Weekend</div>
+            <div class="leg-item"><span class="sw unas"></span>Brak przypisania / poza okresem</div>
+            <div class="leg-item"><span class="sw fut"></span>Nie można wpisywać godzin na przyszłe dni</div>
+          </div>
+          <span class="mono" style="font-size:12.5px;color:#93c5fd">Nasze godziny: nietknięte</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: NIEZGODNOŚCI DO WYJAŚNIENIA I KONSENSUS (22.2 - 34.0s) -->
+    <div class="sc" id="s3">
+      <div class="s3-wrap" data-a="22.2,20">
+        <div class="glass s3-main">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Niezgodności do wyjaśnienia</div>
+              <div class="mono" style="font-size:13px;color:#8b93ad;margin-top:4px">Grudzień 2026 · Montaż linii · Gdańsk (przykład)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="diff-pill warn" id="s3_status">2 · Rozbieżność nasze ↔ klient</span>
+              <span class="exm">DANE PRZYKŁADOWE</span>
+            </div>
+          </div>
+
+          <table class="ctable">
+            <thead>
+              <tr>
+                <th style="width:22%">Osoba</th>
+                <th style="width:17%">Dzień</th>
+                <th style="width:17%">Deklarowane</th>
+                <th style="width:17%">Wg klienta</th>
+                <th style="width:27%">Ustalone (konsensus)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="row_c1">
+                <td><strong>Marek W.</strong><div class="mono" style="font-size:11.5px;color:#7f89ab;margin-top:3px">Monter · przykład</div></td>
+                <td class="mono" style="font-size:15px">16.12.2026</td>
+                <td><span class="num-pill num-ours">10 h</span></td>
+                <td><span class="num-pill num-client">8 h</span></td>
+                <td><div class="cons-input" id="in_c1"><span id="in_c1_v">—</span><span style="font-size:12px;opacity:.65">h</span></div></td>
+              </tr>
+              <tr id="row_c2">
+                <td><strong>Tomasz N.</strong><div class="mono" style="font-size:11.5px;color:#7f89ab;margin-top:3px">Spawacz · przykład</div></td>
+                <td class="mono" style="font-size:15px">18.12.2026</td>
+                <td><span class="num-pill num-ours">9 h</span></td>
+                <td><span class="num-pill num-client">8 h</span></td>
+                <td><div class="cons-input" id="in_c2"><span id="in_c2_v">—</span><span style="font-size:12px;opacity:.65">h</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="s3-actions">
+            <div class="cons-note" id="s3_note">
+              <span class="ib-dot" id="s3_ndot" style="background:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.8)"></span>
+              <span id="s3_ntxt">Wpisz ustalone godziny i zatwierdź konsensus po rozmowie z klientem.</span>
+            </div>
+            <div class="save-btn" id="s3_save">Zapisz konsensus</div>
+          </div>
+
+          <div class="resolved-banner" id="s3_resolved">
+            <div>
+              <div class="rb-title">Brak rozbieżności w tym miesiącu dla wybranego projektu.</div>
+              <div class="rb-sub">Status: Konsensus po wyjaśnieniu z klientem · Oryginalne wpisy „Nasze godziny” pozostały nietknięte.</div>
+            </div>
+            <span class="diff-pill ok">✓ Uzgodnione</span>
+          </div>
+        </div>
+
+        <div class="s3-side">
+          <div class="glass layer-card">
+            <div class="lc-top">
+              <div class="lc-name">Nasze godziny</div>
+              <span class="lc-badge b">Nietknięte</span>
+            </div>
+            <div class="lc-rows">
+              <div class="lc-row"><span>Marek W. · 16.12</span><strong>10 h</strong></div>
+              <div class="lc-row"><span>Tomasz N. · 18.12</span><strong>9 h</strong></div>
+            </div>
+            <div class="lc-desc">Oryginalne deklaracje brygady zostają bez zmian jako punkt odniesienia.</div>
+          </div>
+
+          <div class="glass layer-card">
+            <div class="lc-top">
+              <div class="lc-name">Wersja klienta</div>
+              <span class="lc-badge a">Lista klienta</span>
+            </div>
+            <div class="lc-rows">
+              <div class="lc-row"><span>Marek W. · 16.12</span><strong>8 h</strong></div>
+              <div class="lc-row"><span>Tomasz N. · 18.12</span><strong>8 h</strong></div>
+            </div>
+            <div class="lc-desc">Nadpisane wyłącznie sporne dni — reszta skopiowana automatycznie.</div>
+          </div>
+
+          <div class="glass layer-card" id="lc_cons">
+            <div class="lc-top">
+              <div class="lc-name">Ustalone (konsensus)</div>
+              <span class="lc-badge m" id="lc_cons_b">Do wyjaśnienia</span>
+            </div>
+            <div class="lc-rows">
+              <div class="lc-row"><span>Marek W. · 16.12</span><strong id="lc_v1">—</strong></div>
+              <div class="lc-row"><span>Tomasz N. · 18.12</span><strong id="lc_v2">—</strong></div>
+            </div>
+            <div class="lc-desc" id="lc_cons_d">Oczekuje na zapis po uzgodnieniu z klientem.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: BENEFITS + END CARD (33.8 - 42.0s) -->
+    <div class="sc" id="s4">
+      <div class="abs" id="s4k" style="left:130px;right:130px;top:116px">
+        <div class="lbl" style="margin-bottom:10px">CO ZYSKUJE ZESPÓŁ</div>
+        <div style="font-size:52px;font-weight:800;letter-spacing:-.035em">Przejrzyste uzgodnienie godzin <span class="gradg">bez nadpisywania historii.</span></div>
+      </div>
+
+      <div class="bwrap">
+        <div class="glass bcard" id="bc1">
+          <div class="bicon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+          </div>
+          <div class="brole">Kierownicy projektów</div>
+          <div class="btitle">Wszystkie różnice dzień po dniu w jednym widoku</div>
+          <div class="btext">Zestawiasz „Nasze godziny” z „Wersją klienta” na jednej siatce miesięcznej — bez ręcznego porównywania dwóch osobnych plików.</div>
+          <div class="bfoot">Rozbieżność nasze ↔ klient</div>
+        </div>
+
+        <div class="glass bcard" id="bc2">
+          <div class="bicon b">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="brole" style="color:#93c5fd">Koordynatorzy brygad</div>
+          <div class="btitle">Oryginalne wpisy zespołu zostają nietknięte</div>
+          <div class="btext">Warstwa klienta kopiuje startowo nasze godziny i nadpisuje tylko rozbieżności — deklaracje pracowników nie giną podczas korekt.</div>
+          <div class="bfoot">Warstwa godzin · Nasze godziny</div>
+        </div>
+
+        <div class="glass bcard" id="bc3">
+          <div class="bicon g">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="brole" style="color:#6ee7b7">Rozliczenia z klientem</div>
+          <div class="btitle">Czyste zamknięcie miesiąca ze śladem ustaleń</div>
+          <div class="btext">Panel „Niezgodności do wyjaśnienia” zbiera sporne dni w jednej tabeli i zapisuje „Konsensus po wyjaśnieniu z klientem”.</div>
+          <div class="bfoot">Ustalone (konsensus) · Zapisz konsensus</div>
+        </div>
+      </div>
+
+      <!-- End Card -->
+      <div class="abs" id="end_logo" style="left:0;right:0;top:370px;text-align:center;opacity:0">
+        <div style="display:inline-flex;align-items:center;gap:20px">
+          <svg width="68" height="68" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#cg2)" stroke="rgba(255,255,255,.32)"/>
+            <path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="cg2" x1="2" y1="2" x2="26" y2="26"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+          </svg>
+          <span style="font-size:84px;font-weight:800;letter-spacing:-.04em">Chrono <span class="gradp">· w systemie</span></span>
+        </div>
+      </div>
+      <div class="abs" id="end_sub" style="left:0;right:0;top:492px;text-align:center;font-size:30px;font-weight:600;color:#cfd6ee;opacity:0">
+        Ewidencja Godzin Zespołu – Widok Miesięczny
+      </div>
+      <div class="abs mono" id="end_meta" style="left:0;right:0;top:568px;text-align:center;font-size:16px;letter-spacing:.12em;color:#8b93ad;opacity:0">
+        DANE PRZYKŁADOWE · COMMIT bddf4017 · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE
+      </div>
+    </div>
+  </div>
+
+  <!-- NO-JS STATIC FALLBACK POSTER -->
+  <div id="poster">
+    <div style="position:absolute;left:130px;right:130px;top:42px;display:flex;align-items:center;justify-content:space-between">
+      <div class="hleft">
+        <div class="brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="#7c5cff"/>
+            <path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Chrono</span>
+        </div>
+        <span class="hsep">·</span>
+        <span class="hmod">Ewidencja Godzin Zespołu – Widok Miesięczny</span>
+      </div>
+      <div class="hdate">wt 22.12.2026</div>
+    </div>
+
+    <div class="glass" style="position:absolute;left:130px;top:140px;width:1660px;padding:34px 38px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+        <div>
+          <div class="lbl" style="color:#a78bfa;margin-bottom:8px">CHRONO · W SYSTEMIE · COMMIT bddf4017</div>
+          <div style="font-size:48px;font-weight:800;letter-spacing:-.035em">Ewidencja Godzin Zespołu – <span class="gradp">Widok Miesięczny</span></div>
+        </div>
+        <span class="exm">DANE PRZYKŁADOWE</span>
+      </div>
+
+      <div style="font-size:21px;color:#aeb6d1;margin-bottom:24px;line-height:1.45">
+        Zestawienie „Nasze godziny” i „Wersja klienta” w jednym widoku, wykrywanie „Rozbieżność nasze ↔ klient” oraz zapis „Ustalone (konsensus)” bez niszczenia oryginalnych wpisów brygady.
+      </div>
+
+      <table class="ctable" style="margin-bottom:22px">
+        <thead>
+          <tr><th>Osoba</th><th>Dzień</th><th>Deklarowane</th><th>Wg klienta</th><th>Ustalone (konsensus)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="resolved">
+            <td><strong>Marek W.</strong> (przykład)</td><td class="mono">16.12.2026</td>
+            <td><span class="num-pill num-ours">10 h</span></td><td><span class="num-pill num-client">8 h</span></td>
+            <td><span class="cons-input done" style="width:128px">9 h</span></td>
+          </tr>
+          <tr class="resolved">
+            <td><strong>Tomasz N.</strong> (przykład)</td><td class="mono">18.12.2026</td>
+            <td><span class="num-pill num-ours">9 h</span></td><td><span class="num-pill num-client">8 h</span></td>
+            <td><span class="cons-input done" style="width:128px">8,5 h</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <span class="diff-pill">Warstwa godzin: Nasze godziny / Wersja klienta</span>
+          <span class="diff-pill ok">Konsensus po wyjaśnieniu z klientem</span>
+        </div>
+        <span class="mono" style="font-size:13.5px;color:#86efac">Brak rozbieżności w tym miesiącu dla wybranego projektu.</span>
+      </div>
+    </div>
+
+    <div class="msg">Otwórz w Chrome lub Safari<span>aby odtworzyć animację</span></div>
+    <div class="abs mono" style="left:40px;bottom:22px;font-size:13.5px;color:#6c7494;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+    <div class="abs mono" style="right:40px;bottom:22px;font-size:13.5px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+  </div>
+
+  <div id="ripple"></div>
+  <svg id="ptr" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <path d="M5 3.5L22.5 13.5L14.5 15.8L11.8 23.5L5 3.5Z" fill="#fff" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+  <div id="vign"></div>
+</div>
+
+<script>
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v));
+const lin=x=>x;
+const eo=x=>1-Math.pow(1-x,4);
+const eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;
+const eback=x=>{const c=1.35;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+const TOTAL=42;
+const SCN=[['#s0',0,3.5],['#s1',3.2,12.5],['#s2',12.2,22.5],['#s3',22.2,34.0],['#s4',33.8,TOTAL]];
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const GC=$$('[data-c]').map(e=>({e,v:e.dataset.c.split(',').map(Number)}));
+
+function bpos(el){
+  const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;
+  return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5];
+}
+
+function render(t){
+  t=Math.max(0,Math.min(TOTAL,t));
+
+  // Ambient motion
+  $('#b1').style.transform='translate('+(1080+Math.sin(t*.34)*160)+'px,'+(-160+Math.cos(t*.27)*110)+'px)';
+  $('#b2').style.transform='translate('+(-220+Math.cos(t*.3)*140)+'px,'+(440+Math.sin(t*.25)*110)+'px)';
+  $('#b3').style.transform='translate('+(680+Math.sin(t*.46+1)*200)+'px,'+(320+Math.cos(t*.36)*130)+'px)';
+  $('#grid').style.transform='translate('+((t*10)%80)+'px,'+((t*5)%80)+'px)';
+
+  // HUD visibility (hidden during hook and final end card)
+  const hudIn=k(t,3.2,3.6,lin),hudOut=1-k(t,38.3,38.7,lin);
+  $('#hud').style.opacity=hudIn*hudOut;
+
+  // Scene crossfades
+  SCN.forEach(([id,a,b])=>{
+    const e=$(id);
+    const on=t>=a&&t<b;
+    e.style.display=on?'':'none';
+    if(on){
+      const fi=a===0?1:k(t,a,a+.32,lin);
+      e.style.opacity=fi*(b===TOTAL?1:1-k(t,b-.32,b,lin));
+    }
+  });
+
+  // Generic entrances
+  GA.forEach(({e,v})=>{
+    const p=k(t,v[0],v[0]+.6,eback);
+    e.style.opacity=clamp((t-v[0])/.28);
+    e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.98,1,p)+')';
+  });
+
+  // Captions
+  GC.forEach(({e,v})=>{
+    const o=k(t,v[0],v[0]+.35,lin)*(1-k(t,v[1]-.28,v[1],lin));
+    e.style.opacity=o;
+    e.style.transform='translateY('+((1-k(t,v[0],v[0]+.42))*10)+'px)';
+  });
+
+  // Scene 0: Hook
+  if(t<3.5){
+    const o=1-k(t,3.1,3.5,lin);
+    const p0=k(t,.1,.65,eback),p1=k(t,.3,.95,eback),p2=k(t,.85,1.5,eback),p3=k(t,1.4,2.0,eo);
+    $('#h0k').style.opacity=clamp((t-.1)/.3)*o;
+    $('#h0k').style.transform='translateY('+((1-p0)*18)+'px)';
+    $('#h1a').style.opacity=clamp((t-.3)/.32)*o;
+    $('#h1a').style.transform='translateY('+((1-p1)*28)+'px)';
+    $('#h1b').style.opacity=clamp((t-.85)/.35)*o;
+    $('#h1b').style.transform='translateY('+((1-p2)*28)+'px)';
+    $('#h1c').style.opacity=clamp((t-1.4)/.4)*o;
+    $('#h1c').style.transform='translateY('+((1-p3)*20)+'px)';
+  }
+
+  // Scene 1: Warstwa godzin (Nasze godziny -> Wersja klienta)
+  if(t>=3.2&&t<12.5){
+    const onClient=t>=8.1;
+    $('#s1_ours').classList.toggle('active-ours',!onClient);
+    $('#s1_client').classList.toggle('active-client',onClient);
+    $('#s1_client').classList.toggle('hit',t>=8.0&&t<8.28);
+
+    const bp=k(t,8.15,8.65,eback);
+    $('#s1_banner').style.opacity=onClient?clamp((t-8.15)/.25):0;
+    $('#s1_banner').style.transform='translateY('+((1-bp)*-10)+'px)';
+
+    $$('#s1_table tbody td.cell-ok, #s1_table tbody td.cell-client-copy').forEach(td=>{
+      td.classList.toggle('cell-client-copy',onClient);
+      td.classList.toggle('cell-ok',!onClient);
+    });
+  }
+
+  // Scene 2: Wersja klienta + 2 discrepancies + Zapisz zmiany
+  if(t>=12.2&&t<22.5){
+    const ed1=t>=13.9&&t<14.75,done1=t>=14.75;
+    const ed2=t>=16.7&&t<17.55,done2=t>=17.55;
+    const saved=t>=19.65;
+
+    const c1=$('#c_m16');
+    c1.classList.toggle('cell-editing',ed1);
+    c1.classList.toggle('cell-diff',done1);
+    $('#c_m16_v').textContent=done1?'8h':(ed1?'8h':'10h');
+    $('#c_m16_s').style.display=done1?'block':'none';
+    $('#sum_m').textContent=done1?'72h':'74h';
+
+    const c2=$('#c_t18');
+    c2.classList.toggle('cell-editing',ed2);
+    c2.classList.toggle('cell-diff',done2);
+    $('#c_t18_v').textContent=done2?'8h':(ed2?'8h':'9h');
+    $('#c_t18_s').style.display=done2?'block':'none';
+    $('#sum_t').textContent=done2?'72h':'73h';
+
+    const cnt=(done1?1:0)+(done2?1:0);
+    const cp=$('#s2_counter');
+    cp.textContent='Rozbieżność nasze ↔ klient: '+cnt;
+    cp.classList.toggle('warn',cnt>0);
+
+    $('#s2_save').classList.toggle('hit',t>=19.55&&t<19.82);
+    $('#s2_save').classList.toggle('saved',saved);
+    $('#s2_saved_tag').style.opacity=saved?clamp((t-19.65)/.25):0;
+    $('#s2_saved_tag').classList.toggle('warn',saved);
+  }
+
+  // Scene 3: Niezgodności do wyjaśnienia & Zapisz konsensus
+  if(t>=22.2&&t<34.0){
+    const typ1=t>=24.5&&t<25.2,val1=t>=25.1;
+    const typ2=t>=26.8&&t<27.5,val2=t>=27.4;
+    const saved=t>=29.85;
+
+    $('#in_c1').classList.toggle('typing',typ1&&!saved);
+    $('#in_c1').classList.toggle('done',saved);
+    $('#in_c1_v').textContent=val1?'9':'—';
+
+    $('#in_c2').classList.toggle('typing',typ2&&!saved);
+    $('#in_c2').classList.toggle('done',saved);
+    $('#in_c2_v').textContent=val2?'8,5':'—';
+
+    $('#row_c1').classList.toggle('resolved',saved);
+    $('#row_c2').classList.toggle('resolved',saved);
+
+    const st=$('#s3_status');
+    st.textContent=saved?'Konsensus po wyjaśnieniu z klientem':'2 · Rozbieżność nasze ↔ klient';
+    st.classList.toggle('warn',!saved);
+    st.classList.toggle('ok',saved);
+
+    $('#s3_save').classList.toggle('hit',t>=29.7&&t<29.96);
+    $('#s3_save').classList.toggle('saved',saved);
+    $('#s3_save').textContent=saved?'✓ Zapisano konsensus':'Zapisz konsensus';
+    $('#s3_ndot').style.background=saved?'#34d399':'#fbbf24';
+    $('#s3_ndot').style.boxShadow=saved?'0 0 10px rgba(52,211,153,.85)':'0 0 10px rgba(251,191,36,.8)';
+    $('#s3_ntxt').textContent=saved?'Konsensus zapisany — oryginalne wpisy „Nasze godziny” bez zmian.':'Wpisz ustalone godziny i zatwierdź konsensus po rozmowie z klientem.';
+
+    const rp=k(t,29.9,30.45,eback);
+    $('#s3_resolved').style.opacity=saved?clamp((t-29.9)/.25):0;
+    $('#s3_resolved').style.transform='translateY('+((1-rp)*16)+'px)';
+
+    $('#lc_cons').classList.toggle('hi-grn',saved);
+    const lcb=$('#lc_cons_b');
+    lcb.textContent=saved?'Konsensus po wyjaśnieniu z klientem':'Do wyjaśnienia';
+    lcb.className='lc-badge '+(saved?'g':'m');
+    $('#lc_v1').textContent=saved?'9 h':(val1?'9 h (roboczo)':'—');
+    $('#lc_v2').textContent=saved?'8,5 h':(val2?'8,5 h (roboczo)':'—');
+    $('#lc_cons_d').textContent=saved?'Zapisano jako uzgodniona podstawa rozliczenia z klientem.':'Oczekuje na zapis po uzgodnieniu z klientem.';
+  }
+
+  // Scene 4: Benefits + End Card
+  if(t>=33.8){
+    const bOut=1-k(t,38.1,38.55,lin);
+    $('#s4k').style.opacity=clamp((t-34.0)/.3)*bOut;
+    [['#bc1',34.1],['#bc2',34.5],['#bc3',34.9]].forEach(([id,a])=>{
+      const e=$(id),p=k(t,a,a+.55,eback);
+      e.style.opacity=clamp((t-a)/.3)*bOut;
+      e.style.transform='translateY('+((1-p)*28)+'px)';
+    });
+
+    const el=k(t,38.65,39.3,eback);
+    $('#end_logo').style.opacity=clamp((t-38.65)/.3);
+    $('#end_logo').style.transform='scale('+lerp(.88,1,el)+')';
+    const es=k(t,39.1,39.7,eo);
+    $('#end_sub').style.opacity=es;
+    $('#end_sub').style.transform='translateY('+((1-es)*20)+'px)';
+    $('#end_meta').style.opacity=k(t,39.6,40.15,lin);
+  }
+
+  // Pointer & Ripple Choreography
+  let pt=null,rip=null;
+  // 1) Click "Wersja klienta" at 8.1s
+  if(t>=7.1&&t<=8.8){
+    const p=bpos($('#s1_client'));
+    const mv=k(t,7.1,7.9,eio);
+    const o=clamp((t-7.1)/.22)*(1-k(t,8.45,8.8,lin));
+    pt={x:lerp(p[0]-150,p[0],mv),y:lerp(p[1]+70,p[1],mv),o,s:(t>=8.0&&t<8.25)?.86:1};
+    if(t>=8.1&&t<=8.75)rip={x:p[0],y:p[1],q:(t-8.1)/.65};
+  }
+  // 2) Click Marek W. 16.12 at 14.0s
+  else if(t>=13.1&&t<=15.1){
+    const p=bpos($('#c_m16'));
+    const mv=k(t,13.1,13.85,eio);
+    const o=clamp((t-13.1)/.22)*(1-k(t,14.75,15.1,lin));
+    pt={x:lerp(p[0]-120,p[0],mv),y:lerp(p[1]+90,p[1],mv),o,s:(t>=13.9&&t<14.15)?.86:1};
+    if(t>=14.0&&t<=14.65)rip={x:p[0],y:p[1],q:(t-14.0)/.65};
+  }
+  // 3) Click Tomasz N. 18.12 at 16.8s
+  else if(t>=15.9&&t<=17.9){
+    const p=bpos($('#c_t18'));
+    const mv=k(t,15.9,16.65,eio);
+    const o=clamp((t-15.9)/.22)*(1-k(t,17.55,17.9,lin));
+    pt={x:lerp(p[0]-130,p[0],mv),y:lerp(p[1]-60,p[1],mv),o,s:(t>=16.7&&t<16.95)?.86:1};
+    if(t>=16.8&&t<=17.45)rip={x:p[0],y:p[1],q:(t-16.8)/.65};
+  }
+  // 4) Click "Zapisz zmiany" at 19.65s
+  else if(t>=18.6&&t<=20.3){
+    const p=bpos($('#s2_save'));
+    const mv=k(t,18.6,19.45,eio);
+    const o=clamp((t-18.6)/.22)*(1-k(t,19.95,20.3,lin));
+    pt={x:lerp(p[0]-180,p[0],mv),y:lerp(p[1]+120,p[1],mv),o,s:(t>=19.55&&t<19.8)?.86:1};
+    if(t>=19.65&&t<=20.25)rip={x:p[0],y:p[1],q:(t-19.65)/.6};
+  }
+  // 5) Click "Zapisz konsensus" at 29.8s
+  else if(t>=28.7&&t<=30.5){
+    const p=bpos($('#s3_save'));
+    const mv=k(t,28.7,29.6,eio);
+    const o=clamp((t-28.7)/.22)*(1-k(t,30.15,30.5,lin));
+    pt={x:lerp(p[0]-160,p[0],mv),y:lerp(p[1]-70,p[1],mv),o,s:(t>=29.7&&t<29.95)?.86:1};
+    if(t>=29.8&&t<=30.45)rip={x:p[0],y:p[1],q:(t-29.8)/.65};
+  }
+
+  const pe=$('#ptr');
+  pe.style.display=pt?'':'none';
+  if(pt){pe.style.left=(pt.x-5)+'px';pe.style.top=(pt.y-3)+'px';pe.style.opacity=pt.o;pe.style.transform='scale('+pt.s+')'}
+
+  const re=$('#ripple');
+  re.style.display=rip?'':'none';
+  if(rip){re.style.left=rip.x+'px';re.style.top=rip.y+'px';re.style.opacity=1-rip.q;re.style.transform='scale('+(.35+rip.q*1.35)+')'}
+
+  // Vignette fade in/out
+  const f=Math.min(1,k(t,TOTAL-.45,TOTAL)+(1-k(t,0,.45)));
+  $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(56-f*56)+'%,rgba(0,0,0,'+Math.min(1,.58+.42*f)+') 100%)';
+}
+
+function fit(){
+  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  const e=$('#stage');
+  e.style.transform='scale('+s+')';
+  e.style.left=(innerWidth-1920*s)/2+'px';
+  e.style.top=(innerHeight-1080*s)/2+'px';
+}
+
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.82);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px ui-monospace,monospace;color:#cfd5ea;z-index:50;opacity:.38;transition:opacity .25s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.38);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}#tc{white-space:nowrap}';
+document.head.appendChild(css);
+
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T);ui()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{
+  $('#pgf').style.width=(T/TOTAL*100)+'%';
+  const s=Math.floor(T);
+  $('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL;
+};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+
+if(!/capture/.test(location.hash)){
+  addEventListener('resize',fit);fit();
+  (function loop(){
+    const now=performance.now();
+    if(playing){
+      T+=(now-last)/1000;
+      if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}
+    }
+    last=now;render(T);ui();requestAnimationFrame(loop);
+  })();
+}else{
+  ctl.style.display='none';fit();addEventListener('resize',fit);render(0);
+}
+</script>
+</body>
+</html>

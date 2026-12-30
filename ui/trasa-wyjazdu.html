@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Trasa wyjazdu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:48px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+/* okna haka */
+.cp-win{position:absolute;border-radius:22px;background:linear-gradient(160deg,rgba(30,38,66,.92),rgba(14,19,36,.92));border:1px solid rgba(160,170,230,.2);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.cp-wbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(160,170,230,.12);font-family:var(--mono);font-size:14px;color:#8b93ad}
+.cp-wbar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.15)}
+.cp-wbar i:first-child{background:#f87171}.cp-wbar i:nth-child(2){background:#fbbf24}.cp-wbar i:nth-child(3){background:#34d399}
+.cp-wb{padding:16px 18px}
+.cp-srow{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;height:38px;font-size:16px;color:#c9cfe3;border-top:1px solid rgba(255,255,255,.06)}
+.cp-srow:first-child{border-top:0}
+.cp-srow b{font-family:var(--mono);font-size:15px;color:#e8ecf8}
+.cp-note{position:absolute;width:320px;padding:18px 20px;border-radius:8px;background:linear-gradient(160deg,#3d3a1a,#2a2714);border:1px solid rgba(251,191,36,.25);box-shadow:0 20px 50px rgba(0,0,0,.45);color:#fde68a;font-weight:700;font-size:22px;line-height:1.35}
+/* aplikacja */
+.cp-app{position:absolute;left:80px;top:218px;width:1760px;height:772px;padding:22px 28px 16px;overflow:hidden}
+.cp-title{font-size:30px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.cp-title em{font-style:normal;color:#c4b5fd;font-weight:700}
+.cp-range{font-family:var(--mono);font-size:14px;font-weight:600;color:#8b93ad;margin:6px 0 0;white-space:nowrap}
+.cp-nav{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.cp-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#e8ecf8;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.18);white-space:nowrap;cursor:pointer}
+.cp-btn.pri{background:linear-gradient(135deg,#8b5cf6,#5b3bd6);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.cp-btn.ghost{background:transparent}
+.cp-btn.act{background:rgba(124,92,255,.28);border-color:rgba(167,139,250,.55);color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.cp-btn.pri.act{background:linear-gradient(135deg,#9d7bff,#6a49e6);box-shadow:0 0 0 4px rgba(139,92,246,.35),0 8px 24px rgba(124,92,255,.5)}
+.tr-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;height:52px}
+.tr-view{position:absolute;inset:22px 28px 16px}
+.tr-f{position:absolute;top:72px;height:76px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12);overflow:hidden}
+.tr-fl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;white-space:nowrap}
+.tr-fv{margin-top:8px;font-family:var(--mono);font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.tr-fv.sn{font-family:var(--sans);font-size:22px;letter-spacing:-.02em}
+.tr-row{position:absolute;left:0;width:780px;height:92px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);display:flex;align-items:center;padding:0 14px;gap:12px}
+.tr-row.base{background:rgba(124,92,255,.10);border-color:rgba(167,139,250,.32)}
+.tr-row.sel{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(139,92,246,.2),0 12px 30px rgba(124,92,255,.2)}
+.tr-no{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-family:var(--mono);font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}
+.tr-row.base .tr-no{border-radius:12px;background:linear-gradient(135deg,#34d399,#0b7a5c)}
+.tr-info{flex:1;min-width:0}
+.tr-nm{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.tr-sb{margin-top:4px;font-size:14px;font-weight:600;color:#8b93ad;white-space:nowrap}
+.tr-dest{margin-top:5px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em;color:#fcd34d;white-space:nowrap}
+.tr-chip{gap:7px;flex:none}
+.tr-chip svg,.pin{width:16px;height:16px;flex:none}
+.tr-mv{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.2);color:#d7dced}
+.tr-mv svg{width:20px;height:20px}
+.tr-mv.off{opacity:.18}
+.tr-mv.act{background:rgba(124,92,255,.35);border-color:rgba(167,139,250,.7);color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.tr-map{position:absolute;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,rgba(18,26,52,.9),rgba(10,15,32,.9));border:1px solid rgba(160,170,230,.16)}
+.tr-map svg{display:block;width:100%;height:100%}
+.tr-tile{position:absolute;height:128px;border-radius:18px;padding:16px 22px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12)}
+.tr-tile.sm{height:110px;padding:14px 20px}
+.tr-tile.glow{border-color:rgba(167,139,250,.55);box-shadow:0 0 0 1px rgba(139,92,246,.2),0 12px 36px rgba(124,92,255,.2)}
+.tr-tl{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:8px}
+.tr-tv{margin-top:12px;font-family:var(--mono);font-size:54px;font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;height:60px}
+.tr-tile.sm .tr-tv{font-size:46px;height:52px;margin-top:10px}
+.tr-wait{font-family:var(--sans);font-size:26px;font-weight:700;letter-spacing:-.01em;color:#c4b5fd;display:flex;align-items:center;gap:14px;height:60px}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid rgba(196,181,253,.25);border-top-color:#c4b5fd;flex:none}
+.ico-i{width:20px;height:20px;border-radius:50%;border:1.5px solid #8b93ad;color:#8b93ad;display:inline-flex;align-items:center;justify-content:center;font:700 12px var(--mono);text-transform:none;letter-spacing:0}
+.tr-tip{position:absolute;width:420px;padding:12px 16px;border-radius:12px;background:rgba(16,20,40,.96);border:1px solid rgba(167,139,250,.45);box-shadow:0 14px 34px rgba(0,0,0,.5);font-size:16px;line-height:1.4;font-weight:600;color:#e9e3ff;z-index:6;pointer-events:none;opacity:0}
+.tr-tip.sm{width:auto;white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:700;padding:8px 12px}
+.tr-panel{position:absolute;left:838px;top:94px;width:894px;height:650px;border-radius:22px;padding:22px 26px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:-20px 20px 70px rgba(0,0,0,.5);opacity:0;z-index:3}
+.tr-ph{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.tr-ph em{font-style:normal;color:#c4b5fd}
+.tr-ps{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.tr-in{height:50px;border-radius:12px;padding:0 16px;display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.22);font-size:18px;font-weight:600;color:#eef1fb;white-space:nowrap;overflow:hidden}
+.tr-in.focus{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.caret{display:inline-block;width:2px;height:22px;background:#c4b5fd;margin-left:2px}
+.tr-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:16px}
+.tr-lb{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:6px;white-space:nowrap}
+.tr-v{height:46px;border-radius:12px;padding:0 14px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);font-size:17px;font-weight:700;white-space:nowrap}
+.tr-v.mutv{color:#59617c}
+.tr-seg{display:inline-flex;height:46px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16)}
+.tr-seg b{display:flex;align-items:center;padding:0 16px;border-radius:9px;font-size:16px;font-weight:700;color:#8b93ad}
+.tr-seg b.on{background:rgba(124,92,255,.4);color:#fff}
+.tr-found{margin-top:14px;height:48px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.45);color:#86efac;font-family:var(--mono);font-size:15px;font-weight:700;opacity:0}
+.tr-mini{margin-top:12px;height:92px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(18,26,52,.9),rgba(10,15,32,.9));border:1px solid rgba(160,170,230,.16)}
+.flag{display:inline-block;width:26px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex:none}
+.flag.pl{background:linear-gradient(#fff 50%,#dc143c 50%)}
+.flag.de{background:linear-gradient(#111 33.4%,#d00 33.4% 66.7%,#ffce00 66.7%)}
+.tr-dr{position:absolute;left:0;width:800px;height:70px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.13);display:flex;align-items:center;gap:14px;padding:0 16px}
+.tr-dr .tr-no{width:36px;height:36px;font-size:16px}
+.tr-dr .tr-nm{font-size:18px}.tr-dr .tr-sb{margin-top:3px;font-size:13px}
+.tr-leg{margin-left:auto;font-family:var(--mono);font-size:15px;font-weight:700;color:#c4b5fd;white-space:nowrap}
+.tr-sh{position:absolute;left:0;top:304px;font-size:20px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.tr-tbl{position:absolute;left:0;top:72px}
+.tr-th,.tr-tr{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.25fr;align-items:center;gap:12px;padding:0 20px;white-space:nowrap}
+.tr-th{height:44px;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.tr-tr{height:72px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);font-size:19px;font-weight:700}
+.tr-tr.sel{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.tr-tr span.c{display:flex;align-items:center;gap:10px}
+.tr-card{position:absolute;left:1142px;top:94px;width:590px;height:580px;border-radius:22px;padding:22px 26px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:-20px 20px 70px rgba(0,0,0,.5);opacity:0}
+.tr-lnk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#c4b5fd;font-weight:800;font-size:18px;border-bottom:2px solid rgba(196,181,253,.5);padding-bottom:3px}
+.tr-cap{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#59617c}
+.mk-t{font:800 20px var(--sans);fill:#eef1fb;letter-spacing:-.02em}.mk-s{font:600 14px var(--sans);fill:#8b93ad}
+.lg-t{font:700 14px var(--mono);fill:#e9e3ff}
+
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Trasa wyjazdu · planer, krok 4</span></div>
+<div id="root">
+<div class="sc" id="s1"><div class="cp-win" id="cpw1" style="left:120px;top:150px;width:680px;transform:rotate(-6deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">kwatery_wyjazd.xlsx</span></div>
+ <div class="cp-wb">
+  <div class="cp-srow"><b>Łódź</b><span>Kwatera Pod Lipą · adres?</span></div>
+  <div class="cp-srow"><b>Toruń</b><span style="color:#fca5a5">Zielony Dwór · brak lokalizacji</span></div>
+  <div class="cp-srow"><b>Wrocław</b><span>Hostel Przystań · cel</span></div>
+  <div class="cp-srow"><b>Kolejność</b><span style="color:#fcd34d">chyba Łódź → Toruń?</span></div>
+  <div class="cp-srow"><b>Km / czas</b><span style="color:#fca5a5">liczyć osobno</span></div>
+ </div>
+</div>
+<div class="cp-win" id="cpw2" style="left:1060px;top:170px;width:620px;transform:rotate(4deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">Mapy — trasa liczona ręcznie</span></div>
+ <div class="cp-wb" style="padding:10px 18px 18px">
+  <svg viewBox="0 0 580 230" width="100%"><path d="M440 30 L120 190" stroke="#8b93ad" stroke-width="3" stroke-dasharray="3 8" fill="none"/><path d="M440 30 L500 120 L330 80 L120 190" stroke="#a78bfa" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="440" cy="30" r="9" fill="#34d399"/><circle cx="500" cy="120" r="9" fill="#fbbf24"/><circle cx="330" cy="80" r="9" fill="#f87171"/><circle cx="120" cy="190" r="9" fill="#60a5fa"/></svg>
+  <div class="mono" style="font-size:18px;color:#fca5a5;font-weight:700">Dystans: ? km · Czas: ? h</div>
+ </div>
+</div>
+<div class="cp-note" id="cpnote" style="left:760px;top:520px;transform:rotate(-5deg);opacity:0">Która kolejność?<br>Ile km? Ile godzin?</div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:790px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;opacity:0">Trasę wyjazdu liczysz osobno w mapach.</div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:880px;text-align:center;font-size:28px;font-weight:600;color:#cfd5ea;opacity:0">Przystanki w arkuszu. Kilometry i godziny — ręcznie.</div></div>
+<div class="sc" id="s2"><div class="lbl kick" data-a="5.5,12.0,10">01 · Planer wyjazdu, krok 4</div><div class="h2" data-a="5.58,12.0,30">Baza i trzy przystanki. <span class="gradp">Jeden bez współrzędnych.</span></div>
+<div class="lbl kick" data-a="12.0,19.0,10">02 · Adres → punkt na mapie</div><div class="h2" data-a="12.08,19.0,30">Brak współrzędnych? <span class="gradp">Szukaj po adresie.</span></div>
+<div class="lbl kick" data-a="19.0,26.3,10">03 · Kolejność i trasa</div><div class="h2" data-a="19.08,26.3,30">Przesuń wyżej. <span class="gradp">System liczy dystans i czas.</span></div>
+<div class="lbl kick" data-a="26.3,32.2,10">04 · Szczegóły wyjazdu</div><div class="h2" data-a="26.38,32.2,30">Dystans, czas i przystanki <span class="gradp">w kolejności jazdy.</span></div>
+<div class="lbl kick" data-a="32.2,36.4,10">05 · Kwatery</div><div class="h2" data-a="32.28,36.4,30">Miasto, kraj i <span class="gradp">współrzędne.</span></div>
+<div class="glass cp-app" id="cpcard" data-a="5.6,36.4,24">
+<div class="tr-view" id="pl-view">
+<div class="tr-top"><div><div class="cp-title">Planer wyjazdu <em>— krok 4: trasa i przystanki</em></div><div class="cp-range">Projekt: Hala Alfa — montaż</div></div>
+<div class="cp-nav"><span class="cp-btn ghost">Wstecz</span><span class="cp-btn pri" id="btn-det">Dalej</span></div></div>
+<div class="tr-f" style="left:0px;width:250px"><div class="tr-fl">Data wyjazdu</div><div class="tr-fv ">14.12.2026</div></div><div class="tr-f" style="left:265px;width:250px"><div class="tr-fl">Data przybycia</div><div class="tr-fv ">14.12.2026</div></div><div class="tr-f" style="left:530px;width:250px"><div class="tr-fl">Liczba przystanków</div><div class="tr-fv ">3</div></div>
+<div id="stops" style="position:absolute;left:0;top:168px;width:780px;height:400px"><div class="tr-row base" id="row-base" style="top:0px"><div class="tr-no" id="no-base">B</div><div class="tr-info"><div class="tr-nm">Baza</div><div class="tr-sb">Gdańsk · ul. Magazynowa 5</div></div><span class="chip tr-chip g" id="chip-base"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span style="width:92px;flex:none"></span></div><div class="tr-row " id="row-lodz" style="top:102px"><div class="tr-no" id="no-lodz">1</div><div class="tr-info"><div class="tr-nm">Kwatera Pod Lipą</div><div class="tr-sb">ul. Spacerowa 7 · 90-001 Łódź</div></div><span class="chip tr-chip g" id="chip-lodz"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span class="tr-mv off" id="up-lodz" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv " id="dn-lodz" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="tr-row " id="row-torun" style="top:204px"><div class="tr-no" id="no-torun">2</div><div class="tr-info"><div class="tr-nm">Dom Gościnny Zielony Dwór</div><div class="tr-sb">ul. Polna 12 · 87-100 Toruń</div></div><span class="chip tr-chip r" id="chip-torun"><svg class="pin"><use href="#i-pin"/></svg>Brak współrzędnych</span><span class="tr-mv " id="up-torun" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv " id="dn-torun" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="tr-row " id="row-wroc" style="top:306px"><div class="tr-no" id="no-wroc">3</div><div class="tr-info"><div class="tr-nm">Hostel Przystań</div><div class="tr-sb">ul. Nadodrzańska 3 · 50-001 Wrocław</div><div class="tr-dest" id="dest">miejsce docelowe dla: Hala Alfa — montaż</div></div><span class="chip tr-chip g" id="chip-wroc"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span class="tr-mv " id="up-wroc" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv off" id="dn-wroc" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+<div class="tr-map" style="left:810px;top:72px;width:894px;height:496px"><svg viewBox="0 0 894 496" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(140,150,200,.07)"/></pattern></defs>
+<rect width="894" height="496" fill="url(#gp)"/>
+<path d="M-10 120 C120 90 200 180 330 150 S560 40 700 90 S860 60 910 30" fill="none" stroke="rgba(96,165,250,.16)" stroke-width="10" stroke-linecap="round"/>
+<path d="M120 520 C150 420 260 380 300 300 S470 250 520 150 S700 120 760 -10" fill="none" stroke="rgba(96,165,250,.12)" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="190" cy="120" rx="150" ry="70" fill="rgba(52,211,153,.04)"/><ellipse cx="760" cy="380" rx="170" ry="90" fill="rgba(124,92,255,.05)"/>
+<path id="route-n" d="M600,80 L640,300 L330,420" fill="none" stroke="rgba(160,170,230,.5)" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" stroke-linejoin="round" style="opacity:1"/>
+<path id="route-s" d="M600,80 L470,190 L640,300 L330,420" pathLength="1" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 8px rgba(167,139,250,.7))"/>
+<g id="lg1" transform="translate(535,135)" style="opacity:0"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">170 km · 1 h 50 min</text></g><g id="lg2" transform="translate(555,245)" style="opacity:0"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">175 km · 1 h 45 min</text></g><g id="lg3" transform="translate(485,360)" style="opacity:0"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">215 km · 2 h 15 min</text></g><g id="mk-ghost" transform="translate(470,190)" style="opacity:0"><circle r="17" fill="rgba(248,113,113,.10)" stroke="#f87171" stroke-width="2.5" stroke-dasharray="5 5"/><text text-anchor="middle" dy="6" style="font:800 17px var(--mono);fill:#fca5a5">?</text><text x="-28" y="-3" text-anchor="end" class="mk-t" style="fill:#fca5a5">Toruń</text><text x="-28" y="17" text-anchor="end" class="mk-s" style="fill:#f87171">brak punktu na mapie</text></g><g id="mk-base" transform="translate(600,80)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><rect x="-16" y="-16" width="32" height="32" rx="9" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="mn-base" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">B</text><text x="26" y="-3" text-anchor="start" class="mk-t">Baza</text><text x="26" y="17" text-anchor="start" class="mk-s">Gdańsk</text></g><g id="mk-torun" transform="translate(470,190)" style="opacity:0"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="mn-torun" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">1</text><text x="-26" y="-3" text-anchor="end" class="mk-t">Dom Gościnny Zielony Dwór</text><text x="-26" y="17" text-anchor="end" class="mk-s">Toruń</text></g><g id="mk-lodz" transform="translate(640,300)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="mn-lodz" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">1</text><text x="26" y="-3" text-anchor="start" class="mk-t">Kwatera Pod Lipą</text><text x="26" y="17" text-anchor="start" class="mk-s">Łódź</text></g><g id="mk-wroc" transform="translate(330,420)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="mn-wroc" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">3</text><text x="26" y="-3" text-anchor="start" class="mk-t">Hostel Przystań</text><text x="26" y="17" text-anchor="start" class="mk-s">Wrocław</text></g>
+<text x="20" y="30" style="font:600 12px var(--mono);letter-spacing:.12em;fill:#59617c">SCHEMAT TRASY · BEZ MAPY PODKŁADOWEJ</text>
+<g transform="translate(20,468)"><circle r="6" fill="#34d399"/><text x="14" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Ma współrzędne</text><circle cx="160" r="6" fill="#f87171"/><text x="174" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Brak współrzędnych</text></g>
+</svg></div>
+<div class="tr-tile" id="tl-dist" style="left:0px;top:592px;width:840px"><div class="tr-tl">Dystans</div>
+<div class="tr-tv" id="dist-val" style="display:none">560 km</div>
+<div class="tr-tv" id="dist-idle" style=";color:#59617c">—</div>
+<div class="tr-wait" id="dist-wait" style="display:none"><span class="spin" id="spin1"></span>Planowanie trasy...</div></div><div class="tr-tile" id="tl-time" style="left:864px;top:592px;width:840px"><div class="tr-tl">Czas</div>
+<div class="tr-tv" id="time-val" style="display:none">5 h 50 min</div>
+<div class="tr-tv" id="time-idle" style=";color:#59617c">—</div>
+<div class="tr-wait" id="time-wait" style="display:none"><span class="spin" id="spin2"></span>Planowanie trasy...</div></div>
+</div>
+<div class="tr-panel" id="panel">
+<div class="tr-ps">Kwatery · edycja</div><div class="tr-ph">Dom Gościnny Zielony Dwór <em>— uzupełnij punkt na mapie</em></div>
+<div style="display:flex;gap:12px;margin-top:20px"><div style="flex:1"><div class="tr-lb">Adres do wyszukania</div><div class="tr-in focus" id="srch"><span id="srch-t"></span><span class="caret" id="caret"></span></div></div>
+<div style="display:flex;align-items:flex-end"><span class="cp-btn pri" id="btn-szukaj" style="height:50px;padding:0 28px;font-size:17px">Szukaj</span></div></div>
+<div class="tr-found" id="found"><svg class="pin" style="width:22px;height:22px"><use href="#i-pin"/></svg>Znaleziono · 53,0138 N · 18,5984 E · punkt zapisany na mapie</div>
+<div class="tr-g2">
+<div><div class="tr-lb">Nazwa</div><div class="tr-v">Dom Gościnny Zielony Dwór</div></div>
+<div><div class="tr-lb">Adres</div><div class="tr-v">ul. Polna 12</div></div>
+<div><div class="tr-lb">Miasto</div><div class="tr-v" id="f-city"></div></div>
+<div><div class="tr-lb">Kod pocztowy</div><div class="tr-v" id="f-zip"></div></div>
+<div><div class="tr-lb">Kraj</div><div class="tr-v" id="f-kraj"></div></div>
+<div><div class="tr-lb">Pojemność</div><div class="tr-v">6 osób</div></div>
+</div>
+<div style="margin-top:16px;display:flex;gap:16px;align-items:center"><span class="tr-lb" style="margin:0">Typ</span><span class="tr-seg"><b class="on">Własny</b><b>Wynajmowany</b></span></div>
+<div class="tr-mini" id="mini"><svg viewBox="0 0 842 92" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><defs><pattern id="mg" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="rgba(140,150,200,.09)"/></pattern></defs><rect width="842" height="92" fill="url(#mg)"/><path d="M-10 130 C150 70 300 150 460 100 S720 60 860 110" fill="none" stroke="rgba(96,165,250,.18)" stroke-width="9"/><g id="minipin" transform="translate(421,78)" style="opacity:0"><ellipse cx="0" cy="2" rx="14" ry="5" fill="rgba(0,0,0,.4)"/><path d="M0 0c-14-18-18-26-18-36a18 18 0 0 1 36 0c0 10-4 18-18 36z" fill="#34d399" transform="translate(0,0)"/><circle cy="-36" r="6.5" fill="#06281d"/></g></svg>
+<div class="tr-cap" style="left:16px;top:12px">podgląd punktu</div></div>
+</div>
+<div class="tr-view" id="dt-view" style="display:none;opacity:0">
+<div class="tr-top"><div><div class="cp-title">Szczegóły wyjazdu <em>— Gdańsk → Wrocław</em></div><div class="cp-range">14.12.2026 · 3 przystanki</div></div>
+<div class="cp-nav"><span class="cp-btn" id="btn-kw">Kwatery</span></div></div>
+<div class="tr-f" style="left:0px;width:600px"><div class="tr-fl">Projekt:</div><div class="tr-fv sn">Hala Alfa — montaż</div></div><div class="tr-f" style="left:616px;width:480px"><div class="tr-fl">Dystans dom-projekt:</div><div class="tr-fv ">495 km</div></div><div class="tr-f" style="left:1112px;width:592px"><div class="tr-fl">Pojazd:</div><div class="tr-fv sn">Bus 9-os. · GD 4A217</div></div>
+<div class="tr-tile sm" id="tile-dist" style="left:0;top:170px;width:392px"><div class="tr-tl">Dystans <span class="ico-i">i</span></div><div class="tr-tv">560 km</div></div>
+<div class="tr-tile sm" id="tile-time" style="left:408px;top:170px;width:392px"><div class="tr-tl">Czas <span class="ico-i">i</span></div><div class="tr-tv">5 h 50 min</div></div>
+<div class="tr-sh" id="hd-stops">Przystanki <span class="chip" style="height:26px;font-size:13px;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.2);color:#cfd5ea">w kolejności jazdy</span><span class="ico-i">i</span></div>
+<div class="tr-dr" style="top:338px"><div class="tr-no" style="border-radius:10px;background:linear-gradient(135deg,#34d399,#0b7a5c)">B</div><div class="tr-info"><div class="tr-nm">Baza</div><div class="tr-sb">Gdańsk · ul. Magazynowa 5</div></div><span class="tr-leg" style="color:#59617c">—</span></div><div class="tr-dr" style="top:418px"><div class="tr-no" style="">1</div><div class="tr-info"><div class="tr-nm">Dom Gościnny Zielony Dwór</div><div class="tr-sb">ul. Polna 12 · 87-100 Toruń</div></div><span class="tr-leg" style="">+170 km · 1 h 50 min</span></div><div class="tr-dr" style="top:498px"><div class="tr-no" style="">2</div><div class="tr-info"><div class="tr-nm">Kwatera Pod Lipą</div><div class="tr-sb">ul. Spacerowa 7 · 90-001 Łódź</div></div><span class="tr-leg" style="">+175 km · 1 h 45 min</span></div><div class="tr-dr" style="top:578px"><div class="tr-no" style="">3</div><div class="tr-info"><div class="tr-nm">Hostel Przystań</div><div class="tr-sb">ul. Nadodrzańska 3 · 50-001 Wrocław</div></div><span class="chip a" style="height:26px;font-size:12px">miejsce docelowe dla: Hala Alfa — montaż</span><span class="tr-leg" style="">+215 km · 2 h 15 min</span></div>
+<div class="tr-map" style="left:810px;top:170px;width:894px;height:496px"><svg viewBox="0 0 894 496" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dt-gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(140,150,200,.07)"/></pattern></defs>
+<rect width="894" height="496" fill="url(#dt-gp)"/>
+<path d="M-10 120 C120 90 200 180 330 150 S560 40 700 90 S860 60 910 30" fill="none" stroke="rgba(96,165,250,.16)" stroke-width="10" stroke-linecap="round"/>
+<path d="M120 520 C150 420 260 380 300 300 S470 250 520 150 S700 120 760 -10" fill="none" stroke="rgba(96,165,250,.12)" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="190" cy="120" rx="150" ry="70" fill="rgba(52,211,153,.04)"/><ellipse cx="760" cy="380" rx="170" ry="90" fill="rgba(124,92,255,.05)"/>
+<path id="dt-route-n" d="M600,80 L470,190 L640,300 L330,420" fill="none" stroke="rgba(160,170,230,.5)" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
+<path id="dt-route-s" d="M600,80 L470,190 L640,300 L330,420" pathLength="1" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0" style="filter:drop-shadow(0 0 8px rgba(167,139,250,.7))"/>
+<g id="dt-lg1" transform="translate(535,135)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">170 km · 1 h 50 min</text></g><g id="dt-lg2" transform="translate(555,245)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">175 km · 1 h 45 min</text></g><g id="dt-lg3" transform="translate(485,360)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">215 km · 2 h 15 min</text></g><g id="dt-mk-base" transform="translate(600,80)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><rect x="-16" y="-16" width="32" height="32" rx="9" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="dt-mn-base" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">B</text><text x="26" y="-3" text-anchor="start" class="mk-t">Baza</text><text x="26" y="17" text-anchor="start" class="mk-s">Gdańsk</text></g><g id="dt-mk-torun" transform="translate(470,190)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="dt-mn-torun" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">1</text><text x="-26" y="-3" text-anchor="end" class="mk-t">Dom Gościnny Zielony Dwór</text><text x="-26" y="17" text-anchor="end" class="mk-s">Toruń</text></g><g id="dt-mk-lodz" transform="translate(640,300)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="dt-mn-lodz" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">2</text><text x="26" y="-3" text-anchor="start" class="mk-t">Kwatera Pod Lipą</text><text x="26" y="17" text-anchor="start" class="mk-s">Łódź</text></g><g id="dt-mk-wroc" transform="translate(330,420)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="dt-mn-wroc" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">3</text><text x="26" y="-3" text-anchor="start" class="mk-t">Hostel Przystań</text><text x="26" y="17" text-anchor="start" class="mk-s">Wrocław</text></g>
+<text x="20" y="30" style="font:600 12px var(--mono);letter-spacing:.12em;fill:#59617c">SCHEMAT TRASY · BEZ MAPY PODKŁADOWEJ</text>
+<g transform="translate(20,468)"><circle r="6" fill="#34d399"/><text x="14" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Ma współrzędne</text><circle cx="160" r="6" fill="#f87171"/><text x="174" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Brak współrzędnych</text></g>
+</svg></div>
+</div>
+<div class="tr-view" id="kw-view" style="display:none;opacity:0">
+<div class="tr-top"><div><div class="cp-title">Kwatery <em>— lista i współrzędne</em></div><div class="cp-range">5 miejsc · przykładowe dane</div></div></div>
+<div class="tr-tbl" id="kw-tbl" style="width:1704px"><div class="tr-th"><span>Nazwa</span><span>Miasto</span><span>Kraj</span><span>Współrzędne</span></div><div class="tr-tr"><span>Dom Gościnny Zielony Dwór</span><span>Toruń</span><span class="c"><i class="flag pl"></i>Polska</span><span><span class="chip tr-chip g"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span></span></div><div class="tr-tr"><span>Kwatera Pod Lipą</span><span>Łódź</span><span class="c"><i class="flag pl"></i>Polska</span><span><span class="chip tr-chip g"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span></span></div><div class="tr-tr" id="tr-hostel"><span>Hostel Przystań</span><span>Wrocław</span><span class="c"><i class="flag pl"></i>Polska</span><span><span class="chip tr-chip g"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span></span></div><div class="tr-tr"><span>Pension Sonnenhof</span><span>Drezno</span><span class="c"><i class="flag de"></i>Niemcy</span><span><span class="chip tr-chip g"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span></span></div><div class="tr-tr"><span>Pokoje Zacisze</span><span>Opole</span><span class="c"><i class="flag pl"></i>Polska</span><span><span class="chip tr-chip r"><svg class="pin"><use href="#i-pin"/></svg>Brak współrzędnych</span></span></div></div>
+<div class="tr-card" id="kw-card">
+<div class="tr-ps">Karta kwatery</div><div style="display:flex;align-items:center;gap:14px"><div class="tr-ph">Hostel Przystań</div><span class="chip a">Wynajmowany</span></div>
+<div class="tr-g2" style="margin-top:18px">
+<div><div class="tr-lb">Nazwa</div><div class="tr-v">Hostel Przystań</div></div>
+<div><div class="tr-lb">Adres</div><div class="tr-v">ul. Nadodrzańska 3</div></div>
+<div><div class="tr-lb">Miasto</div><div class="tr-v">Wrocław</div></div>
+<div><div class="tr-lb">Kod pocztowy</div><div class="tr-v">50-001</div></div>
+<div><div class="tr-lb">Kraj</div><div class="tr-v"><i class="flag pl"></i>Polska</div></div>
+<div><div class="tr-lb">Pojemność</div><div class="tr-v">8 osób</div></div>
+<div><div class="tr-lb">Okres najmu - od</div><div class="tr-v">14.12.2026</div></div>
+<div><div class="tr-lb">Okres najmu - do</div><div class="tr-v">19.12.2026</div></div>
+</div>
+<div style="margin-top:18px"><span class="chip tr-chip g"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span></div>
+<div class="tr-lnk" id="lnk-map">Otwórz na mapie <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></div>
+</div>
+</div>
+</div>
+<div class="tr-tip sm" id="tip-up">Przesuń wyżej</div>
+<div class="tr-tip" id="tip-dist">Całkowity szacowany dystans trasy od bazy przez wszystkie przystanki do miejsca docelowego.</div>
+<div class="tr-tip" id="tip-time">Całkowity szacowany czas podróży od bazy przez wszystkie przystanki do miejsca docelowego.</div>
+<div class="tr-tip" id="tip-stops">Lista przystanków (akomodacji) w kolejności, w jakiej pojazd będzie je odwiedzał podczas wyjazdu.</div></div>
+<div class="sc" id="s7"><div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Kolejność, dystans i czas trasy — <span class="gradp">w systemie.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div></div>
+</div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, MIEJSCA I LICZBY FIKCYJNE</div>
+<div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Trasa wyjazdu · planer, krok 4</span></div>
+<div class="h2" style="top:114px;font-size:42px;color:#eef1fb">Trasa wyjazdu — <span class="gradp">przystanki, dystans i czas w jednym planerze.</span></div>
+<div class="glass cp-app" style="top:186px;height:772px;color:#eef1fb"><div class="tr-view" id="po-pl-view">
+<div class="tr-top"><div><div class="cp-title">Planer wyjazdu <em>— krok 4: trasa i przystanki</em></div><div class="cp-range">Projekt: Hala Alfa — montaż</div></div>
+<div class="cp-nav"><span class="cp-btn ghost">Wstecz</span><span class="cp-btn pri" id="po-btn-det">Dalej</span></div></div>
+<div class="tr-f" style="left:0px;width:250px"><div class="tr-fl">Data wyjazdu</div><div class="tr-fv ">14.12.2026</div></div><div class="tr-f" style="left:265px;width:250px"><div class="tr-fl">Data przybycia</div><div class="tr-fv ">14.12.2026</div></div><div class="tr-f" style="left:530px;width:250px"><div class="tr-fl">Liczba przystanków</div><div class="tr-fv ">3</div></div>
+<div id="po-stops" style="position:absolute;left:0;top:168px;width:780px;height:400px"><div class="tr-row base" id="po-row-base" style="top:0px"><div class="tr-no" id="po-no-base">B</div><div class="tr-info"><div class="tr-nm">Baza</div><div class="tr-sb">Gdańsk · ul. Magazynowa 5</div></div><span class="chip tr-chip g" id="po-chip-base"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span style="width:92px;flex:none"></span></div><div class="tr-row " id="po-row-torun" style="top:102px"><div class="tr-no" id="po-no-torun">1</div><div class="tr-info"><div class="tr-nm">Dom Gościnny Zielony Dwór</div><div class="tr-sb">ul. Polna 12 · 87-100 Toruń</div></div><span class="chip tr-chip g" id="po-chip-torun"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span class="tr-mv off" id="po-up-torun" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv " id="po-dn-torun" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="tr-row " id="po-row-lodz" style="top:204px"><div class="tr-no" id="po-no-lodz">2</div><div class="tr-info"><div class="tr-nm">Kwatera Pod Lipą</div><div class="tr-sb">ul. Spacerowa 7 · 90-001 Łódź</div></div><span class="chip tr-chip g" id="po-chip-lodz"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span class="tr-mv " id="po-up-lodz" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv " id="po-dn-lodz" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="tr-row " id="po-row-wroc" style="top:306px"><div class="tr-no" id="po-no-wroc">3</div><div class="tr-info"><div class="tr-nm">Hostel Przystań</div><div class="tr-sb">ul. Nadodrzańska 3 · 50-001 Wrocław</div><div class="tr-dest" id="po-dest">miejsce docelowe dla: Hala Alfa — montaż</div></div><span class="chip tr-chip g" id="po-chip-wroc"><svg class="pin"><use href="#i-pin"/></svg>Ma współrzędne</span><span class="tr-mv " id="po-up-wroc" aria-label="Przesuń wyżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span><span class="tr-mv off" id="po-dn-wroc" aria-label="Przesuń niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+<div class="tr-map" style="left:810px;top:72px;width:894px;height:496px"><svg viewBox="0 0 894 496" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="po-gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(140,150,200,.07)"/></pattern></defs>
+<rect width="894" height="496" fill="url(#po-gp)"/>
+<path d="M-10 120 C120 90 200 180 330 150 S560 40 700 90 S860 60 910 30" fill="none" stroke="rgba(96,165,250,.16)" stroke-width="10" stroke-linecap="round"/>
+<path d="M120 520 C150 420 260 380 300 300 S470 250 520 150 S700 120 760 -10" fill="none" stroke="rgba(96,165,250,.12)" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="190" cy="120" rx="150" ry="70" fill="rgba(52,211,153,.04)"/><ellipse cx="760" cy="380" rx="170" ry="90" fill="rgba(124,92,255,.05)"/>
+<path id="po-route-n" d="M600,80 L470,190 L640,300 L330,420" fill="none" stroke="rgba(160,170,230,.5)" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
+<path id="po-route-s" d="M600,80 L470,190 L640,300 L330,420" pathLength="1" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0" style="filter:drop-shadow(0 0 8px rgba(167,139,250,.7))"/>
+<g id="po-lg1" transform="translate(535,135)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">170 km · 1 h 50 min</text></g><g id="po-lg2" transform="translate(555,245)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">175 km · 1 h 45 min</text></g><g id="po-lg3" transform="translate(485,360)" style="opacity:1"><rect x="-96" y="-16" width="192" height="32" rx="16" fill="#1d1a44" stroke="rgba(167,139,250,.6)"/><text text-anchor="middle" dy="5" class="lg-t">215 km · 2 h 15 min</text></g><g id="po-mk-base" transform="translate(600,80)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><rect x="-16" y="-16" width="32" height="32" rx="9" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="po-mn-base" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">B</text><text x="26" y="-3" text-anchor="start" class="mk-t">Baza</text><text x="26" y="17" text-anchor="start" class="mk-s">Gdańsk</text></g><g id="po-mk-torun" transform="translate(470,190)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="po-mn-torun" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">1</text><text x="-26" y="-3" text-anchor="end" class="mk-t">Dom Gościnny Zielony Dwór</text><text x="-26" y="17" text-anchor="end" class="mk-s">Toruń</text></g><g id="po-mk-lodz" transform="translate(640,300)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="po-mn-lodz" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">2</text><text x="26" y="-3" text-anchor="start" class="mk-t">Kwatera Pod Lipą</text><text x="26" y="17" text-anchor="start" class="mk-s">Łódź</text></g><g id="po-mk-wroc" transform="translate(330,420)" style="opacity:1"><circle r="26" fill="rgba(52,211,153,.14)"/><circle r="16" fill="#141a33" stroke="#34d399" stroke-width="3"/><text id="po-mn-wroc" text-anchor="middle" dy="6" style="font:800 16px var(--mono);fill:#fff">3</text><text x="26" y="-3" text-anchor="start" class="mk-t">Hostel Przystań</text><text x="26" y="17" text-anchor="start" class="mk-s">Wrocław</text></g>
+<text x="20" y="30" style="font:600 12px var(--mono);letter-spacing:.12em;fill:#59617c">SCHEMAT TRASY · BEZ MAPY PODKŁADOWEJ</text>
+<g transform="translate(20,468)"><circle r="6" fill="#34d399"/><text x="14" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Ma współrzędne</text><circle cx="160" r="6" fill="#f87171"/><text x="174" y="5" style="font:600 13px var(--sans);fill:#8b93ad">Brak współrzędnych</text></g>
+</svg></div>
+<div class="tr-tile" id="po-tl-dist" style="left:0px;top:592px;width:840px"><div class="tr-tl">Dystans</div>
+<div class="tr-tv" id="po-dist-val" style="">560 km</div>
+<div class="tr-tv" id="po-dist-idle" style="display:none;color:#59617c">—</div>
+<div class="tr-wait" id="po-dist-wait" style="display:none"><span class="spin" id="po-spin1"></span>Planowanie trasy...</div></div><div class="tr-tile" id="po-tl-time" style="left:864px;top:592px;width:840px"><div class="tr-tl">Czas</div>
+<div class="tr-tv" id="po-time-val" style="">5 h 50 min</div>
+<div class="tr-tv" id="po-time-idle" style="display:none;color:#59617c">—</div>
+<div class="tr-wait" id="po-time-wait" style="display:none"><span class="spin" id="po-spin2"></span>Planowanie trasy...</div></div>
+</div></div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, MIEJSCA I LICZBY FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lin=x=>x;
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=42,OUT=36.4;
+const SCN=[['#s1',0,5.8],['#s2',5.4,36.6],['#s7',OUT,TOTAL]];
+const PATH_A='M600,80 L640,300 L330,420',PATH_B='M600,80 L640,300 L470,190 L330,420',PATH_C='M600,80 L470,190 L640,300 L330,420';
+const MP={torun:[470,190]};
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+const PIN='<svg class="pin"><use href="#i-pin"/></svg>';
+const cache={};
+function setChip(key,ok){const el=$('#chip-'+key);if(!el||cache['c'+key]===ok)return;cache['c'+key]=ok;el.className='chip tr-chip '+(ok?'g':'r');el.innerHTML=PIN+(ok?'Ma współrzędne':'Brak współrzędnych')}
+const setTxt=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
+const FULL='ul. Polna 12, 87-100 Toruń';
+// cursor: [start, click, end, sel, fromX, fromY, hover]
+const CUR=[
+ [11.9,13.2,13.6,'#chip-torun',1500,900],
+ [13.6,15.9,16.4,'#btn-szukaj',0,0],
+ [19.4,20.8,21.3,'#up-torun',1300,820],
+ [24.6,26.0,26.4,'#btn-det',1000,300],
+ [26.4,27.3,27.6,'#tile-dist',0,0,1],
+ [27.6,29.0,29.3,'#tile-time',0,0,1],
+ [29.3,30.7,31.0,'#hd-stops',0,0,1],
+ [31.0,32.3,32.7,'#btn-kw',0,0],
+ [32.7,34.0,34.4,'#tr-hostel',0,0]
+];
+function tip(id,t,a,b,tgt,dx,dy){const e=$(id);const o=k(t,a,a+.3)*(1-k(t,b-.3,b));e.style.opacity=o;if(o>0){const p=bpos($(tgt));e.style.left=(p[0]+dx)+'px';e.style.top=(p[1]+dy)+'px'}}
+
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.4,6.0)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<5.8){
+  const f=k(t,5.2,5.8,eio);
+  const rots=[-6,4];
+  ['#cpw1','#cpw2'].forEach((id,i)=>{const e=$(id);const t0=.15+i*.22,p=k(t,t0,t0+.55,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`rotate(${rots[i]}deg) translateY(${(1-p)*36}px)`});
+  st($('#cpnote'),{o:k(t,1.5,2.1)*(1-f),s:lerp(.92,1,k(t,1.5,2.2,eback))});
+  $('#cpnote').style.transform+=' rotate(-5deg)';
+  st($('#hook'),{o:clamp((t-2.3)/.4)*(1-f),s:lerp(.92,1,k(t,2.3,3.0,eback))});
+  st($('#hook2'),{o:k(t,3.3,3.9)*(1-f),y:(1-k(t,3.3,3.9))*16});
+ }
+
+ if(t>=5.4&&t<36.6){
+  // --- stan osi czasu ---
+  const sw=k(t,20.9,21.8,eio);               // zamiana kolejności
+  const fixed=t>=17.5;                         // punkt zapisany
+  const dropP=k(t,17.6,18.2,eback);
+  const comp=t>=21.4&&t<23.0, done=t>=23.0;
+  // widoki
+  const plO=1-k(t,26.0,26.6,eio);
+  const dtO=k(t,26.2,26.9,eio)*(1-k(t,32.3,32.9,eio));
+  const kwO=k(t,32.5,33.1,eio);
+  const pl=$('#pl-view'),dt=$('#dt-view'),kw=$('#kw-view');
+  show(pl,plO>0);pl.style.opacity=plO;
+  show(dt,dtO>0);dt.style.opacity=dtO;
+  show(kw,kwO>0);kw.style.opacity=kwO;
+
+  // wiersze planera
+  const slots={base:0,lodz:1+sw,torun:2-sw,wroc:3};
+  ['base','lodz','torun','wroc'].forEach((key,i)=>{
+   const r=$('#row-'+key),p=k(t,6.0+i*.18,6.7+i*.18,eback);
+   r.style.top=(slots[key]*102)+'px';r.style.opacity=clamp(p*1.2);
+   r.style.transform=`translateX(${(1-p)*-30}px)`;
+  });
+  const nT=sw>.5?1:2,nL=sw>.5?2:1;
+  setTxt($('#no-torun'),String(nT));setTxt($('#no-lodz'),String(nL));
+  setTxt($('#mn-torun'),String(nT));setTxt($('#mn-lodz'),String(nL));
+  $('#up-torun').classList.toggle('off',sw>.5);$('#dn-torun').classList.remove('off');
+  $('#up-lodz').classList.toggle('off',sw<.5);$('#dn-lodz').classList.remove('off');
+  $('#dn-wroc').classList.add('off');
+  $('#row-torun').classList.toggle('sel',(t>=13.0&&t<17.8)||(t>=20.3&&t<22.2));
+  setChip('torun',fixed);
+  const chT=$('#chip-torun');
+  chT.style.boxShadow=(t>7.0&&t<13.4)?`0 0 0 ${3+Math.sin(t*6)*2.5}px rgba(248,113,113,.28)`:(t>=17.5&&t<18.4?`0 0 0 ${6*(1-k(t,17.5,18.4))}px rgba(52,211,153,.4)`:'none');
+  $('#up-torun').classList.toggle('act',t>=20.5&&t<21.3);
+  $('#btn-det').classList.toggle('act',t>=25.7&&t<26.3);
+  tip('#tip-up',t,20.2,21.1,'#up-torun',0,-48);$('#tip-up').style.transform='translateX(-50%)';
+
+  // mapa planera
+  const gh=$('#mk-ghost');gh.style.opacity=k(t,6.4,6.9)*(1-k(t,17.4,17.9));
+  const mt=$('#mk-torun');mt.style.opacity=clamp((t-17.6)/.2);mt.setAttribute('transform',`translate(${MP.torun[0]},${MP.torun[1]-(1-dropP)*60})`);
+  const rn=$('#route-n');rn.setAttribute('d',t<17.8?PATH_A:(t<20.95?PATH_B:PATH_C));
+  $('#route-s').style.strokeDashoffset=1-k(t,23.0,24.4,eio);
+  [1,2,3].forEach((i,j)=>{$('#lg'+i).style.opacity=k(t,24.0+j*.35,24.4+j*.35)});
+
+  // kafelki podsumowania
+  show($('#dist-idle'),!comp&&!done);show($('#time-idle'),!comp&&!done);
+  show($('#dist-wait'),comp);show($('#time-wait'),comp);
+  show($('#dist-val'),done);show($('#time-val'),done);
+  const cp=k(t,23.0,24.0,eio);
+  setTxt($('#dist-val'),Math.round(560*cp)+' km');
+  const m=Math.round(350*cp);setTxt($('#time-val'),Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min');
+  $('#spin1').style.transform=`rotate(${t*420}deg)`;$('#spin2').style.transform=`rotate(${t*420}deg)`;
+  $('#tl-dist').classList.toggle('glow',t>=23.0&&t<25.8);$('#tl-time').classList.toggle('glow',t>=23.0&&t<25.8);
+
+  // panel kwatery (Szukaj)
+  const pin_=k(t,13.3,13.95,eback),pout=k(t,17.3,17.9,eio);
+  const pn=$('#panel');const po=clamp(pin_)*(1-pout);
+  pn.style.opacity=po;pn.style.display=po>0?'':'none';pn.style.transform=`translateX(${(1-clamp(pin_))*60+pout*60}px)`;
+  const typed=FULL.slice(0,Math.floor(FULL.length*k(t,14.0,15.4,lin)+.001));
+  setTxt($('#srch-t'),typed);
+  $('#caret').style.opacity=(t<15.9)?(Math.floor(t*2.2)%2?0:1):0;
+  const sb=$('#btn-szukaj');sb.classList.toggle('act',t>=15.7&&t<16.5);sb.style.transform=(t>=15.9&&t<16.15)?'scale(.95)':'scale(1)';
+  const found=t>=16.2;
+  $('#found').style.opacity=k(t,16.2,16.6);$('#found').style.transform=`translateY(${(1-k(t,16.2,16.6))*8}px)`;
+  setTxt($('#f-city'),found?'Toruń':'—');setTxt($('#f-zip'),found?'87-100':'—');
+  const fk=$('#f-kraj');if(cache.fk!==found){cache.fk=found;fk.innerHTML=found?'<i class="flag pl"></i>Polska':'—'}
+  ['f-city','f-zip','f-kraj'].forEach(id=>$('#'+id).classList.toggle('mutv',!found));
+  const mp=k(t,16.3,16.9,eback);$('#minipin').style.opacity=clamp((t-16.3)/.15);$('#minipin').setAttribute('transform',`translate(421,${78-(1-mp)*50})`);
+
+  // szczegóły wyjazdu — podpowiedzi
+  tip('#tip-dist',t,27.3,29.0,'#tile-dist',0,98);$('#tip-dist').style.transform='translateX(-50%)';
+  tip('#tip-time',t,29.0,30.7,'#tile-time',0,98);$('#tip-time').style.transform='translateX(-50%)';
+  tip('#tip-stops',t,30.7,32.3,'#hd-stops',560,-14);$('#tip-stops').style.transform='translateX(-50%)';
+  $('#tile-dist').classList.toggle('glow',t>=27.3&&t<29.0);$('#tile-time').classList.toggle('glow',t>=29.0&&t<30.7);
+  $('#btn-kw').classList.toggle('act',t>=32.1&&t<32.9);
+
+  // kwatery — tabela i karta
+  const cardP=k(t,34.0,34.7,eback);
+  $('#kw-tbl').style.width=(1704-(1704-1090)*clamp(cardP))+'px';
+  const kc=$('#kw-card');kc.style.opacity=clamp(cardP);kc.style.transform=`translateX(${(1-clamp(cardP))*50}px)`;
+  $('#tr-hostel').classList.toggle('sel',t>=34.0);
+ }
+
+ // kursor
+ const seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ show($('#cursor'),!!seg);show($('#ripple'),!!seg&&!(seg&&seg[6]));
+ if(seg){
+  const [a,cl,e,sel]=seg,hov=seg[6];
+  const target=$(sel);
+  if(target){
+   const p=bpos(target);
+   let fx=seg[4],fy=seg[5];
+   const idx=CUR.indexOf(seg);
+   if(idx>0&&(fx===0&&fy===0)){const prev=CUR[idx-1],pt=bpos($(prev[3]));fx=pt[0];fy=pt[1]}
+   const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);
+   const pr=hov?0:k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+   const nxt=CUR.some(c=>c[0]===e);
+   $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;
+   const prevAdj=CUR.some(c=>c[2]===a);
+   $('#cursor').style.opacity=(nxt?1:1-k(t,e-.35,e))*(prevAdj?1:k(t,a,a+.2));
+   if(!hov){const rp=k(t,cl+.05,cl+.7);
+    $('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';
+    $('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`}
+  }
+ }
+
+ if(t>=OUT){
+  const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);
+  st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});
+ }
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));
+ $('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+window.__state=()=>({T,playing});
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+
+</script></body></html>

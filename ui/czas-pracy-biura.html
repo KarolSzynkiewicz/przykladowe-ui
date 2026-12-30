@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Czas pracy biura</title>
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:48px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.av.A{background:linear-gradient(135deg,#f59e0b,#b45309)}.av.C{background:linear-gradient(135deg,#ec4899,#9d174d)}
+
+.cp-win{position:absolute;border-radius:22px;background:linear-gradient(160deg,rgba(30,38,66,.92),rgba(14,19,36,.92));border:1px solid rgba(160,170,230,.2);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.cp-wbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(160,170,230,.12);font-family:var(--mono);font-size:14px;color:#8b93ad}
+.cp-wbar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.15)}
+.cp-wbar i:first-child{background:#f87171}.cp-wbar i:nth-child(2){background:#fbbf24}.cp-wbar i:nth-child(3){background:#34d399}
+.cp-wb{padding:16px 18px}
+.cp-srow{display:grid;grid-template-columns:140px 70px 1fr;gap:8px;align-items:center;height:34px;font-size:16px;color:#c9cfe3;border-top:1px solid rgba(255,255,255,.06)}
+.cp-srow:first-child{border-top:0}
+.cp-srow b{font-family:var(--mono);font-size:15px;color:#e8ecf8}
+.cp-note{position:absolute;width:300px;padding:18px 20px;border-radius:8px;background:linear-gradient(160deg,#3d3a1a,#2a2714);border:1px solid rgba(251,191,36,.25);box-shadow:0 20px 50px rgba(0,0,0,.45);color:#fde68a;font-weight:700;font-size:22px;line-height:1.35}
+.cp-chat{display:flex;flex-direction:column;gap:10px}
+.cp-bub{max-width:100%;padding:10px 14px;border-radius:14px;font-size:17px;line-height:1.35;font-weight:600}
+.cp-bub.them{align-self:flex-start;background:rgba(255,255,255,.07);color:#d7dced;border-top-left-radius:4px}
+.cp-bub.me{align-self:flex-end;background:rgba(124,92,255,.28);color:#f3efff;border-top-right-radius:4px}
+.cp-who{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8b93ad;margin-bottom:4px}
+
+.cp-app{position:absolute;left:80px;top:218px;width:1760px;height:772px;padding:22px 28px 16px;overflow:hidden}
+.cp-top{display:flex;align-items:center;gap:14px;min-height:52px}
+.cp-title{font-size:30px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.cp-title em{font-style:normal;color:#c4b5fd;font-weight:700}
+.cp-nav{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.cp-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#e8ecf8;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.18);white-space:nowrap;cursor:pointer}
+.cp-btn.pri{background:linear-gradient(135deg,#8b5cf6,#5b3bd6);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.cp-btn.ghost{background:transparent}
+.cp-btn.act{background:rgba(124,92,255,.28);border-color:rgba(167,139,250,.55);color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.cp-seg{display:inline-flex;height:40px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16)}
+.cp-seg b{display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:15px;font-weight:700;color:#8b93ad;white-space:nowrap}
+.cp-seg b.on{background:rgba(124,92,255,.4);color:#fff}
+.cp-range{font-family:var(--mono);font-size:14px;font-weight:600;color:#8b93ad;margin:0 6px;white-space:nowrap}
+
+.cp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.cp-k{position:relative;height:96px;padding:12px 18px 14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12);overflow:hidden}
+.cp-k.glow{border-color:rgba(167,139,250,.55);box-shadow:0 0 0 1px rgba(139,92,246,.2),0 12px 36px rgba(124,92,255,.18)}
+.cp-kl{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;white-space:nowrap}
+.cp-kv{margin-top:8px;font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.cp-ks{margin-top:6px;font-size:13px;font-weight:600;color:#8b93ad;white-space:nowrap}
+.cp-kbar{position:absolute;left:18px;right:18px;bottom:12px;height:10px;border-radius:8px;background:rgba(255,255,255,.10);overflow:hidden}
+.cp-kbar > i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#7c5cff,#c4b5fd);box-shadow:0 0 12px rgba(167,139,250,.6)}
+
+.cp-grid{margin-top:14px;display:grid;grid-template-columns:390px repeat(5,1fr);column-gap:8px;row-gap:6px}
+.cp-th{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid rgba(160,170,230,.16);white-space:nowrap}
+.cp-th:not(:first-child){justify-content:center}
+.cp-th .dzis{height:20px;padding:0 7px;border-radius:6px;background:rgba(124,92,255,.28);border:1px solid rgba(167,139,250,.45);color:#e9e3ff;font-size:11px;letter-spacing:.06em;font-weight:800}
+.cp-th.today,.cp-td.today{background:rgba(124,92,255,.10);border-radius:12px}
+.cp-th.today{color:#c4b5fd;border-bottom-color:transparent}
+
+.cp-td{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 8px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.08)}
+.cp-td.me{background:rgba(124,92,255,.08);border-color:rgba(167,139,250,.28)}
+.cp-td.hit{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 2px rgba(139,92,246,.28),0 10px 28px rgba(124,92,255,.2)}
+.cp-td.okfill{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
+.cp-hrs{font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.cp-rng{font-family:var(--mono);font-size:12px;font-weight:600;color:#8b93ad;white-space:nowrap}
+.cp-empty{font-family:var(--mono);font-size:14px;font-weight:700;color:#9aa3c0;letter-spacing:.02em;white-space:nowrap}
+.cp-leave{font-family:var(--mono);font-size:15px;font-weight:700;color:#d8ccff;white-space:nowrap}
+
+.cp-person{min-height:86px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.08)}
+.cp-person.me{background:rgba(124,92,255,.10);border-color:rgba(167,139,250,.35)}
+.cp-pn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cp-nm{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.cp-you{height:20px;padding:0 7px;border-radius:999px;background:rgba(124,92,255,.3);border:1px solid rgba(167,139,250,.45);color:#e9e3ff;font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:800;text-transform:uppercase}
+.cp-sum{font-family:var(--mono);font-size:13px;font-weight:700;color:#c4b5fd;white-space:nowrap}
+.cp-sum span{color:#8b93ad;font-weight:600}
+.cp-pbar{margin-top:6px;height:9px;width:168px;border-radius:8px;background:rgba(255,255,255,.10);overflow:hidden}
+.cp-pbar > i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#7c5cff,#c4b5fd)}
+.cp-pbar.glow > i,.cp-kbar.glow > i{box-shadow:0 0 14px rgba(167,139,250,.9)}
+
+.cp-bdg{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.cp-bdg.B{background:rgba(52,211,153,.16);color:#86efac;border:1px solid rgba(52,211,153,.5)}
+.cp-bdg.Z{background:rgba(96,165,250,.16);color:#93c5fd;border:1px solid rgba(96,165,250,.5)}
+.cp-bdg.U{background:rgba(167,139,250,.18);color:#ddd6fe;border:1px solid rgba(167,139,250,.55)}
+
+.cp-foot{margin-top:10px;display:flex;align-items:center;gap:10px;height:48px}
+.cp-hint{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:600;color:#8b93ad;white-space:nowrap}
+.cp-hint.on{color:#c4b5fd}
+.cp-toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);height:44px;padding:0 18px;border-radius:12px;display:flex;align-items:center;gap:10px;background:rgba(16,24,48,.92);border:1px solid rgba(52,211,153,.4);box-shadow:0 16px 40px rgba(0,0,0,.4);font-size:16px;font-weight:700;color:#d1fae5;white-space:nowrap;pointer-events:none;z-index:4}
+.cp-tip{position:absolute;padding:8px 12px;border-radius:10px;background:rgba(16,20,40,.94);border:1px solid rgba(167,139,250,.4);box-shadow:0 12px 30px rgba(0,0,0,.45);font-family:var(--mono);font-size:13px;font-weight:700;color:#e9e3ff;white-space:nowrap;z-index:4;pointer-events:none}
+
+.cp-plus{position:absolute;font-family:var(--mono);font-size:22px;font-weight:800;color:#86efac;text-shadow:0 0 18px rgba(52,211,153,.6);white-space:nowrap;pointer-events:none;z-index:4}
+
+.cp-search{display:flex;align-items:center;gap:12px;margin-top:4px}
+.cp-in{height:42px;flex:1;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16);color:#9aa3c0;font-size:16px;font-weight:600;display:flex;align-items:center;white-space:nowrap}
+.cp-fil{display:inline-flex;height:42px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16);flex:none}
+.cp-fil b{display:flex;align-items:center;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700;color:#8b93ad;white-space:nowrap}
+.cp-fil b.on{background:rgba(124,92,255,.4);color:#fff}
+
+.cp-ptbl{margin-top:14px;width:100%;border-collapse:collapse;font-size:16px}
+.cp-ptbl th{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;text-align:left;height:36px;padding:0 10px;border-bottom:1px solid rgba(160,170,230,.16);white-space:nowrap}
+.cp-ptbl td{height:52px;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;font-weight:600;color:#d7dced}
+.cp-ptbl tr.sel td{background:rgba(124,92,255,.14)}
+.cp-ptbl td:first-child{border-radius:10px 0 0 10px}
+.cp-ptbl td:last-child{border-radius:0 10px 10px 0}
+.cp-st{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.cp-st.A{background:rgba(52,211,153,.16);color:#86efac;border:1px solid rgba(52,211,153,.45)}
+.cp-st.N{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.cp-st.X{background:rgba(255,255,255,.06);color:#9aa3c0;border:1px solid rgba(255,255,255,.12)}
+.cp-pname{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;cursor:pointer}
+.cp-pname .av{width:32px;height:32px;font-size:12px}
+
+.cp-dos{position:absolute;top:22px;right:22px;bottom:16px;width:520px;border-radius:20px;background:linear-gradient(180deg,rgba(28,34,62,.97),rgba(14,18,36,.97));border:1px solid rgba(167,139,250,.28);box-shadow:-20px 0 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);padding:22px 22px 16px;overflow:hidden}
+.cp-dh{font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.cp-dn{margin-top:6px;font-size:32px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.cp-db{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cp-fact{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.cp-fi{display:flex;flex-direction:column;gap:2px}
+.cp-fl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;white-space:nowrap}
+.cp-fv{font-size:16px;font-weight:700;color:#eef1fb;white-space:nowrap;min-height:22px}
+.cp-sec{margin-top:14px;padding-top:12px;border-top:1px solid rgba(160,170,230,.14)}
+.cp-sh{font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cp-sh .more{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;color:#c4b5fd}
+.cp-sl{margin-top:8px;font-size:15px;color:#c9cfe3;font-weight:600}
+.cp-sess{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;font-weight:600;color:#d7dced}
+.cp-sess .tag{height:20px;padding:0 7px;border-radius:6px;background:rgba(124,92,255,.25);border:1px solid rgba(167,139,250,.45);color:#e9e3ff;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Czas pracy biura · siatka tygodnia</span></div>
+<div id="root"></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · IMIONA I GODZINY FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Czas pracy biura · siatka tygodnia</span></div>
+<div class="h2" style="top:114px;font-size:42px;color:#eef1fb">Czas pracy biura — <span class="gradp">godziny, miejsce i norma w jednej siatce.</span></div>
+<div class="glass cp-app" style="top:186px;height:772px;color:#eef1fb">
+ <div class="cp-top">
+  <div>
+   <div class="cp-title">Mój czas pracy <em>— widok tygodnia</em></div>
+   <div class="cp-range" style="margin:6px 0 0">7–13 grudnia 2026</div>
+  </div>
+  <div class="cp-nav">
+   <span class="cp-btn ghost">Poprzedni</span>
+   <span class="cp-seg"><b class="on">Tydzień</b><b>Miesiąc</b></span>
+   <span class="cp-btn ghost">Następny</span>
+   <span class="cp-btn">Profile</span>
+   <span class="cp-btn pri">Zapisz</span>
+  </div>
+ </div>
+ <div class="cp-kpis">
+  <div class="cp-k glow"><div class="cp-kl">Godziny w miesiącu</div><div class="cp-kv">64 <span style="font-size:16px;color:#8b93ad;font-weight:700">z 176 h</span></div><div class="cp-kbar"><i style="width:36.4%"></i></div></div>
+  <div class="cp-k"><div class="cp-kl">Średnio / dzień</div><div class="cp-kv">8,0 h</div></div>
+  <div class="cp-k"><div class="cp-kl">Praca zdalna</div><div class="cp-kv">1 dzień</div></div>
+  <div class="cp-k"><div class="cp-kl">Dni urlopu</div><div class="cp-kv">1 dzień</div></div>
+ </div>
+ <div class="cp-grid" style="margin-top:12px">
+  <div class="cp-th">Osoba / suma</div>
+  <div class="cp-th">Pn 7.12</div>
+  <div class="cp-th">Wt 8.12</div>
+  <div class="cp-th">Śr 9.12</div>
+  <div class="cp-th today">Czw 10.12 <span class="dzis">dziś</span></div>
+  <div class="cp-th">Pt 11.12</div>
+  <div class="cp-person me"><div class="av E">ZB</div><div class="cp-pn"><div class="cp-nm">Zofia Baran <span class="cp-you">to ty</span></div><div class="cp-sum">64 h <span>z 176 h</span></div><div class="cp-pbar"><i style="width:36.4%"></i></div></div></div>
+  <div class="cp-td me"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td me"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+  <div class="cp-td me"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td me today okfill"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td me"><div class="cp-leave">urlop</div><span class="cp-bdg U">Urlop</span></div>
+  <div class="cp-person"><div class="av F">MO</div><div class="cp-pn"><div class="cp-nm">Marek Ostrowski</div><div class="cp-sum">64 h <span>z 176 h</span></div><div class="cp-pbar"><i style="width:36.4%;background:linear-gradient(90deg,#10b981,#6ee7b7)"></i></div></div></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td today"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-person"><div class="av P">JW</div><div class="cp-pn"><div class="cp-nm">Julia Wróbel</div><div class="cp-sum">64 h <span>z 176 h</span></div><div class="cp-pbar"><i style="width:36.4%;background:linear-gradient(90deg,#3b82f6,#93c5fd)"></i></div></div></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+  <div class="cp-td today"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-person"><div class="av A">PK</div><div class="cp-pn"><div class="cp-nm">Piotr Kalinowski</div><div class="cp-sum">64 h <span>z 176 h</span></div><div class="cp-pbar"><i style="width:36.4%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></i></div></div></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td today"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-person"><div class="av C">IM</div><div class="cp-pn"><div class="cp-nm">Iga Majewska</div><div class="cp-sum">48 h <span>z 176 h</span></div><div class="cp-pbar"><i style="width:27.3%;background:linear-gradient(90deg,#ec4899,#f9a8d4)"></i></div></div></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+  <div class="cp-td"><div class="cp-leave">urlop</div><span class="cp-bdg U">Urlop</span></div>
+  <div class="cp-td today"><div class="cp-leave">urlop</div><span class="cp-bdg U">Urlop</span></div>
+  <div class="cp-td"><div class="cp-leave">urlop</div><span class="cp-bdg U">Urlop</span></div>
+ </div>
+ <div class="cp-foot">
+  <span class="cp-btn">Kopiuj z pierwszego dnia</span>
+  <span class="cp-btn">Kopiuj z poprzedniego dnia roboczego</span>
+  <span class="cp-hint">kliknij badge, żeby przełączyć B → Z → U</span>
+ </div>
+</div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · IMIONA I GODZINY FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const A=(i,o,dy=30)=>`data-a="${i},${o},${dy}"`;
+const S=(id,html)=>`<div class="sc" id="${id}">${html}</div>`;
+
+const bdg=s=>s==='B'?'Biuro':s==='Z'?'Zdalnie':'Urlop';
+const cell=(h,r,p,extra='')=>{
+  if(p==='U') return `<div class="cp-td ${extra}"><div class="cp-leave">urlop</div><span class="cp-bdg U">Urlop</span></div>`;
+  if(!h) return `<div class="cp-td ${extra}"><div class="cp-empty">brak wpisu</div></div>`;
+  return `<div class="cp-td ${extra}"><div class="cp-hrs">${h} h</div><div class="cp-rng">${r}</div><span class="cp-bdg ${p}">${bdg(p)}</span></div>`;
+};
+const pbar=(pct,g)=>`<div class="cp-pbar"><i style="width:${pct}%"${g?` style="width:${pct}%;background:${g}"`:''}></i></div>`;
+
+const PEOPLE=[
+ {id:'marek',name:'Marek Ostrowski',ini:'MO',av:'F',sum:'64 h',pct:36.4,g:'linear-gradient(90deg,#10b981,#6ee7b7)',
+  days:[[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B']]},
+ {id:'julia',name:'Julia Wróbel',ini:'JW',av:'P',sum:'64 h',pct:36.4,g:'linear-gradient(90deg,#3b82f6,#93c5fd)',
+  days:[[8,'08:00–16:00','Z'],[8,'08:00–16:00','Z'],[8,'08:00–16:00','Z'],[8,'08:00–16:00','Z'],[8,'08:00–16:00','B']]},
+ {id:'piotr',name:'Piotr Kalinowski',ini:'PK',av:'A',sum:'64 h',pct:36.4,g:'linear-gradient(90deg,#f59e0b,#fcd34d)',
+  days:[[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[8,'08:00–16:00','B']]},
+ {id:'iga',name:'Iga Majewska',ini:'IM',av:'C',sum:'48 h',pct:27.3,g:'linear-gradient(90deg,#ec4899,#f9a8d4)',
+  days:[[8,'08:00–16:00','B'],[8,'08:00–16:00','B'],[0,'','U'],[0,'','U'],[0,'','U']]}
+];
+
+function personRow(p){
+  const bar=`<div class="cp-pbar"><i style="width:${p.pct}%;background:${p.g}"></i></div>`;
+  return `<div class="cp-person" id="row-${p.id}"><div class="av ${p.av}">${p.ini}</div><div class="cp-pn"><div class="cp-nm">${p.name}</div><div class="cp-sum">${p.sum} <span>z 176 h</span></div>${bar}</div></div>`+
+    p.days.map((d,i)=>cell(d[0],d[1],d[2],i===3?'today':'')).join('');
+}
+
+const HDR=(i,o,kk,h)=>`<div class="lbl kick" ${A(i,o,10)}>${kk}</div><div class="h2" ${A(i+.08,o)}>${h}</div>`;
+
+const PROFILES=[
+ ['zofia','ZB','E','Zofia Baran','Gdańsk','UoP','Etat / pensja','1,00','—','PLN','Aktywny','A'],
+ ['marek','MO','F','Marek Ostrowski','Gdańsk','UoP','Etat / pensja','1,00','—','PLN','Aktywny','A'],
+ ['julia','JW','P','Julia Wróbel','Gdańsk','B2B','Stawka godzinowa','—','95','PLN','Aktywny','A'],
+ ['piotr','PK','A','Piotr Kalinowski','Gdynia','Zlecenie','Stawka godzinowa','—','42','PLN','Aktywny','A'],
+ ['iga','IM','C','Iga Majewska','Gdańsk','UoP','Etat / pensja','0,75','—','PLN','Aktywny','A'],,
+ ['leon','LH','F','Leon Hartman','Gdańsk','Inne','Etat / pensja','1,00','—','PLN','Aktywny','A']
+];
+
+let H='';
+H+=S('s1',`
+<div class="cp-win" id="cpw1" style="left:90px;top:150px;width:620px;transform:rotate(-6deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">godziny_grudzien.xlsx</span></div>
+ <div class="cp-wb">
+  <div class="cp-srow"><b>Zofia Baran</b><b>7.12</b><span>8 h · biuro?</span></div>
+  <div class="cp-srow"><b></b><b>8.12</b><span>8 h · zdalnie (z maila)</span></div>
+  <div class="cp-srow"><b></b><b>9.12</b><span>8 h</span></div>
+  <div class="cp-srow"><b></b><b>10.12</b><span style="color:#fca5a5">??? · brak wpisu</span></div>
+  <div class="cp-srow"><b></b><b>11.12</b><span style="color:#fcd34d">8 h · biuro? czy urlop?</span></div>
+ </div>
+</div>
+<div class="cp-win" id="cpw2" style="left:1260px;top:170px;width:500px;transform:rotate(4deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">Czat zespołu</span></div>
+ <div class="cp-wb"><div class="cp-chat">
+  <div><div class="cp-who">Marek Ostrowski</div><div class="cp-bub them">Zofia, jesteś dziś w biurze?</div></div>
+  <div><div class="cp-who" style="text-align:right">Zofia Baran</div><div class="cp-bub me">Jeszcze nie wpisałam. Czw i pt ogarnę wieczorem.</div></div>
+ </div></div>
+</div>
+<div class="cp-note" id="cpnote" style="left:780px;top:430px;transform:rotate(-5deg);opacity:0">Piątek — urlop Zofii.<br>Wpisać w kalendarz HR!</div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:790px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;opacity:0">Czas biura był poza systemem.</div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:880px;text-align:center;font-size:28px;font-weight:600;color:#cfd5ea;opacity:0">Godziny w arkuszu. Miejsce — na czacie.</div>`);
+
+H+=S('s2',`
+${HDR(5.5,14.0,'01 · Siatka tygodnia','Czwartek bez wpisu. <span class="gradp">Piątek jeszcze jako biuro.</span>')}
+${HDR(14.0,21.2,'02 · Miejsce pracy','Kliknij badge, żeby przełączyć <span class="gradp">B → Z → U.</span>')}
+${HDR(21.2,28.4,'03 · Pusty dzień','Kopiuj z <span class="gradp">poprzedniego dnia roboczego.</span>')}
+${HDR(28.4,36.4,'04 · Biuro — profile','Dostęp, zatrudnienie i sesje. <span class="gradp">W jednym miejscu.</span>')}
+<div class="glass cp-app" id="cpcard" ${A(5.6,36.4,24)}>
+ <div id="cp-week">
+  <div class="cp-top" id="cptop">
+   <div>
+    <div class="cp-title" id="cptitle">Mój czas pracy <em>— widok tygodnia</em></div>
+    <div class="cp-range" style="margin:6px 0 0">7–13 grudnia 2026</div>
+   </div>
+   <div class="cp-nav">
+    <span class="cp-btn ghost">Poprzedni</span>
+    <span class="cp-seg"><b class="on">Tydzień</b><b>Miesiąc</b></span>
+    <span class="cp-btn ghost">Następny</span>
+    <span class="cp-btn" id="btn-prof">Profile</span>
+    <span class="cp-btn pri" id="btn-save">Zapisz</span>
+   </div>
+  </div>
+  <div class="cp-kpis" id="cpkpis">
+   <div class="cp-k" id="kk-h"><div class="cp-kl">Godziny w miesiącu</div><div class="cp-kv"><span id="kv-h">56</span> <span style="font-size:16px;color:#8b93ad;font-weight:700">z 176 h</span></div><div class="cp-kbar"><i id="kk-hbar"></i></div></div>
+   <div class="cp-k" id="kk-a"><div class="cp-kl">Średnio / dzień</div><div class="cp-kv"><span id="kv-a">7,0</span> h</div></div>
+   <div class="cp-k" id="kk-z"><div class="cp-kl">Praca zdalna</div><div class="cp-kv">1 dzień</div></div>
+   <div class="cp-k" id="kk-u"><div class="cp-kl">Dni urlopu</div><div class="cp-kv"><span id="kv-u">0</span> <span id="kv-us">dni</span></div></div>
+  </div>
+  <div class="cp-grid" id="cpgrid">
+   <div class="cp-th">Osoba / suma</div>
+   <div class="cp-th">Pn 7.12</div>
+   <div class="cp-th">Wt 8.12</div>
+   <div class="cp-th">Śr 9.12</div>
+   <div class="cp-th today">Czw 10.12 <span class="dzis">dziś</span></div>
+   <div class="cp-th">Pt 11.12</div>
+   <div class="cp-person me" id="row-zofia"><div class="av E">ZB</div><div class="cp-pn"><div class="cp-nm">Zofia Baran <span class="cp-you">to ty</span></div><div class="cp-sum" id="zofia-sum">56 h <span>z 176 h</span></div><div class="cp-pbar" title="Postęp vs norma miesiąca (176 h)"><i id="zofia-bar"></i></div></div></div>
+   <div class="cp-td me" id="cell-zofia-pn"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+   <div class="cp-td me" id="cell-zofia-wt"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg Z">Zdalnie</span></div>
+   <div class="cp-td me" id="cell-zofia-sr"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+   <div class="cp-td me today" id="cell-zofia-czw">
+    <div id="czw-empty"><div class="cp-empty">brak wpisu</div></div>
+    <div id="czw-filled" style="display:none;flex-direction:column;align-items:center;gap:3px"><div class="cp-hrs">8 h</div><div class="cp-rng">08:00–16:00</div><span class="cp-bdg B">Biuro</span></div>
+   </div>
+   <div class="cp-td me" id="cell-zofia-pt">
+    <div class="cp-hrs" id="pt-hrs">8 h</div>
+    <div class="cp-rng" id="pt-rng">08:00–16:00</div>
+    <div class="cp-leave" id="pt-lv" style="display:none">urlop</div>
+    <span class="cp-bdg B" id="bdg-zofia-pt">Biuro</span>
+   </div>
+   ${PEOPLE.map(personRow).join('')}
+  </div>
+  <div class="cp-foot" id="cpfoot">
+   <span class="cp-btn" id="btn-copy-first">Kopiuj z pierwszego dnia</span>
+   <span class="cp-btn" id="btn-copy">Kopiuj z poprzedniego dnia roboczego</span>
+   <span class="cp-hint" id="cphint">kliknij badge, żeby przełączyć B → Z → U</span>
+  </div>
+ </div>
+ <div id="cp-profiles" style="display:none;position:absolute;inset:22px 28px 16px;opacity:0">
+  <div class="cp-top">
+   <div class="cp-title">Biuro — profile</div>
+   <div class="cp-nav">
+    <span class="cp-btn" id="btn-back">Czas pracy</span>
+   </div>
+  </div>
+  <div class="cp-search">
+   <div class="cp-in">Szukaj: imię, e-mail…</div>
+   <div class="cp-fil"><b>Wszyscy użytkownicy</b><b class="on">Tylko aktywni w biurze</b><b>Bez aktywnego profilu</b></div>
+  </div>
+  <table class="cp-ptbl" id="cptbl">
+   <thead><tr><th>Osoba</th><th>Biuro</th><th>Umowa</th><th>Rozliczenie</th><th>Etat</th><th>Stawka</th><th>Waluta</th><th>Status</th></tr></thead>
+   <tbody>
+    ${PROFILES.map(r=>`<tr id="prof-${r[0]}"><td><div class="cp-pname" id="pname-${r[0]}"><div class="av ${r[2]}">${r[1]}</div>${r[3]}</div></td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td><span class="cp-st ${r[11]}">${r[10]}</span></td></tr>`).join('')}
+   </tbody>
+  </table>
+ </div>
+ <div class="cp-dos" id="cpdos" style="opacity:0;display:none">
+  <div class="cp-dh">Użytkownik</div>
+  <div class="cp-dn">Zofia Baran</div>
+  <div class="cp-db"><span class="chip g">Pracownik biurowy</span></div>
+  <div class="cp-fact">
+   <div class="cp-fi"><div class="cp-fl">Status w biurze</div><div class="cp-fv">Aktywny</div></div>
+   <div class="cp-fi"><div class="cp-fl">Umowa</div><div class="cp-fv">UoP</div></div>
+   <div class="cp-fi"><div class="cp-fl">Rozliczenie</div><div class="cp-fv">Etat / pensja</div></div>
+   <div class="cp-fi"><div class="cp-fl">Część etatu</div><div class="cp-fv">1,00</div></div>
+   <div class="cp-fi"><div class="cp-fl">Stawka</div><div class="cp-fv">nie dotyczy</div></div>
+   <div class="cp-fi"><div class="cp-fl">Okres</div><div class="cp-fv">1.03.2025 —</div></div>
+   <div class="cp-fi"><div class="cp-fl">Pracownik stoczni</div><div class="cp-fv">nie</div></div>
+  </div>
+  <div class="cp-sec"><div class="cp-sh">Role</div><div class="cp-sl">Pracownik biurowy</div></div>
+  <div class="cp-sec"><div class="cp-sh">Kierownictwo projektów</div><div class="cp-sl" style="color:#8b93ad">Brak przypisania</div></div>
+  <div class="cp-sec"><div class="cp-sh">Katalog uprawnień <span class="more">Rozwiń</span></div></div>
+  <div class="cp-sec"><div class="cp-sh">Sesje (2)</div>
+   <div class="cp-sess">Chrome · Gdańsk <span class="tag">ta sesja</span></div>
+   <div class="cp-sess">Safari · iPhone</div>
+  </div>
+  <div class="cp-sec"><div class="cp-sh">Push (1)</div>
+   <div class="cp-sess">iOS · włączone</div>
+  </div>
+ </div>
+</div>
+ <div class="cp-toast" id="cptoast" style="opacity:0">Skopiowano z środy — 8 h, Biuro</div>
+ <div class="cp-tip" id="cptip" style="opacity:0">Postęp vs norma miesiąca (176 h)</div>
+ <div class="cp-plus" id="cpplus" style="opacity:0">+8 h</div>`);
+
+H+=S('s7',`<div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Godziny, miejsce i norma — <span class="gradp">w jednej siatce.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div>`);
+
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').filter(e=>e.dataset.a&&e.dataset.a.includes(',')).map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=42;const OUT=36.4;
+const SCN=[['#s1',0,5.8],['#s2',5.4,36.6],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+
+// cursor: [start, click, end, sel, fromX, fromY]
+const CUR=[
+ [14.2,15.4,16.05,'#bdg-zofia-pt',1480,900],
+ [16.05,16.95,21.1,'#bdg-zofia-pt',0,0],
+ [21.1,22.85,28.2,'#btn-copy',0,0],
+ [28.2,29.55,31.0,'#btn-prof',0,0],
+ [31.0,32.25,35.9,'#pname-zofia',0,0]
+];
+
+function setBdg(el,state){
+  if(!el)return;
+  el.className='cp-bdg '+state;
+  el.textContent=bdg(state);
+}
+function fmt1(n){return n.toFixed(1).replace('.',',')}
+
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.4,6.0)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<5.8){
+  const f=k(t,5.2,5.8,eio);
+  const rots=[-6,4];
+  ['#cpw1','#cpw2'].forEach((id,i)=>{const e=$(id);if(!e)return;const t0=.15+i*.22,p=k(t,t0,t0+.55,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`rotate(${rots[i]}deg) translateY(${(1-p)*36}px)`});
+  st($('#cpnote'),{o:k(t,1.5,2.1)*(1-f),s:lerp(.92,1,k(t,1.5,2.2,eback))});
+  st($('#hook'),{o:clamp((t-2.3)/.4)*(1-f),s:lerp(.92,1,k(t,2.3,3.0,eback))});
+  st($('#hook2'),{o:k(t,3.3,3.9)*(1-f),y:(1-k(t,3.3,3.9))*16});
+ }
+
+ if(t>=5.4&&t<36.6){
+  const gone=k(t,36.0,36.5);
+  // badge state: B until first click, Z until second, then U
+  const stt=t<15.4?'B':t<16.95?'Z':'U';
+  const leave=stt==='U';
+  const filled=t>=22.85;
+  const fillP=k(t,22.85,24.4,eio);
+  const hrs=Math.round(lerp(56,64,fillP));
+  const avg=lerp(7,8,fillP);
+  const pct=hrs/176*100;
+  const leaveN=leave?1:0;
+
+  show($('#pt-hrs'),!leave);
+  show($('#pt-rng'),!leave);
+  show($('#pt-lv'),leave);
+  setBdg($('#bdg-zofia-pt'),stt);
+  const pt=$('#cell-zofia-pt');
+  if(pt){pt.classList.toggle('hit',t>=14.2&&t<21.1);pt.style.transform=t>=15.4&&t<15.7||t>=16.95&&t<17.25?'scale(.96)':'scale(1)'}
+
+  show($('#czw-empty'),!filled);
+  const czwF=$('#czw-filled');
+  if(czwF){czwF.style.display=filled?'flex':'none';czwF.style.opacity=filled?fillP:0;czwF.style.transform=`scale(${lerp(.92,1,fillP)})`}
+  const czw=$('#cell-zofia-czw');
+  if(czw){czw.classList.toggle('hit',t>=21.1&&t<24.8&&!filled||t>=22.85&&t<27.6&&filled);czw.classList.toggle('okfill',filled&&fillP>.6)}
+
+  const sum=$('#zofia-sum'); if(sum) sum.innerHTML=`${hrs} h <span>z 176 h</span>`;
+  const zb=$('#zofia-bar'); if(zb) zb.style.width=pct+'%';
+  const kh=$('#kv-h'); if(kh) kh.textContent=hrs;
+  const hb=$('#kk-hbar'); if(hb) hb.style.width=pct+'%';
+  const ka=$('#kv-a'); if(ka) ka.textContent=fmt1(avg);
+  const ku=$('#kv-u'); if(ku) ku.textContent=leaveN;
+  const kus=$('#kv-us'); if(kus) kus.textContent=leaveN===1?'dzień':'dni';
+
+  $('#kk-h')&&$('#kk-h').classList.toggle('glow',t>=22.85&&t<28.4);
+  $('#kk-a')&&$('#kk-a').classList.toggle('glow',t>=22.85&&t<28.4);
+  $('#kk-u')&&$('#kk-u').classList.toggle('glow',leave&&t>=16.95&&t<21.2);
+
+  const hint=$('#cphint'); if(hint) hint.classList.toggle('on',t>=13.2&&t<21.2);
+  const cbtn=$('#btn-copy'); if(cbtn){cbtn.classList.toggle('act',t>=21.1&&t<24.2);cbtn.style.transform=t>=22.85&&t<23.15?'scale(.96)':'scale(1)'}
+  const pbtn=$('#btn-prof'); if(pbtn){pbtn.classList.toggle('act',t>=28.2&&t<30.2);pbtn.style.transform=t>=29.55&&t<29.85?'scale(.96)':'scale(1)'}
+  const sbtn=$('#btn-save'); if(sbtn) sbtn.classList.toggle('act',filled&&t>=25.6&&t<28.2);
+
+  // toast, tooltip, plus
+  const toastO=k(t,23.2,23.6)*(1-k(t,26.2,26.9));
+  const toast=$('#cptoast');
+  if(toast){const foot=$('#cpfoot');if(foot){const p=bpos(foot);toast.style.left=(p[0]+220)+'px';toast.style.top=p[1]+'px';toast.style.transform='translate(-50%,-50%)';toast.style.opacity=toastO}}
+  const tipO=k(t,24.0,24.5)*(1-k(t,27.6,28.2));
+  const tip=$('#cptip');
+  if(tip){
+    tip.style.opacity=tipO;
+    const card=$('#kk-h');
+    if(card){const p=bpos(card);tip.style.left=p[0]+'px';tip.style.top=(p[1]+58)+'px';tip.style.transform='translateX(-50%)'}
+  }
+  const plusO=k(t,23.0,23.5)*(1-k(t,25.4,26.2));
+  const plus=$('#cpplus');
+  if(plus){
+    const c=$('#cell-zofia-czw');
+    if(c){const p=bpos(c);plus.style.left=(p[0]+90)+'px';plus.style.top=(p[1]-46-plusO*18)+'px';plus.style.opacity=plusO;plus.style.transform='none'}
+  }
+  const zbarw=$('#zofia-bar')&&$('#zofia-bar').parentElement;
+  if(zbarw) zbarw.classList.toggle('glow',t>=22.85&&t<28.4);
+  const kbar=$('#kk-hbar')&&$('#kk-hbar').parentElement;
+  if(kbar) kbar.classList.toggle('glow',t>=22.85&&t<28.4);
+
+  // week vs profiles
+  const toProf=k(t,29.55,30.3,eio);
+  const week=$('#cp-week'), prof=$('#cp-profiles'), dos=$('#cpdos');
+  if(week){week.style.opacity=1-toProf;week.style.pointerEvents=toProf>.5?'none':''}
+  if(prof){show(prof,toProf>0);prof.style.opacity=toProf;prof.style.transform=`translateY(${(1-toProf)*16}px)`}
+  const dosP=k(t,32.25,33.0,eback);
+  if(dos){show(dos,dosP>0);st(dos,{o:dosP,x:(1-dosP)*40})}
+  const zrow=$('#prof-zofia'); if(zrow) zrow.classList.toggle('sel',t>=32.25);
+  if(prof) prof.style.marginRight=dosP>0?(520*dosP+8)+'px':'0';
+ }
+
+ // cursor — chain from previous click position
+ const seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+ if(seg){
+  const [a,cl,e,sel]=seg;
+  const target=$(sel);
+  if(target){
+   const p=bpos(target);
+   let fx=seg[4],fy=seg[5];
+   const idx=CUR.indexOf(seg);
+   if(idx>0&&(fx===0&&fy===0)){const prev=CUR[idx-1],pt=bpos($(prev[3]));if(pt){fx=pt[0];fy=pt[1]}}
+   const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);
+   const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+   $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;
+   $('#cursor').style.opacity=1-k(t,e-.35,e);
+   const rp=k(t,cl+.05,cl+.7);
+   $('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';
+   $('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;
+  }
+ }
+
+ if(t>=OUT){
+  const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);
+  st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});
+  const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});
+ }
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));
+ $('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+</script></body></html>

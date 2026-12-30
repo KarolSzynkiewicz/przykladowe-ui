@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Chrono — Karta kontrahenta w CRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+:root{
+  --txt:#f4f1ea;--mut:#a7b0c2;--dim:#66708a;
+  --amb:#f5b544;--amb2:#fcd58a;--tea:#2dd4bf;--tea2:#5eead4;
+  --grn:#34d399;--red:#fb7185;--blu:#7dd3fc;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));
+  transform-origin:center center;overflow:hidden;font-family:var(--sans);color:var(--txt);
+  background:radial-gradient(110% 80% at 50% -10%,#14202a 0%,#0a1018 50%,#05080d 100%);
+}
+.abs{position:absolute}
+.mono{font-family:var(--mono)}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(180,200,210,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(180,200,210,.045) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(245,181,68,.26),transparent 65%)}
+#b2{width:900px;height:900px;background:radial-gradient(circle,rgba(45,212,191,.22),transparent 65%)}
+#b3{width:640px;height:640px;background:radial-gradient(circle,rgba(251,113,133,.10),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none;z-index:35}
+
+/* HUD */
+#hud{position:absolute;left:110px;right:110px;top:28px;display:flex;align-items:center;justify-content:space-between;z-index:20;opacity:0}
+.hleft{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hsep{color:#66708a;font-family:var(--mono);font-size:15px}
+.hmod{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:#a7b0c2;text-transform:uppercase}
+.hright{display:flex;align-items:center;gap:12px}
+.chip{font-family:var(--mono);font-size:13px;letter-spacing:.09em;text-transform:uppercase;padding:6px 13px;border-radius:999px;white-space:nowrap}
+.chip-sys{color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.chip-sys i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:8px;box-shadow:0 0 10px #34d399}
+.chip-ex{color:#d6dbe8;background:rgba(255,255,255,.05);border:1px solid rgba(180,200,210,.22)}
+.hdate{font-family:var(--mono);font-size:14px;color:#c3cadb;background:rgba(255,255,255,.05);border:1px solid rgba(180,200,210,.18);padding:6px 14px;border-radius:999px;white-space:nowrap}
+#lab1{position:absolute;left:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#6f7890;letter-spacing:.08em;z-index:25}
+#lab2{position:absolute;right:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#8e97ad;letter-spacing:.08em;z-index:25}
+
+/* chapters */
+#tl{position:absolute;left:110px;right:110px;top:72px;display:flex;gap:10px;z-index:22;opacity:0}
+.seg{flex:1;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.10)}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#f5b544,#2dd4bf)}
+.seg b{position:absolute;left:0;top:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#66708a;white-space:nowrap}
+.seg.on b{color:#fcd58a}
+
+/* captions */
+#caps{position:absolute;left:0;right:0;top:884px;height:100px;z-index:18}
+.cap{position:absolute;left:140px;right:140px;top:0;text-align:center;opacity:0}
+.cap .k{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#2dd4bf;margin-bottom:8px}
+.cap .t{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.cap em{font-style:normal;color:#fcd58a}
+
+/* glass */
+.glass{background:linear-gradient(180deg,rgba(22,32,42,.92),rgba(12,18,26,.92));border:1px solid rgba(180,200,210,.16);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+.card{background:rgba(255,255,255,.035);border:1px solid rgba(180,200,210,.14);border-radius:16px}
+.lbl{font-family:var(--mono);font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:#8e97ad;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 18px;border-radius:11px;font-size:17px;font-weight:700;border:1px solid rgba(180,200,210,.24);color:#e3e7f0;background:rgba(255,255,255,.05);white-space:nowrap}
+.btn-a{background:linear-gradient(135deg,#f5b544,#e89a1f);border-color:rgba(252,213,138,.7);color:#1d1405;box-shadow:0 8px 24px rgba(245,181,68,.25)}
+.btn-t{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.55);color:#99f6e4}
+.btn-s{height:36px;padding:0 14px;font-size:15.5px;border-radius:9px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.p-ok{color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45)}
+.p-ok i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.p-late{color:#fecdd3;background:rgba(251,113,133,.16);border:1px solid rgba(251,113,133,.5)}
+.p-amb{color:#fde6b0;background:rgba(245,181,68,.15);border:1px solid rgba(245,181,68,.5)}
+.p-tea{color:#99f6e4;background:rgba(45,212,191,.14);border:1px solid rgba(45,212,191,.45)}
+.p-neu{color:#cbd3e3;background:rgba(255,255,255,.06);border:1px solid rgba(180,200,210,.22)}
+.tag{display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;padding:3px 10px;border-radius:8px;color:#d6dbe8;background:rgba(255,255,255,.06);border:1px solid rgba(180,200,210,.18);white-space:nowrap}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#0b1016;flex:none}
+
+/* scene 1 */
+#s1{position:absolute;inset:0;z-index:10}
+#hook{position:absolute;left:0;right:0;top:128px;text-align:center;z-index:11}
+#hook .k{font-family:var(--mono);font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#fb7185;margin-bottom:14px}
+#hook h1{font-size:64px;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.frag{position:absolute;width:330px;padding:18px 20px;border-radius:16px;font-size:21px;font-weight:600;line-height:1.3;box-shadow:0 18px 44px rgba(0,0,0,.5);opacity:0}
+.frag small{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:8px;font-weight:700}
+.f-sms{background:#fde6b0;color:#2a1d05;border-radius:18px 18px 18px 4px}
+.f-mail{background:#f4f1ea;color:#1c2230;border-radius:6px}
+.f-cal{background:#b9f3ea;color:#062a26;border-radius:6px}
+.f-chat{background:rgba(28,40,52,.96);color:#eef1f6;border:1px solid rgba(180,200,210,.25);border-radius:18px 18px 4px 18px}
+.f-note{background:#fecdd3;color:#3b0a14;border-radius:4px}
+#s1card{position:absolute;left:560px;top:330px;width:800px;padding:40px 46px;z-index:12;opacity:0;text-align:center}
+#s1card .lbl{color:#f5b544;margin-bottom:14px}
+#s1card h2{font-size:52px;font-weight:800;letter-spacing:-.03em;margin-bottom:18px}
+#s1card .row{display:flex;justify-content:center;gap:12px}
+
+/* CRM card */
+#crm{position:absolute;left:90px;top:124px;width:1740px;height:748px;z-index:8;opacity:0}
+.chead{position:absolute;left:30px;right:30px;top:22px;height:64px;display:flex;align-items:center;gap:20px}
+.chead .who{flex:1}
+.chead .who .lbl{margin-bottom:2px}
+.chead h2{font-size:34px;font-weight:800;letter-spacing:-.025em;display:flex;align-items:center;gap:14px}
+.ctabs{position:absolute;left:30px;right:30px;top:100px;height:52px;display:flex;gap:6px;border-bottom:1px solid rgba(180,200,210,.14)}
+.ctab{position:relative;padding:0 20px;height:52px;display:flex;align-items:center;font-size:19px;font-weight:700;color:#8e97ad}
+.ctab.on{color:#fff}
+.ctab.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,#f5b544,#2dd4bf)}
+
+/* overview */
+#ov{position:absolute;left:30px;right:30px;top:170px;bottom:26px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.kpi{height:150px;padding:20px 24px;position:relative;overflow:hidden}
+.kpi .lbl{margin-bottom:12px}
+.kpi .big{font-size:32px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.kpi .sm{font-size:17px;color:#a7b0c2;margin-top:8px}
+.kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+#cb{position:absolute;left:0;right:0;top:172px;bottom:0;padding:22px 26px}
+.cbh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.cbh h3{font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.cbh .sub{font-size:17px;color:#a7b0c2;margin-top:4px}
+.cblist{position:relative;height:290px}
+.cbrow{position:absolute;left:0;right:0;height:132px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(180,200,210,.14);display:flex;align-items:center;padding:0 24px;gap:22px}
+.cbrow.late{border-color:rgba(251,113,133,.4);background:linear-gradient(90deg,rgba(251,113,133,.10),rgba(255,255,255,.03) 40%)}
+.cbdate{width:210px;flex:none}
+.cbdate .d{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.01em}
+.cbdate .s{font-size:15px;color:#a7b0c2;margin-top:4px}
+.cbmain{flex:1;min-width:0}
+.cbmain .n{font-size:21px;font-weight:600;line-height:1.3;margin-bottom:9px}
+.cbmain .m{display:flex;gap:8px;align-items:center}
+.cbact{display:flex;gap:10px;flex:none}
+.done-stamp{position:absolute;right:24px;top:50%;transform:translateY(-50%);opacity:0}
+
+/* activity */
+#ac{position:absolute;left:30px;right:30px;top:170px;bottom:26px;opacity:0}
+#tlwrap{position:absolute;left:0;top:0;width:1120px;bottom:0;padding:22px 26px}
+.ach{display:flex;align-items:center;justify-content:space-between}
+.ach h3{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.afilters{display:flex;align-items:center;gap:10px;margin-top:14px}
+.afilters .fl{font-family:var(--mono);font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:#8e97ad;margin-right:4px}
+.fch{font-size:15.5px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid rgba(180,200,210,.22);color:#c3cadb}
+.fch.on{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.55);color:#fff}
+.fsel{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:16px;color:#a7b0c2;height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(180,200,210,.22);background:rgba(0,0,0,.22)}
+.fsel b{color:#f4f1ea}
+.asub{font-size:16.5px;color:#a7b0c2;margin-top:12px;font-style:italic}
+.tl{position:relative;margin-top:12px;padding-left:34px}
+.tl::before{content:"";position:absolute;left:11px;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,#f5b544,#2dd4bf);opacity:.55}
+.en{position:relative;display:flex;gap:18px;padding:5px 18px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(180,200,210,.13);margin-bottom:8px}
+.en::before{content:"";position:absolute;left:-30px;top:22px;width:14px;height:14px;border-radius:50%;background:#0c141c;border:3px solid #f5b544}
+.en.t2::before{border-color:#2dd4bf}
+.en .dt{width:118px;flex:none;font-family:var(--mono);font-size:16px;color:#c3cadb;padding-top:3px}
+.en .bd{flex:1;min-width:0}
+.en .m{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;margin-bottom:5px}
+.en .n{font-size:19px;font-weight:600;line-height:1.3}
+.en .o{font-size:15px;color:#a7b0c2;margin-top:5px}
+.en .o b{color:#fcd58a;font-family:var(--mono);font-weight:700}
+.en.new{border-color:rgba(245,181,68,.7);background:linear-gradient(90deg,rgba(245,181,68,.14),rgba(255,255,255,.03) 60%);box-shadow:0 0 0 4px rgba(245,181,68,.10)}
+#side{position:absolute;right:0;top:0;width:540px;bottom:0;padding:22px 24px}
+.sideh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sideh h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.person{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(180,200,210,.13);margin-bottom:8px}
+.person .av{width:48px;height:48px;font-size:17px}
+.person .nm{font-size:20px;font-weight:700}
+.person .rl{font-size:15.5px;color:#a7b0c2;margin-top:2px}
+.person .rt{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#sidecb{position:absolute;right:0;top:0;width:540px;bottom:0;padding:22px 24px;opacity:0}
+.scb{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(180,200,210,.14);margin-bottom:12px}
+.scb.new{border-color:rgba(245,181,68,.7);background:linear-gradient(90deg,rgba(245,181,68,.14),rgba(255,255,255,.03) 70%)}
+.scb .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.scb .d{font-family:var(--mono);font-size:22px;font-weight:700}
+.scb .n{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:10px}
+.scb .m{display:flex;gap:8px;flex-wrap:wrap}
+.scb .acts{display:flex;gap:8px;margin-top:12px}
+
+/* form */
+#scrim{position:absolute;inset:0;background:rgba(3,6,10,.66);z-index:14;opacity:0;border-radius:22px}
+#form{position:absolute;left:470px;top:150px;width:980px;padding:30px 36px 28px;z-index:15;opacity:0}
+#form h3{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.fld .fl{display:block;font-size:16px;font-weight:700;color:#c3cadb;margin-bottom:7px}
+.inp{height:52px;border-radius:12px;border:1px solid rgba(180,200,210,.24);background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:19px;color:#66708a}
+.inp.set{color:#f4f1ea;font-weight:600}
+.inp.foc{border-color:rgba(45,212,191,.8);box-shadow:0 0 0 4px rgba(45,212,191,.14)}
+.ta{height:92px;align-items:flex-start;padding-top:13px;line-height:1.35;justify-content:flex-start}
+.hint{font-size:14.5px;color:#8e97ad;margin-top:6px}
+.caret{display:inline-block;width:2px;height:22px;background:#2dd4bf;margin-left:2px;vertical-align:-4px}
+.fact{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.dd{position:absolute;background:#111a24;border:1px solid rgba(180,200,210,.28);border-radius:12px;padding:6px;z-index:16;box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0}
+.dd div{padding:9px 14px;border-radius:8px;font-size:18px;color:#d6dbe8}
+.dd div.hl{background:rgba(245,181,68,.2);color:#fff}
+
+/* finale */
+#s5{position:absolute;inset:0;z-index:19;opacity:0;background:radial-gradient(80% 70% at 50% 40%,rgba(10,16,24,.6),rgba(5,8,13,.92))}
+#s5in{position:absolute;left:0;right:0;top:150px;text-align:center}
+#s5logo{display:flex;justify-content:center;margin-bottom:26px}
+#s5 h2{font-size:68px;font-weight:800;letter-spacing:-.035em}
+.grad{background:linear-gradient(90deg,#fcd58a,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+#s5 .sub{font-size:28px;color:#c3cadb;margin-top:16px}
+.bens{display:flex;gap:26px;justify-content:center;margin-top:64px}
+.ben{width:480px;padding:30px 32px;text-align:left}
+.ben .ic{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(245,181,68,.12);border:1px solid rgba(245,181,68,.35);margin-bottom:20px}
+.ben h4{font-size:27px;font-weight:800;margin-bottom:10px;letter-spacing:-.01em}
+.ben p{font-size:19px;line-height:1.45;color:#b9c1d3}
+#s5meta{display:flex;gap:12px;justify-content:center;margin-top:54px}
+
+#ptr{position:absolute;left:0;top:0;width:34px;height:34px;z-index:30;opacity:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));pointer-events:none}
+#ripple{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #fcd58a;z-index:29;display:none;pointer-events:none}
+
+/* noscript poster */
+#poster{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% -10%,#14202a 0%,#0a1018 50%,#05080d 100%);z-index:40}
+#poster .msg{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);padding:34px 60px;border-radius:24px;background:rgba(8,12,18,.92);border:1px solid rgba(245,181,68,.55);box-shadow:0 30px 90px rgba(0,0,0,.7);font-size:52px;font-weight:800;text-align:center;letter-spacing:-.02em}
+#poster .msg span{display:block;font-size:24px;font-weight:600;color:#a7b0c2;margin-top:10px;letter-spacing:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div class="blob" id="b3"></div>
+
+  <div id="hud">
+    <div class="hleft">
+      <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#f5b544"/><path d="M14 7.5V14L18.5 16.5" stroke="#1d1405" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chrono</span></div>
+      <span class="hsep">·</span><span class="hmod">CRM · Karta kontrahenta</span>
+    </div>
+    <div class="hright"><span class="chip chip-sys"><i></i>W systemie</span><span class="chip chip-ex">Dane przykładowe</span><span class="hdate">pt 25.12.2026</span></div>
+  </div>
+
+  <div id="tl">
+    <div class="seg"><i></i><b>01 · Problem</b></div>
+    <div class="seg"><i></i><b>02 · Do oddzwonienia</b></div>
+    <div class="seg"><i></i><b>03 · Aktywność</b></div>
+    <div class="seg"><i></i><b>04 · Nowy kontakt</b></div>
+    <div class="seg"><i></i><b>05 · Podsumowanie</b></div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <div id="s1">
+    <div id="hook">
+      <div class="k">Rozmowy z klientem — w pięciu miejscach</div>
+      <h1>Kto ostatnio dzwonił<br>i co ustalił?</h1>
+    </div>
+    <div class="frag f-sms" id="fr1" style="left:170px;top:420px"><small>SMS · u handlowca</small>„Potwierdzacie stawkę? Czekam na telefon.”</div>
+    <div class="frag f-mail" id="fr2" style="left:1410px;top:400px"><small>E-mail · w biurze</small>„W załączeniu warunki umowy — prosimy o odpowiedź.”</div>
+    <div class="frag f-cal" id="fr3" style="left:300px;top:660px"><small>Notatka · w kalendarzu</small>„Nordic — oddzwonić?”</div>
+    <div class="frag f-chat" id="fr4" style="left:1300px;top:660px"><small>Chat · zespół</small>„Kto rozmawiał z Markiem w zeszłym tygodniu?”</div>
+    <div class="frag f-note" id="fr5" style="left:800px;top:700px"><small>Kartka · na biurku</small>„Ustalenie godzin — kto to zapisał?”</div>
+
+    <div class="glass" id="s1card">
+      <div class="lbl">Chrono · CRM · Karta kontrahenta</div>
+      <h2>Nordic Marine Sp. z o.o.</h2>
+      <div class="row"><span class="pill p-tea">Kontrahent · aktywny</span><span class="pill p-neu">Jedna historia kontaktów</span></div>
+    </div>
+  </div>
+
+  <!-- CRM -->
+  <div class="glass" id="crm">
+    <div class="chead">
+      <span class="btn" id="btn_back">← Powrót</span>
+      <div class="who"><div class="lbl">Karta kontrahenta</div><h2>Nordic Marine Sp. z o.o. <span class="pill p-ok"><i></i>aktywny</span></h2></div>
+      <span class="btn" id="btn_edit">Edytuj</span>
+    </div>
+    <div class="ctabs">
+      <div class="ctab" id="tab_ov">Przegląd</div>
+      <div class="ctab">Osoby</div>
+      <div class="ctab" id="tab_ac">Aktywność</div>
+      <div class="ctab">Projekty</div>
+      <div class="ctab">Audyt godzin</div>
+      <div class="ctab">Notatki zespołu</div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="ov">
+      <div class="kpis">
+        <div class="card kpi" id="kp1"><div class="bar" style="background:#2dd4bf"></div><div class="lbl">Kontrahent</div><div class="big"><span class="pill p-ok" style="font-size:22px;padding:6px 16px"><i></i>aktywny</span></div><div class="sm">Nordic Marine Sp. z o.o.</div></div>
+        <div class="card kpi" id="kp2"><div class="bar" style="background:#7dd3fc"></div><div class="lbl">Projekty</div><div class="big"><span id="kpv2">0</span> <span style="font-size:20px;color:#a7b0c2;font-weight:600">aktywne dziś / <span id="kpv2b">5</span></span></div><div class="sm">Hala Gdynia — montaż · i inne</div></div>
+        <div class="card kpi" id="kp3"><div class="bar" style="background:#f5b544"></div><div class="lbl">Relacje</div><div class="big"><span id="kpv3">0</span> <span style="font-size:20px;color:#a7b0c2;font-weight:600">osoby kontaktowe</span></div><div class="sm"><span id="kpv3b">0</span> wpisów aktywności</div></div>
+        <div class="card kpi" id="kp4"><div class="bar" id="kp4bar" style="background:#fb7185"></div><div class="lbl">Ostatni kontakt</div><div class="big" style="position:relative;height:40px"><span id="late1" class="pill p-late" style="font-size:22px;padding:6px 16px;position:absolute;left:0">1 zaległe</span><span id="late0" class="pill p-ok" style="font-size:22px;padding:6px 16px;position:absolute;left:0;opacity:0"><i></i>0 zaległe</span></div><div class="sm">24.12.2026 · Telefon</div></div>
+      </div>
+
+      <div class="card" id="cb">
+        <div class="cbh">
+          <div><h3><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5b544" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Do oddzwonienia</h3><div class="sub">Terminy z aktywności — zaległe i najbliższe 3 dni.</div></div>
+          <div style="display:flex;gap:10px"><span class="btn">Cała aktywność</span><span class="btn btn-a" id="btn_nc_ov">Nowy kontakt</span></div>
+        </div>
+        <div class="cblist">
+          <div class="cbrow late" id="cb1" style="top:0">
+            <div class="cbdate"><div class="d" style="color:#fecdd3">23.12.2026</div><div class="s">Oddzwoń · zaległe</div></div>
+            <div class="cbmain"><div class="n">Marek Kowalski prosi o oddzwonienie w sprawie warunków umowy.</div><div class="m"><span class="tag">Telefon</span><span class="tag">Umowa / warunki</span><span class="pill p-amb">Proszą o oddzwonienie</span></div></div>
+            <div class="cbact"><span class="btn btn-s btn-t" id="cb1_done">Gotowe</span><span class="btn btn-s">+1d</span><span class="btn btn-s">+3d</span></div>
+            <span class="pill p-ok done-stamp" id="cb1_stamp"><i></i>Gotowe</span>
+          </div>
+          <div class="cbrow" id="cb2" style="top:148px">
+            <div class="cbdate"><div class="d" id="cb2d">25.12.2026</div><div class="s" id="cb2s">Oddzwoń · dziś</div></div>
+            <div class="cbmain"><div class="n">Anna Wiśniewska — potwierdzić ustalenie godzin na przyszły tydzień.</div><div class="m"><span class="tag">E-mail</span><span class="tag">Ustalenie godzin</span><span class="pill p-neu">Nawiązano kontakt</span></div></div>
+            <div class="cbact"><span class="btn btn-s btn-t">Gotowe</span><span class="btn btn-s">+1d</span><span class="btn btn-s" id="cb2_3d">+3d</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="ac">
+      <div class="card" id="tlwrap">
+        <div class="ach"><h3>Aktywność</h3><span class="btn btn-a" id="btn_nc">Nowy kontakt</span></div>
+        <div class="afilters"><span class="fl">Filtr</span><span class="fch on">Wszystkie</span><span class="fch">Do oddzwonienia</span><span class="fch">Bez odpowiedzi</span><span class="fsel">Projekt <b>Wszystkie + ogólne</b> ▾</span></div>
+        <div class="asub">Jedna historia rozmów i ustaleń. „Oddzwoń” to data przy wpisie — nie osobny typ.</div>
+        <div class="tl" id="tlitems">
+          <div class="en new" id="en0" style="display:none">
+            <div class="dt">25.12<br>09:40</div>
+            <div class="bd"><div class="m"><span class="tag">Telefon</span><span class="tag">Umowa / warunki</span><span class="pill p-amb">Proszą o oddzwonienie</span><span class="tag">Marek Kowalski</span></div><div class="n">Klient prosi o potwierdzenie stawki przed poniedziałkowym startem ekipy.</div><div class="o">Oddzwoń: <b>28.12.2026</b> · Hala Gdynia — montaż</div></div>
+          </div>
+          <div class="en" id="en1">
+            <div class="dt">24.12<br>15:10</div>
+            <div class="bd"><div class="m"><span class="tag">Telefon</span><span class="tag">Umowa / warunki</span><span class="pill p-amb">Proszą o oddzwonienie</span><span class="tag">Marek Kowalski</span></div><div class="n">Rozmowa o warunkach umowy na montaż w Gdyni.</div><div class="o">Oddzwoń: <b>23.12.2026</b></div></div>
+          </div>
+          <div class="en t2" id="en2">
+            <div class="dt">22.12<br>11:25</div>
+            <div class="bd"><div class="m"><span class="tag">E-mail</span><span class="tag">Ustalenie godzin</span><span class="pill p-ok"><i></i>Uzgodniono</span><span class="tag">Anna Wiśniewska</span></div><div class="n">Ustalono godziny pracy ekipy na przyszły tydzień.</div><div class="o">Oddzwoń: <b id="en2d">25.12.2026</b></div></div>
+          </div>
+          <div class="en" id="en3">
+            <div class="dt">19.12<br>08:50</div>
+            <div class="bd"><div class="m"><span class="tag">Chat / Teams</span><span class="tag">Kontakt ogólny</span><span class="pill p-neu">Brak odpowiedzi</span><span class="tag">Piotr Zieliński</span></div><div class="n">Wiadomość z pytaniem o dostępność ekipy w styczniu.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="side">
+        <div class="sideh"><h3>Osoby po stronie klienta</h3><span class="btn btn-s">Dodaj osobę</span></div>
+        <div class="person"><span class="av" style="background:#f5b544">MK</span><div><div class="nm">Marek Kowalski</div><div class="rl">Dyrektor operacyjny</div></div><div class="rt"><span class="pill p-tea">Kontakt główny</span><span class="pill p-ok"><i></i>Aktywna</span></div></div>
+        <div class="person"><span class="av" style="background:#5eead4">AW</span><div><div class="nm">Anna Wiśniewska</div><div class="rl">Koordynatorka projektów</div></div><div class="rt"><span class="pill p-ok"><i></i>Aktywna</span></div></div>
+        <div class="person"><span class="av" style="background:#7dd3fc">PZ</span><div><div class="nm">Piotr Zieliński</div><div class="rl">Kierownik budowy</div></div><div class="rt"><span class="pill p-ok"><i></i>Aktywna</span></div></div>
+        <div class="card" style="margin-top:18px;padding:16px 18px"><div class="lbl" style="margin-bottom:8px">Relacje</div><div style="font-size:18px;color:#d6dbe8">3 osoby kontaktowe · <span id="relcnt">14</span> wpisów aktywności</div></div>
+      </div>
+
+      <div class="card" id="sidecb">
+        <div class="sideh"><h3>Do oddzwonienia</h3></div>
+        <div class="sub" style="font-size:15.5px;color:#a7b0c2;margin:-8px 0 14px">Terminy z aktywności — zaległe i najbliższe 3 dni.</div>
+        <div class="scb new" id="scb0" style="opacity:0">
+          <div class="top"><span class="d" style="color:#fcd58a">28.12.2026</span><span class="pill p-tea">Oddzwoń</span></div>
+          <div class="n">Klient prosi o potwierdzenie stawki przed poniedziałkowym startem ekipy.</div>
+          <div class="m"><span class="tag">Telefon</span><span class="tag">Marek Kowalski</span><span class="pill p-amb">Proszą o oddzwonienie</span></div>
+          <div class="acts"><span class="btn btn-s btn-t">Gotowe</span><span class="btn btn-s">+1d</span><span class="btn btn-s">+3d</span></div>
+        </div>
+        <div class="scb">
+          <div class="top"><span class="d">28.12.2026</span><span class="pill p-neu">Oddzwoń</span></div>
+          <div class="n">Anna Wiśniewska — potwierdzić ustalenie godzin na przyszły tydzień.</div>
+          <div class="m"><span class="tag">E-mail</span><span class="tag">Ustalenie godzin</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div id="scrim"></div>
+    <div class="glass" id="form">
+      <h3>Nowy wpis</h3>
+      <div class="fgrid">
+        <div class="fld"><span class="fl">Cel</span><div class="inp" id="f_cel"><span>Wybierz…</span><span>▾</span></div></div>
+        <div class="fld"><span class="fl">Kanał</span><div class="inp" id="f_kan"><span>Wybierz…</span><span>▾</span></div></div>
+        <div class="fld"><span class="fl">Projekt</span><div class="inp" id="f_pro"><span>— ogólny —</span><span>▾</span></div></div>
+        <div class="fld"><span class="fl">Osoba</span><div class="inp" id="f_oso"><span>— nie wskazano —</span><span>▾</span></div></div>
+        <div class="fld" style="grid-column:1/3"><span class="fl">Notatka</span><div class="inp ta" id="f_not"><span id="f_nott">Ustalenie / treść rozmowy…</span><span class="caret" id="f_caret" style="opacity:0"></span></div></div>
+        <div class="fld"><span class="fl">Oddzwoń</span><div class="inp" id="f_odd"><span>dd.mm.rrrr</span><span>▦</span></div><div class="hint">Opcjonalnie — zostaw puste, jeśli nie trzeba wracać.</div></div>
+      </div>
+      <div class="fact"><span class="btn">Anuluj</span><span class="btn btn-a" id="f_save">Zapisz wpis</span></div>
+      <div class="dd" id="dd_cel" style="left:36px;top:150px;width:440px"><div>Ustalenie godzin</div><div>Kontakt ogólny</div><div class="hl">Umowa / warunki</div><div>Reklamacja</div></div>
+    </div>
+  </div>
+
+  <div id="caps"></div>
+
+  <!-- FINALE -->
+  <div id="s5">
+    <div id="s5in">
+      <div id="s5logo"><svg width="76" height="76" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#f5b544" stroke="rgba(255,255,255,.28)"/><path d="M14 7.5V14L18.5 16.5" stroke="#1d1405" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>Karta kontrahenta <span class="grad">w Chrono</span></h2>
+      <div class="sub">Jedna historia rozmów. Zaległe telefony zawsze na wierzchu.</div>
+      <div class="bens">
+        <div class="card ben" id="ben1"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fcd58a" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h4>Jedna historia</h4><p>Rozmowy i ustalenia z zakładki „Aktywność” — z kanałem, celem, osobą i wynikiem.</p></div>
+        <div class="card ben" id="ben2"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fcd58a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div><h4>Telefony na wierzchu</h4><p>„Do oddzwonienia” zbiera zaległe i najbliższe terminy — „Gotowe”, „+1d”, „+3d”.</p></div>
+        <div class="card ben" id="ben3"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fcd58a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg></div><h4>Cała kartoteka</h4><p>Osoby po stronie klienta, projekty i notatki zespołu przy jednym kontrahencie.</p></div>
+      </div>
+      <div id="s5meta"><span class="chip chip-sys" style="font-size:15px"><i></i>W systemie</span><span class="chip chip-ex" style="font-size:15px">Dane przykładowe</span><span class="chip chip-ex" style="font-size:15px">Układ ekranu: koncepcja</span></div>
+    </div>
+  </div>
+
+  <div id="lab1">CHRONO · KARTA KONTRAHENTA · UKŁAD EKRANU: KONCEPCJA</div>
+  <div id="lab2">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+
+  <div id="ripple"></div>
+  <svg id="ptr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 3.5L22.5 13.5L14.5 15.8L11.8 23.5L5 3.5Z" fill="#fff" stroke="#1d1405" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="vign"></div>
+
+  <noscript>
+    <div id="poster">
+      <div style="position:absolute;left:110px;right:110px;top:40px;display:flex;align-items:center;justify-content:space-between">
+        <div class="hleft">
+          <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#f5b544"/><path d="M14 7.5V14L18.5 16.5" stroke="#1d1405" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chrono</span></div>
+          <span class="hsep">·</span><span class="hmod">CRM · Karta kontrahenta</span>
+        </div>
+        <div class="hright"><span class="chip chip-sys"><i></i>W systemie</span><span class="chip chip-ex">Dane przykładowe</span><span class="hdate">pt 25.12.2026</span></div>
+      </div>
+      <div style="position:absolute;left:110px;right:110px;top:120px;text-align:center">
+        <div class="lbl" style="color:#f5b544;margin-bottom:10px">Chrono · CRM</div>
+        <div style="font-size:58px;font-weight:800;letter-spacing:-.035em">Karta kontrahenta — <span class="grad">historia kontaktów i „Do oddzwonienia”</span></div>
+      </div>
+      <div class="glass" style="position:absolute;left:110px;top:280px;width:1700px;height:640px;padding:30px 34px">
+        <div style="display:flex;align-items:center;gap:20px"><span class="btn">← Powrót</span><div style="flex:1"><div class="lbl">Karta kontrahenta</div><div style="font-size:34px;font-weight:800">Nordic Marine Sp. z o.o.</div></div><span class="pill p-ok"><i></i>aktywny</span><span class="btn">Edytuj</span></div>
+        <div class="kpis" style="margin-top:26px">
+          <div class="card kpi" style="height:130px"><div class="lbl">Kontrahent</div><div class="big"><span class="pill p-ok">aktywny</span></div></div>
+          <div class="card kpi" style="height:130px"><div class="lbl">Projekty</div><div class="big">2 <span style="font-size:20px;color:#a7b0c2">aktywne dziś / 5</span></div></div>
+          <div class="card kpi" style="height:130px"><div class="lbl">Relacje</div><div class="big">3 <span style="font-size:20px;color:#a7b0c2">osoby kontaktowe</span></div><div class="sm">14 wpisów aktywności</div></div>
+          <div class="card kpi" style="height:130px"><div class="lbl">Ostatni kontakt</div><div class="big"><span class="pill p-late">1 zaległe</span></div></div>
+        </div>
+        <div class="card" style="margin-top:22px;padding:22px 26px">
+          <h3 style="font-size:28px;font-weight:800">Do oddzwonienia</h3>
+          <div style="font-size:17px;color:#a7b0c2;margin-top:4px">Terminy z aktywności — zaległe i najbliższe 3 dni.</div>
+          <div style="display:flex;gap:10px;margin-top:18px"><span class="btn btn-t">Gotowe</span><span class="btn">+1d</span><span class="btn">+3d</span><span class="btn">Cała aktywność</span><span class="btn btn-a">Nowy kontakt</span></div>
+        </div>
+      </div>
+      <div class="msg">Otwórz w Chrome lub Safari<span>aby odtworzyć animowany film</span></div>
+      <div class="abs mono" style="left:40px;bottom:22px;font-size:13.5px;color:#6f7890;letter-spacing:.08em">CHRONO · KARTA KONTRAHENTA · UKŁAD EKRANU: KONCEPCJA</div>
+      <div class="abs mono" style="right:40px;bottom:22px;font-size:13.5px;color:#8e97ad;letter-spacing:.08em">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+    </div>
+  </noscript>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v));
+const lin=x=>x;
+const eo=x=>1-Math.pow(1-x,4);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const TOTAL=42;
+const setT=(e,o,x=0,y=0,s=1)=>{e.style.opacity=o;e.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'};
+
+const caps=[
+ [0.3,2.7,'Problem','Rozmowy z klientem są <em>rozproszone</em>: SMS u handlowca, mail w biurze, notatka w kalendarzu.'],
+ [2.8,4.5,'Problem','Ustalenia giną między SMS-em, mailem i kalendarzem.'],,
+ [4.8,6.9,'Chrono · CRM','Jedna <em>Karta kontrahenta</em> — cała historia kontaktów w jednym miejscu.'],
+ [7.3,9.6,'Przegląd','Cztery panele na górze: kontrahent, projekty, relacje i <em>ostatni kontakt</em>.'],
+ [9.8,12.4,'Do oddzwonienia','Zaległy telefon: kliknięcie <em>„Gotowe”</em> — licznik spada z „1 zaległe” do „0 zaległe”.'],
+ [12.6,15.8,'Do oddzwonienia','Drugi termin przesuwamy o trzy dni przyciskiem <em>„+3d”</em>.'],
+ [16.3,20.6,'Aktywność','<em>Jedna historia</em> rozmów i ustaleń: kanał, cel, osoba i wynik przy każdym wpisie.'],
+ [20.8,25.8,'Osoby po stronie klienta','„Oddzwoń” to data przy wpisie — <em>nie osobny typ</em>.'],
+ [26.3,29.4,'Nowy kontakt','„Nowy kontakt” otwiera formularz <em>„Nowy wpis”</em>.'],
+ [29.5,32.9,'Nowy wpis','Cel, kanał, projekt, osoba, notatka i termin w polu <em>„Oddzwoń”</em>.'],
+ [33.0,35.8,'Zapisane','Wpis ląduje na górze osi czasu i od razu trafia do <em>„Do oddzwonienia”</em>.'],
+];
+$('#caps').innerHTML=caps.map((c,i)=>'<div class="cap" id="cap'+i+'"><div class="k">'+c[2]+'</div><div class="t">'+c[3]+'</div></div>').join('');
+
+// cursor moves: [appear, moveStart, moveEnd, click, hide] with targets resolved lazily
+const NOTE='Klient prosi o potwierdzenie stawki przed poniedziałkowym startem ekipy.';
+
+function center(sel,dx=0,dy=0){const e=$(sel);const s=$('#stage').getBoundingClientRect();const r=e.getBoundingClientRect();const sc=s.width/1920;return [(r.left+r.width/2-s.left)/sc+dx,(r.top+r.height/2-s.top)/sc+dy];}
+
+function render(t){
+  $('#b1').style.transform='translate('+(Math.sin(t*.25)*60-380)+'px,'+(Math.cos(t*.2)*40-420)+'px)';
+  $('#b2').style.transform='translate('+(1350+Math.cos(t*.22)*70)+'px,'+(320+Math.sin(t*.3)*50)+'px)';
+  $('#b3').style.transform='translate('+(650+Math.sin(t*.18)*80)+'px,'+(640+Math.cos(t*.26)*40)+'px)';
+
+  const hudIn=k(t,.2,.9), hudOut=1-k(t,35.9,36.5);
+  $('#hud').style.opacity=hudIn*hudOut;
+  $('#tl').style.opacity=hudIn*hudOut;
+  const bounds=[0,7,16,26,36,42];
+  $$('#tl .seg').forEach((s,i)=>{s.querySelector('i').style.width=(clamp((t-bounds[i])/(bounds[i+1]-bounds[i]))*100)+'%';s.classList.toggle('on',t>=bounds[i]&&t<bounds[i+1])});
+
+  caps.forEach((c,i)=>{const e=$('#cap'+i);const a=k(t,c[0],c[0]+.45),b=1-k(t,c[1]-.3,c[1]);const o=Math.min(a,b);e.style.opacity=o;e.style.transform='translateY('+(1-a)*18+'px)'});
+
+  // ---- scene 1 ----
+  const hookO=Math.min(k(t,.1,.7),1-k(t,4.2,4.7));
+  setT($('#hook'),hookO,0,(1-k(t,.1,.8))*20-(k(t,4.2,4.7))*30);
+  const gather=k(t,4.3,5.3,eio);
+  const frags=[['#fr1',-5],['#fr2',4],['#fr3',3],['#fr4',-4],['#fr5',-2]];
+  frags.forEach(([id,rot],i)=>{
+    const e=$(id);const a=k(t,.4+i*.2,1.0+i*.2,eback);
+    const fl=Math.sin(t*1.3+i)*7;
+    const x=lerp(0,(960-(e.offsetLeft+e.offsetWidth/2)),gather);
+    const y=lerp(fl,(470-(e.offsetTop+e.offsetHeight/2)),gather);
+    e.style.opacity=a*(1-gather);
+    e.style.transform='translate('+x+'px,'+(y+(1-a)*40)+'px) rotate('+lerp(rot,0,gather)+'deg) scale('+lerp(.7+.3*a,.3,gather)+')';
+  });
+  const cardIn=k(t,5.0,5.8,eback), cardOut=k(t,6.7,7.3,eio);
+  const s1=$('#s1card');
+  s1.style.opacity=cardIn*(1-cardOut);
+  s1.style.transform='translateY('+(1-cardIn)*40+'px) scale('+lerp(.8,1,cardIn)+') translateY('+(-cardOut*60)+'px)';
+  $('#s1').style.opacity=1-k(t,6.9,7.4);
+
+  // ---- CRM shell ----
+  const crmIn=k(t,6.9,7.7,eo), crmOut=1-k(t,35.8,36.5);
+  const crm=$('#crm');
+  crm.style.opacity=crmIn*crmOut;
+  crm.style.transform='translateY('+(1-crmIn)*60+'px) scale('+lerp(.96,1,crmIn)+')';
+
+  // tabs
+  const onAc=t>=17.0;
+  $('#tab_ov').classList.toggle('on',!onAc);
+  $('#tab_ac').classList.toggle('on',onAc);
+
+  // overview
+  const ovOut=k(t,16.6,17.2,eio);
+  $('#ov').style.opacity=1-ovOut;
+  $('#ov').style.transform='translateX('+(-ovOut*40)+'px)';
+  [['#kp1',7.4],['#kp2',7.55],['#kp3',7.7],['#kp4',7.85]].forEach(([id,a])=>{const p=k(t,a,a+.6,eback);const e=$(id);e.style.opacity=k(t,a,a+.35);e.style.transform='translateY('+(1-p)*26+'px)'});
+  $('#kpv2').textContent=Math.round(2*k(t,7.7,8.6));
+  $('#kpv3').textContent=Math.round(3*k(t,7.9,8.7));
+  $('#kpv3b').textContent=Math.round(14*k(t,7.9,8.9));
+  const cbIn=k(t,8.2,8.9,eo);
+  $('#cb').style.opacity=cbIn;$('#cb').style.transform='translateY('+(1-cbIn)*30+'px)';
+  [['#cb1',8.6],['#cb2',8.85]].forEach(([id,a])=>{const e=$(id);e.style.opacity=Math.min(e.style.opacity===''?1:1,k(t,a,a+.5));e.dataset.in=k(t,a,a+.6,eo)});
+
+  // cb1 done
+  const doneClick=10.9;
+  const press1=t>=doneClick&&t<doneClick+.25;
+  $('#cb1_done').style.transform=press1?'scale(.92)':'';
+  const stamp=k(t,doneClick+.15,doneClick+.55,eback);
+  $('#cb1_stamp').style.opacity=stamp;
+  const cb1hide=k(t,11.6,12.3,eio);
+  const cb1=$('#cb1');
+  cb1.style.opacity=k(t,8.6,9.1)*(1-cb1hide);
+  cb1.style.transform='translateX('+(1-cb1.dataset.in)*30+'px) translateX('+(cb1hide*60)+'px) scale('+(1-.04*cb1hide)+')';
+  $('#cb1 .cbact').style.opacity=1-stamp;
+  // counter
+  const flip=k(t,11.3,11.8,eio);
+  $('#late1').style.opacity=1-flip;$('#late1').style.transform='translateY('+(-flip*18)+'px)';
+  $('#late0').style.opacity=flip;$('#late0').style.transform='translateY('+((1-flip)*18)+'px)';
+  $('#kp4bar').style.background=flip>.5?'#34d399':'#fb7185';
+
+  // cb2 moves up, +3d
+  const up=k(t,11.8,12.6,eio);
+  const cb2=$('#cb2');
+  cb2.style.top=lerp(148,0,up)+'px';
+  cb2.style.opacity=k(t,8.85,9.35);
+  cb2.style.transform='translateX('+(1-cb2.dataset.in)*30+'px)';
+  const p3=14.0;
+  $('#cb2_3d').style.transform=(t>=p3&&t<p3+.25)?'scale(.9)':'';
+  const shift=k(t,p3+.15,p3+.75,eio);
+  $('#cb2d').textContent=shift<.5?'25.12.2026':'28.12.2026';
+  $('#cb2s').textContent=shift<.5?'Oddzwoń · dziś':'Oddzwoń · za 3 dni';
+  $('#cb2d').style.color=shift>.5?'#99f6e4':'';
+  $('#cb2d').style.transform='translateY('+((shift<.5?-shift*2:(1-shift)*2)*14)+'px)';
+  $('#cb2d').style.opacity=shift<.5?1-shift*1.6:.2+(shift-.5)*1.6;
+  if(t>=p3&&t<p3+1.1){const q=(t-p3)/1.1;$('#cb2').style.boxShadow='0 0 0 '+(6*(1-q))+'px rgba(45,212,191,'+(.5*(1-q))+')'}else $('#cb2').style.boxShadow='';
+  $('#en2d').textContent=t>=p3+.4?'28.12.2026':'25.12.2026';
+
+  // activity
+  const acIn=k(t,16.9,17.6,eo);
+  $('#ac').style.opacity=acIn;
+  $('#ac').style.transform='translateX('+((1-acIn)*40)+'px)';
+  ['#en1','#en2','#en3'].forEach((id,i)=>{const a=17.6+i*.25;const p=k(t,a,a+.6,eo);const e=$(id);e.style.opacity=p;e.style.transform='translateY('+(1-p)*24+'px)'});
+  $$('#side .person').forEach((e,i)=>{const a=18.2+i*.22;const p=k(t,a,a+.6,eo);e.style.opacity=p;e.style.transform='translateX('+(1-p)*30+'px)'});
+
+  // form
+  const ncClick=26.9;
+  $('#btn_nc').style.transform=(t>=ncClick&&t<ncClick+.25)?'scale(.93)':'';
+  const fIn=k(t,27.2,27.9,eback), fOut=k(t,33.3,33.9,eio);
+  $('#scrim').style.opacity=Math.min(k(t,27.1,27.6),1-fOut)*.9;
+  const fm=$('#form');
+  fm.style.opacity=Math.min(k(t,27.2,27.6),1-fOut);
+  fm.style.transform='translateY('+(1-fIn)*50+'px) scale('+lerp(.94,1,fIn)+')';
+  const setF=(id,val,at)=>{const e=$(id);const on=t>=at;e.classList.toggle('set',on);e.querySelector('span').textContent=on?val:e.dataset.ph;};
+  $('#f_cel').dataset.ph='Wybierz…';$('#f_kan').dataset.ph='Wybierz…';$('#f_pro').dataset.ph='— ogólny —';$('#f_oso').dataset.ph='— nie wskazano —';$('#f_odd').dataset.ph='dd.mm.rrrr';
+  setF('#f_cel','Umowa / warunki',28.9);
+  setF('#f_kan','Telefon',29.6);
+  setF('#f_pro','Hala Gdynia — montaż',30.2);
+  setF('#f_oso','Marek Kowalski',30.7);
+  const ddO=Math.min(k(t,28.2,28.45),1-k(t,28.85,29.0));
+  $('#dd_cel').style.opacity=ddO;$('#dd_cel').style.transform='translateY('+(1-k(t,28.2,28.45))*(-8)+'px)';
+  const tp=k(t,30.9,32.3,lin);
+  const n=Math.round(NOTE.length*tp);
+  const nt=$('#f_nott');
+  if(n>0){nt.textContent=NOTE.slice(0,n);nt.style.color='#f4f1ea';nt.style.fontWeight='600'}else{nt.textContent='Ustalenie / treść rozmowy…';nt.style.color='';nt.style.fontWeight=''}
+  $('#f_not').classList.toggle('foc',t>=30.8&&t<32.4);
+  $('#f_caret').style.opacity=(t>=30.8&&t<32.5&&Math.floor(t*3)%2===0)?1:0;
+  setF('#f_odd','28.12.2026',32.6);
+  const sv=33.1;
+  $('#f_save').style.transform=(t>=sv&&t<sv+.25)?'scale(.93)':'';
+
+  // after save
+  const en0=$('#en0');
+  const nIn=k(t,33.8,34.6,eback);
+  en0.style.display=t>=33.8?'flex':'none';
+  en0.style.opacity=k(t,33.8,34.2);
+  en0.style.transform='translateY('+(1-nIn)*-30+'px) scale('+lerp(.96,1,nIn)+')';
+  const sideSwap=k(t,34.2,34.8,eio);
+  $('#side').style.opacity=1-sideSwap;
+  $('#sidecb').style.opacity=sideSwap;
+  $('#sidecb').style.transform='translateX('+(1-sideSwap)*40+'px)';
+  const s0=k(t,34.6,35.3,eback);
+  $('#scb0').style.opacity=k(t,34.6,35.0);
+  $('#scb0').style.transform='translateY('+(1-s0)*-20+'px) scale('+lerp(.95,1,s0)+')';
+  $('#relcnt').textContent=t>=33.8?'15':'14';
+
+  // finale
+  const s5In=k(t,36.0,36.8,eo);
+  $('#s5').style.opacity=s5In;
+  $('#s5logo').style.transform='scale('+lerp(.6,1,k(t,36.1,36.9,eback))+') rotate('+(1-k(t,36.1,37.2,eo))*-40+'deg)';
+  [['#ben1',36.8],['#ben2',37.05],['#ben3',37.3]].forEach(([id,a])=>{const p=k(t,a,a+.7,eback);const e=$(id);e.style.opacity=k(t,a,a+.4);e.style.transform='translateY('+(1-p)*40+'px)'});
+  $('#s5meta').style.opacity=k(t,37.8,38.5);
+
+  // cursor
+  const moves=[
+    {a:9.6,b:10.7,c:doneClick,h:11.9,from:[1500,820],to:()=>center('#cb1_done',6,4)},
+    {a:12.6,b:13.8,c:p3,h:15.2,from:()=>center('#cb1_done',6,4),to:()=>center('#cb2_3d',6,4)},
+    {a:15.9,b:16.7,c:17.0,h:17.8,from:()=>center('#cb2_3d',6,4),to:()=>center('#tab_ac',4,4)},
+    {a:25.9,b:26.7,c:ncClick,h:27.6,from:[1500,760],to:()=>center('#btn_nc',6,4)},
+    {a:27.7,b:28.1,c:28.2,h:29.2,from:()=>center('#btn_nc',6,4),to:()=>center('#f_cel',60,4)},
+    {a:32.6,b:33.0,c:sv,h:33.8,from:()=>center('#f_odd',60,4),to:()=>center('#f_save',6,4)},
+  ];
+  let ptr=null,rip=null;
+  moves.forEach(m=>{
+    if(t<m.a||t>m.h+.4)return;
+    const from=typeof m.from==='function'?m.from():m.from;
+    const to=m.to();
+    const p=k(t,m.a,m.b,eio);
+    const o=Math.min(k(t,m.a,m.a+.25),1-k(t,m.h,m.h+.4));
+    ptr={x:lerp(from[0],to[0],p),y:lerp(from[1],to[1],p),o,s:1-.14*(t>=m.c&&t<m.c+.25?1:0)};
+    if(t>=m.c&&t<m.c+.6)rip={x:to[0],y:to[1],q:(t-m.c)/.6};
+  });
+  const pe=$('#ptr');
+  if(ptr){pe.style.opacity=ptr.o;pe.style.transform='translate('+(ptr.x-6)+'px,'+(ptr.y-4)+'px) scale('+ptr.s+')'}else pe.style.opacity=0;
+  const re=$('#ripple');re.style.display=rip?'':'none';
+  if(rip){re.style.left=rip.x+'px';re.style.top=rip.y+'px';re.style.opacity=1-rip.q;re.style.transform='scale('+(.35+rip.q*1.35)+')'}
+
+  const f=Math.min(1,k(t,TOTAL-.45,TOTAL)+(1-k(t,0,.45)));
+  $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(56-f*56)+'%,rgba(0,0,0,'+Math.min(1,.58+.42*f)+') 100%)';
+}
+
+function fit(){
+  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  $('#stage').style.transform='translate(-50%,-50%) scale('+s+')';
+}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza" title="Odtwórz / Pauza">❚❚</button><button id="br" aria-label="Od początku" title="Od początku">↺</button><div id="pg" role="slider" aria-label="Postęp"><div id="pgf"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(10,14,28,.82);border:1px solid rgba(180,200,210,.25);backdrop-filter:blur(12px);font:600 13px ui-monospace,monospace;color:#cfd5ea;z-index:50;opacity:.4;transition:opacity .25s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(245,181,68,.55);color:#1d1405;font-size:14px;cursor:pointer}#pg{width:min(22vw,240px);height:6px;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#f5b544,#2dd4bf)}#tc{white-space:nowrap}';
+document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*clamp((e.clientX-r.left)/r.width);window.__ended=false;render(T);ui()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+
+if(!/capture/.test(location.hash)){
+  addEventListener('resize',fit);fit();
+  (function loop(){
+    const now=performance.now();
+    if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false)}}
+    last=now;render(T);ui();requestAnimationFrame(loop);
+  })();
+}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+</script>
+</body>
+</html>

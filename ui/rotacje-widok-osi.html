@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Chrono — Rotacje · oś</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+:root{
+  --txt:#eef4fb;--mut:#a3b1c6;--dim:#64748b;
+  --cyan:#22d3ee;--cyan2:#67e8f9;--blue:#38bdf8;
+  --amb:#f5b544;--amb2:#fcd58a;--vio:#a78bfa;--vio2:#c4b5fd;--graf:#64748b;
+  --grn:#34d399;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));
+  transform-origin:center center;overflow:hidden;font-family:var(--sans);color:var(--txt);
+  background:radial-gradient(120% 90% at 50% -10%,#0f1d33 0%,#08111f 48%,#04070d 100%);
+}
+.abs{position:absolute}
+.mono{font-family:var(--mono)}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(120,170,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,220,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none}
+#b1{width:960px;height:960px;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 65%)}
+#b2{width:860px;height:860px;background:radial-gradient(circle,rgba(167,139,250,.18),transparent 65%)}
+#b3{width:620px;height:620px;background:radial-gradient(circle,rgba(245,181,68,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none;z-index:35;background:radial-gradient(120% 100% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}
+
+/* HUD */
+#hud{position:absolute;left:110px;right:110px;top:26px;display:flex;align-items:center;justify-content:space-between;z-index:20;opacity:0}
+.hleft{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hsep{color:#64748b;font-family:var(--mono);font-size:15px}
+.hmod{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:#a3b1c6;text-transform:uppercase}
+.hright{display:flex;align-items:center;gap:12px}
+.chip{font-family:var(--mono);font-size:13px;letter-spacing:.09em;text-transform:uppercase;padding:6px 13px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center}
+.chip-sys{color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.chip-sys i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:8px;box-shadow:0 0 10px #34d399}
+.chip-ex{color:#d6deeb;background:rgba(255,255,255,.05);border:1px solid rgba(150,180,220,.22)}
+.hdate{font-family:var(--mono);font-size:14px;color:#c3cede;background:rgba(255,255,255,.05);border:1px solid rgba(150,180,220,.18);padding:6px 14px;border-radius:999px;white-space:nowrap}
+#lab1{position:absolute;left:40px;bottom:20px;font-family:var(--mono);font-size:13.5px;color:#6b7890;letter-spacing:.08em;z-index:25}
+#lab2{position:absolute;right:40px;bottom:20px;font-family:var(--mono);font-size:13.5px;color:#8b98ae;letter-spacing:.08em;z-index:25}
+
+/* chapters */
+#tl{position:absolute;left:110px;right:110px;top:70px;display:flex;gap:10px;z-index:22;opacity:0}
+.seg{flex:1;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.10)}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.seg b{position:absolute;left:0;top:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#64748b;white-space:nowrap}
+.seg.on b{color:#67e8f9}
+
+/* captions */
+#caps{position:absolute;left:0;right:0;top:884px;height:104px;z-index:18}
+.cap{position:absolute;left:110px;right:110px;top:0;text-align:center;opacity:0}
+.cap .k{font-family:var(--mono);font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#67e8f9;margin-bottom:8px}
+.cap .t{font-size:34px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:#f2f6fc;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.cap .t em{font-style:normal;color:#67e8f9}
+.cap .t b{font-weight:700;color:#fcd58a}
+
+/* glass */
+.glass{background:linear-gradient(180deg,rgba(17,28,46,.92),rgba(9,16,28,.94));border:1px solid rgba(140,180,230,.18);border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.lbl{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#8b98ae}
+
+/* ---------- scene 1 ---------- */
+#s1{position:absolute;inset:0;z-index:10}
+#hook{position:absolute;left:110px;right:110px;top:128px;text-align:center;opacity:0}
+#hook .lbl{color:#67e8f9;margin-bottom:10px;font-size:15px}
+#hook h1{font-size:60px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
+#hook h1 span{background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet{position:absolute;width:520px;background:#f4f1e8;color:#2a2f3a;border-radius:12px;box-shadow:0 30px 70px rgba(0,0,0,.55);overflow:hidden;opacity:0;font-size:17px}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#e3ded0;font-weight:700;font-size:18px;border-bottom:1px solid #cfc8b6}
+.sheet .sh i{width:14px;height:14px;border-radius:3px;background:#3f8f5a;display:inline-block}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td,.sheet th{padding:8px 14px;border-bottom:1px solid #e0dacb;text-align:left;font-weight:500}
+.sheet th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#6b6a60;background:#ece8dc}
+.sheet td.q{color:#b45309;font-weight:700}
+.sheet tr.hl td{background:#fde9b8}
+.qbub{position:absolute;padding:14px 22px;border-radius:16px;background:rgba(10,18,32,.92);border:1.5px solid rgba(245,181,68,.65);color:#fcd58a;font-size:25px;font-weight:700;box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;white-space:nowrap}
+#s1card{position:absolute;left:560px;top:300px;width:800px;height:330px;padding:34px 40px;opacity:0}
+.vsw{display:inline-flex;border:1px solid rgba(140,180,230,.25);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+.vsw span{padding:11px 22px;font-size:20px;font-weight:600;color:#a3b1c6;display:inline-flex;align-items:center;gap:9px}
+.vsw span.on{background:rgba(34,211,238,.18);color:#a5f3fc;box-shadow:inset 0 0 0 1px rgba(34,211,238,.55)}
+.btnadd{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;background:linear-gradient(180deg,#22d3ee,#0891b2);color:#03121a;font-weight:800;font-size:19px;box-shadow:0 8px 24px rgba(34,211,238,.3)}
+
+/* ---------- app ---------- */
+#app{position:absolute;left:60px;top:112px;width:1800px;height:756px;z-index:12;opacity:0}
+#apptop{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:22px;padding:0 6px}
+#apptop h2{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.vsw.sm span{padding:8px 16px;font-size:17px}
+.btnadd.sm{padding:8px 16px;font-size:17px}
+#card{position:absolute;left:0;right:0;top:66px;bottom:0;padding:0;overflow:hidden}
+#chead{position:absolute;left:26px;right:26px;top:18px;height:112px;display:flex;justify-content:space-between}
+.cheadL .ttl{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.period{display:inline-flex;margin-top:10px;border:1px solid rgba(140,180,230,.28);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
+.period span{padding:7px 14px;font-size:17px;color:#c3cede;border-right:1px solid rgba(140,180,230,.2);display:inline-flex;align-items:center}
+.period span:last-child{border-right:0}
+.period .rng{font-family:var(--mono);font-size:17px;min-width:210px;justify-content:center;font-weight:600}
+.period .rng.off{color:#a5f3fc;background:rgba(34,211,238,.12)}
+#poff{margin-left:12px;font-size:16px;color:#a3b1c6;font-family:var(--mono);opacity:0;display:inline-block}
+.hint{margin-top:10px;font-size:16px;color:#8b98ae}
+.cheadR{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.legend{display:flex;gap:8px}
+.legend span{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-size:16px;font-weight:600;color:#d6deeb;border:1px solid rgba(140,180,230,.22);background:rgba(255,255,255,.03)}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.d-past{background:#64748b}.d-act{background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,.7)}.d-soon{background:#f5b544;box-shadow:0 0 10px rgba(245,181,68,.7)}.d-fut{background:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.6)}
+.sortsel{display:flex;align-items:center;gap:10px;font-size:16px;color:#a3b1c6}
+.sortsel .sel{display:inline-flex;align-items:center;gap:14px;padding:7px 14px;border-radius:10px;border:1px solid rgba(140,180,230,.28);background:rgba(255,255,255,.04);color:#eef4fb;font-size:16px;font-weight:600}
+
+/* board */
+#board{position:absolute;left:26px;right:26px;top:140px;bottom:18px;border:1px solid rgba(140,180,230,.16);border-radius:16px;overflow:hidden;background:rgba(4,9,17,.55)}
+#tools{position:absolute;left:0;top:0;width:330px;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(140,180,230,.16);border-right:1px solid rgba(140,180,230,.16);background:rgba(255,255,255,.02)}
+.place{display:inline-flex;flex:none;border:1px solid rgba(140,180,230,.25);border-radius:9px;overflow:hidden}
+.place span{padding:6px 10px;font-size:15px;font-weight:600;color:#a3b1c6;white-space:nowrap}
+.place span.on{background:rgba(34,211,238,.18);color:#a5f3fc}
+.search{flex:1;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:9px;border:1px solid rgba(140,180,230,.22);background:rgba(255,255,255,.03);font-size:15px;color:#64748b;white-space:nowrap;gap:6px;min-width:0}
+.search b{font-family:var(--mono);color:#a3b1c6;font-weight:600}
+#scale{position:absolute;left:330px;right:0;top:0;height:58px;border-bottom:1px solid rgba(140,180,230,.16);overflow:hidden;background:rgba(255,255,255,.02)}
+#scaleIn{position:absolute;left:0;top:0;height:58px;width:3000px}
+.day{position:absolute;top:0;height:58px;width:68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;gap:1px;border-right:1px solid rgba(140,180,230,.08)}
+.day .w{font-size:12px;color:#7c8aa0;text-transform:uppercase;letter-spacing:.06em}
+.day .n{font-family:var(--mono);font-size:16px;color:#c3cede;font-weight:600}
+.day.we{background:rgba(255,255,255,.035)}
+.day.we .n{color:#8b98ae}
+.day.td .n{color:#67e8f9}
+.mk{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--mono);font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;z-index:3;letter-spacing:.04em}
+.mk-t{background:#22d3ee;color:#03121a}
+.mk-w{background:#f5b544;color:#1d1405}
+#side{position:absolute;left:0;top:58px;width:330px;bottom:0;border-right:1px solid rgba(140,180,230,.16);overflow:hidden}
+.person{position:absolute;left:0;right:0;height:76px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid rgba(140,180,230,.08)}
+.person.alt,.lane.alt{background:rgba(255,255,255,.022)}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#03121a;flex:none}
+.person .nm{font-size:18px;font-weight:700;white-space:nowrap}
+.person .ph{font-family:var(--mono);font-size:13px;color:#7c8aa0;margin-top:2px}
+.person .pl{margin-left:auto;flex:none;font-size:12px;font-family:var(--mono);padding:3px 8px;border-radius:999px;border:1px solid rgba(140,180,230,.22);color:#a3b1c6;white-space:nowrap}
+#plot{position:absolute;left:330px;right:0;top:58px;bottom:0;overflow:hidden}
+#plotIn{position:absolute;left:0;top:0;bottom:0;width:3000px}
+.wk{position:absolute;top:0;bottom:0;width:136px;background:rgba(255,255,255,.028)}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:rgba(140,180,230,.07)}
+.ln{position:absolute;top:0;bottom:0;width:2px;z-index:4}
+.ln-t{background:rgba(34,211,238,.75);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.ln-w{background:rgba(245,181,68,.7);box-shadow:0 0 12px rgba(245,181,68,.5)}
+.lane{position:absolute;left:0;right:0;height:76px;border-bottom:1px solid rgba(140,180,230,.08)}
+.bar{position:absolute;top:17px;height:42px;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;z-index:3;letter-spacing:-.005em}
+.bar .tx{overflow:hidden;text-overflow:ellipsis}
+.bar.past{background:linear-gradient(180deg,#4b5768,#3a4453);border:1px solid #64748b;color:#d6deeb}
+.bar.act{background:linear-gradient(180deg,rgba(34,211,238,.42),rgba(8,145,178,.42));border:1.5px solid rgba(34,211,238,.85);color:#e0fbff;box-shadow:0 6px 18px rgba(34,211,238,.18)}
+.bar.soon{background:linear-gradient(180deg,rgba(245,181,68,.46),rgba(217,119,6,.42));border:1.5px solid rgba(245,181,68,.9);color:#fff7e6;box-shadow:0 6px 18px rgba(245,181,68,.18)}
+.bar.fut{background:linear-gradient(180deg,rgba(167,139,250,.40),rgba(124,58,237,.36));border:1.5px solid rgba(167,139,250,.85);color:#f1ecff;box-shadow:0 6px 18px rgba(167,139,250,.18)}
+.bar.fut.dash{border-style:dashed;background:rgba(167,139,250,.18)}
+.hdl{position:absolute;top:8px;bottom:8px;width:4px;border-radius:2px;background:rgba(255,255,255,.55)}
+.hdl.s{left:4px}.hdl.e{right:4px}
+.noteic{position:absolute;right:12px;top:50%;margin-top:-11px;width:22px;height:22px;opacity:0}
+.rubber{position:absolute;top:17px;height:42px;border-radius:10px;border:2px dashed #c4b5fd;background:rgba(167,139,250,.22);z-index:5;opacity:0}
+#tip{position:absolute;z-index:30;padding:6px 12px;border-radius:8px;background:#0b1424;border:1px solid rgba(140,180,230,.4);font-family:var(--mono);font-size:16px;color:#eef4fb;white-space:nowrap;opacity:0;box-shadow:0 10px 24px rgba(0,0,0,.5);pointer-events:none}
+.soonhl{position:absolute;inset:-5px;border-radius:14px;border:2px solid #fcd58a;box-shadow:0 0 26px rgba(245,181,68,.65);opacity:0;pointer-events:none}
+.callout{position:absolute;z-index:16;padding:9px 16px;border-radius:12px;background:rgba(29,20,5,.94);border:1.5px solid #f5b544;color:#fcd58a;font-size:18px;font-weight:700;white-space:nowrap;opacity:0;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.callout:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f5b544}
+
+/* popovers */
+.pop{position:absolute;z-index:26;width:420px;padding:20px 22px;border-radius:16px;background:linear-gradient(180deg,#14223a,#0c1626);border:1px solid rgba(140,180,230,.35);box-shadow:0 30px 70px rgba(0,0,0,.65);opacity:0}
+.pop .pd{font-family:var(--mono);font-size:17px;font-weight:600;color:#eef4fb;white-space:nowrap}
+.pop .ctx{margin-top:8px;font-size:15.5px;color:#a5f3fc}
+.pop .nl{display:block;margin-top:14px;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:#8b98ae}
+.pop .ta{margin-top:6px;min-height:74px;padding:10px 12px;border-radius:10px;border:1px solid rgba(140,180,230,.3);background:rgba(255,255,255,.04);font-size:17px;line-height:1.35;color:#eef4fb}
+.pop .ta .ph{color:#64748b}
+.pop .nrow{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;color:#8b98ae}
+.pop .nrow .ok{color:#6ee7b7;font-weight:700}
+.pbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;font-size:16px;font-weight:700}
+.pbtn.pri{background:linear-gradient(180deg,#22d3ee,#0891b2);color:#03121a}
+.pbtn.gh{color:#c3cede;background:rgba(255,255,255,.05);border:1px solid rgba(140,180,230,.25)}
+.pbtn.out{color:#a5f3fc;border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.08);width:100%;justify-content:flex-start;margin-top:12px}
+.pbtn.dg{background:#e11d48;color:#fff}
+.pact{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.caret{display:inline-block;width:2px;height:19px;background:#67e8f9;vertical-align:-3px;margin-left:1px}
+
+/* finale */
+#fin{position:absolute;inset:0;z-index:28;opacity:0;background:radial-gradient(90% 80% at 50% 40%,rgba(8,17,31,.86),rgba(4,7,13,.97))}
+#fin .in{position:absolute;left:110px;right:110px;top:150px;text-align:center}
+#fin .lbl{color:#67e8f9;font-size:16px;margin-bottom:14px}
+#fin h1{font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1.02}
+#fin h1 span{background:linear-gradient(90deg,#67e8f9 0%,#38bdf8 45%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#fin .sub{margin-top:18px;font-size:28px;color:#c3cede}
+.fvals{display:flex;gap:24px;margin-top:54px;justify-content:center}
+.fv{width:520px;text-align:left;padding:28px 30px;border-radius:20px;background:linear-gradient(180deg,rgba(17,28,46,.95),rgba(9,16,28,.95));border:1px solid rgba(140,180,230,.2);box-shadow:0 30px 60px rgba(0,0,0,.5);opacity:0}
+.fv .ic{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.fv h3{font-size:26px;font-weight:800;letter-spacing:-.015em;margin-bottom:8px}
+.fv p{font-size:19px;line-height:1.4;color:#a3b1c6}
+#finmeta{display:flex;gap:12px;justify-content:center;margin-top:48px;opacity:0}
+#finbrand{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:26px;font-size:30px;font-weight:800;opacity:0}
+
+#ptr{position:absolute;left:0;top:0;width:34px;height:34px;z-index:40;opacity:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));pointer-events:none}
+#ripple{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #67e8f9;z-index:39;opacity:0;pointer-events:none}
+
+/* noscript poster */
+#poster{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% -10%,#0f1d33 0%,#08111f 48%,#04070d 100%);z-index:60}
+#poster .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:34px 60px;border-radius:22px;background:rgba(6,12,22,.94);border:1.5px solid rgba(34,211,238,.6);font-size:52px;font-weight:800;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7);white-space:nowrap}
+#poster .msg span{display:block;margin-top:10px;font-size:24px;font-weight:500;color:#a3b1c6}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+
+  <div id="hud">
+    <div class="hleft">
+      <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#22d3ee"/><path d="M14 7.5V14L18.5 16.5" stroke="#03121a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chrono</span></div>
+      <span class="hsep">·</span><span class="hmod">Rotacje · oś</span>
+    </div>
+    <div class="hright"><span class="chip chip-sys"><i></i>W systemie</span><span class="chip chip-ex">Dane przykładowe</span><span class="chip chip-ex">Układ ekranu: koncepcja</span><span class="hdate">pn 28.12.2026</span></div>
+  </div>
+  <div id="tl">
+    <div class="seg"><i></i><b>01 · Problem</b></div>
+    <div class="seg"><i></i><b>02 · Jedna oś czasu</b></div>
+    <div class="seg"><i></i><b>03 · Rysowanie i daty</b></div>
+    <div class="seg"><i></i><b>04 · Szczegóły i notatka</b></div>
+    <div class="seg"><i></i><b>05 · Finał</b></div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <div id="s1">
+    <div id="hook">
+      <div class="lbl">Koordynator logistyki · planowanie rotacji</div>
+      <h1>Kto zjeżdża w środę? <span>Kto ma wolne auto?</span></h1>
+    </div>
+    <div class="sheet" id="sh1" style="left:120px;top:330px">
+      <div class="sh"><i></i>wyjazdy_zjazdy_grudzien.xlsx</div>
+      <table><tr><th>Osoba</th><th>Wyjazd</th><th>Zjazd</th></tr>
+      <tr><td>Marek W.</td><td>14.12</td><td class="q">?</td></tr>
+      <tr class="hl"><td>Piotr Z.</td><td>21.12</td><td>30.12</td></tr>
+      <tr><td>Adam K.</td><td class="q">?</td><td>08.01</td></tr>
+      <tr><td>Tomasz L.</td><td>—</td><td>—</td></tr></table>
+    </div>
+    <div class="sheet" id="sh2" style="left:700px;top:300px">
+      <div class="sh"><i></i>auta_i_domy.xlsx</div>
+      <table><tr><th>Auto</th><th>Kto</th><th>Dom</th></tr>
+      <tr><td>Ford Transit</td><td>Marek W.</td><td>Pruszcz</td></tr>
+      <tr class="hl"><td>VW Crafter</td><td class="q">wolne?</td><td>Rumia</td></tr>
+      <tr><td>Renault Master</td><td>Adam K.</td><td class="q">?</td></tr>
+      <tr><td>Opel Vivaro</td><td>Jan N.</td><td>Tczew</td></tr></table>
+    </div>
+    <div class="sheet" id="sh3" style="left:1280px;top:350px">
+      <div class="sh"><i></i>grafik_ekip_v7.xlsx</div>
+      <table><tr><th>Projekt</th><th>Ekipa</th><th>Do</th></tr>
+      <tr><td>Hala Gdańsk</td><td>3 os.</td><td class="q">?</td></tr>
+      <tr><td>Magazyn Gdynia</td><td>2 os.</td><td>02.01</td></tr>
+      <tr class="hl"><td>Stocznia Gdańsk</td><td class="q">?</td><td>06.01</td></tr>
+      <tr><td>Hala Tczew</td><td>2 os.</td><td>09.01</td></tr></table>
+    </div>
+    <div class="qbub" id="qb1" style="left:250px;top:640px">Kto zjeżdża w środę?</div>
+    <div class="qbub" id="qb2" style="left:800px;top:620px">Kto ma wolne auto?</div>
+    <div class="qbub" id="qb3" style="left:1330px;top:660px">Komu kończy się rotacja?</div>
+
+    <div class="glass abs" id="s1card">
+      <div class="lbl" style="color:#67e8f9">Chrono · Rotacje</div>
+      <div style="font-size:52px;font-weight:800;letter-spacing:-.03em;margin-top:6px">Rotacje · oś</div>
+      <div style="display:flex;align-items:center;gap:18px;margin-top:34px">
+        <div class="vsw"><span class="on" id="s1axis"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="11" height="3.4" rx="1.7" fill="currentColor"/><rect x="6" y="8.3" width="12" height="3.4" rx="1.7" fill="currentColor"/><rect x="3" y="13.6" width="9" height="3.4" rx="1.7" fill="currentColor"/></svg>Widok osi</span><span id="s1table"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8h15M2.5 12h15M8 3.5v13" stroke="currentColor" stroke-width="1.6"/></svg>Widok tabeli</span></div>
+        <span class="btnadd" style="margin-left:auto">+ Dodaj rotację</span>
+      </div>
+      <div style="margin-top:26px;font-size:19px;color:#a3b1c6">W torze: rotacja · projekt · dom · auto.</div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <div id="apptop">
+      <h2>Rotacje</h2>
+      <div class="vsw sm"><span class="on"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="11" height="3.4" rx="1.7" fill="currentColor"/><rect x="6" y="8.3" width="12" height="3.4" rx="1.7" fill="currentColor"/><rect x="3" y="13.6" width="9" height="3.4" rx="1.7" fill="currentColor"/></svg>Widok osi</span><span><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8h15M2.5 12h15M8 3.5v13" stroke="currentColor" stroke-width="1.6"/></svg>Widok tabeli</span></div>
+      <span class="btnadd sm">+ Dodaj rotację</span>
+    </div>
+    <div class="glass" id="card">
+      <div id="chead">
+        <div class="cheadL">
+          <div class="ttl">Rotacje · oś</div>
+          <div style="display:flex;align-items:center">
+            <div class="period" role="group" aria-label="Okres osi"><span id="pprev" title="Poprzedni okres">‹</span><span class="rng" id="prng" title="Wróć do bieżącego okna">21.12 – 10.01</span><span id="pnext" title="Następny okres">›</span></div>
+            <span id="poff">przesunięcie +1</span>
+          </div>
+          <div class="hint">Pusty tor rysujesz w bok, daty ciągniesz za krawędź, środek paska — szczegóły / usuwanie. W torze: rotacja · projekt · dom · auto.</div>
+        </div>
+        <div class="cheadR">
+          <div class="legend"><span><i class="d-past"></i>Historyczne</span><span><i class="d-act"></i>Aktywne</span><span><i class="d-soon"></i>Wygasają wkrótce</span><span><i class="d-fut"></i>Przyszłe</span></div>
+          <div class="sortsel"><span>Sortuj</span><span class="sel">Najszybciej kończące się <span style="color:#8b98ae">▾</span></span></div>
+        </div>
+      </div>
+      <div id="board">
+        <div id="tools">
+          <div class="place"><span>W bazie</span><span>Poza bazą</span></div>
+          <div class="search"><span>Imię, telefon…</span><b>6</b></div>
+        </div>
+        <div id="scale"><div id="scaleIn"></div></div>
+        <div id="side"></div>
+        <div id="plot"><div id="plotIn"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tip"></div>
+  <div id="caps"></div>
+  <div id="lab1">CHRONO · ROTACJE · OŚ · UKŁAD EKRANU: KONCEPCJA</div>
+  <div id="lab2">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+
+  <!-- FINALE -->
+  <div id="fin">
+    <div class="in">
+      <div class="lbl">Chrono · Rotacje</div>
+      <h1><span>Rotacje · oś</span></h1>
+      <div class="sub">Cały zespół, terminy rotacji i kontekst w jednym widoku.</div>
+      <div class="fvals">
+        <div class="fv" id="fv1"><div class="ic" style="background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.5)"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M9 4v5M21 4v5M4 12h22" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round"/><rect x="4" y="6.5" width="22" height="19" rx="3" stroke="#67e8f9" stroke-width="2.2"/><path d="M15 16v9" stroke="#f5b544" stroke-width="2.4" stroke-linecap="round"/></svg></div><h3>Terminy na jednym widoku</h3><p>Znaczniki <b style="color:#67e8f9">Dziś</b> i <b style="color:#fcd58a">Nast. śr.</b> od razu pokazują, komu rotacja wygasa wkrótce.</p></div>
+        <div class="fv" id="fv2"><div class="ic" style="background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.5)"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect x="3" y="6" width="24" height="6" rx="3" fill="#a78bfa"/><rect x="3" y="18" width="16" height="6" rx="3" fill="#67e8f9"/></svg></div><h3>Kontekst w każdym torze</h3><p>Na pasku: <b style="color:#eef4fb">rotacja · projekt · dom · auto</b> — bez otwierania kolejnych arkuszy.</p></div>
+        <div class="fv" id="fv3"><div class="ic" style="background:rgba(245,181,68,.15);border:1px solid rgba(245,181,68,.5)"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M6 15h18M6 15l5-5M6 15l5 5M24 15l-5-5M24 15l-5 5" stroke="#fcd58a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Edycja przeciąganiem</h3><p>Pusty tor rysujesz w bok, daty ciągniesz za krawędź — bez przeklikiwania tabel.</p></div>
+      </div>
+      <div id="finbrand"><svg width="36" height="36" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#22d3ee"/><path d="M14 7.5V14L18.5 16.5" stroke="#03121a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Chrono</div>
+      <div id="finmeta"><span class="chip chip-sys" style="font-size:15px"><i></i>W systemie</span><span class="chip chip-ex" style="font-size:15px">Dane przykładowe</span><span class="chip chip-ex" style="font-size:15px">Układ ekranu: koncepcja</span></div>
+    </div>
+  </div>
+
+  <div id="ripple"></div>
+  <svg id="ptr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 3.5L22.5 13.5L14.5 15.8L11.8 23.5L5 3.5Z" fill="#fff" stroke="#06101c" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="vign"></div>
+
+  <noscript>
+    <div id="poster">
+      <div style="position:absolute;left:110px;right:110px;top:40px;display:flex;align-items:center;justify-content:space-between">
+        <div class="hleft">
+          <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#22d3ee"/><path d="M14 7.5V14L18.5 16.5" stroke="#03121a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chrono</span></div>
+          <span class="hsep">·</span><span class="hmod">Rotacje · oś</span>
+        </div>
+        <div class="hright"><span class="chip chip-sys"><i></i>W systemie</span><span class="chip chip-ex">Dane przykładowe</span><span class="chip chip-ex">Układ ekranu: koncepcja</span><span class="hdate">pn 28.12.2026</span></div>
+      </div>
+      <div style="position:absolute;left:110px;right:110px;top:130px;text-align:center">
+        <div class="lbl" style="color:#67e8f9;margin-bottom:10px">Chrono · Rotacje</div>
+        <div style="font-size:64px;font-weight:800;letter-spacing:-.035em">Rotacje · oś — <span style="background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">edytowalna oś czasu rotacji</span></div>
+      </div>
+      <div class="glass" style="position:absolute;left:110px;top:300px;width:1700px;height:600px;padding:36px 44px">
+        <div style="display:flex;align-items:center;gap:20px"><div style="font-size:34px;font-weight:800;margin-right:auto">Rotacje</div><div class="vsw sm"><span class="on">Widok osi</span><span>Widok tabeli</span></div><span class="btnadd sm">+ Dodaj rotację</span></div>
+        <div style="margin-top:30px">
+          <div><div style="font-size:28px;font-weight:800">Rotacje · oś</div><div class="hint" style="font-size:18px;max-width:100%">Pusty tor rysujesz w bok, daty ciągniesz za krawędź, środek paska — szczegóły / usuwanie. W torze: rotacja · projekt · dom · auto.</div></div>
+          <div class="legend" style="margin-top:16px;justify-content:flex-start"><span><i class="d-past"></i>Historyczne</span><span><i class="d-act"></i>Aktywne</span><span><i class="d-soon"></i>Wygasają wkrótce</span><span><i class="d-fut"></i>Przyszłe</span></div>
+        </div>
+        <div style="margin-top:34px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:20px"><div style="width:250px;font-size:20px;font-weight:700">Marek Wiśniewski</div><div class="bar soon" style="position:relative;top:0;width:560px">Rotacja · Hala Gdańsk · Dom Pruszcz · Ford Transit</div></div>
+          <div style="display:flex;align-items:center;gap:20px"><div style="width:250px;font-size:20px;font-weight:700">Piotr Zieliński</div><div class="bar act" style="position:relative;top:0;margin-left:60px;width:760px">Rotacja · Magazyn Gdynia · Dom Rumia · VW Crafter</div></div>
+          <div style="display:flex;align-items:center;gap:20px"><div style="width:250px;font-size:20px;font-weight:700">Ewa Dąbrowska</div><div class="bar fut" style="position:relative;top:0;margin-left:420px;width:520px">Rotacja · Stocznia Gdańsk · Dom Gdańsk · Renault Master</div></div>
+          <div style="display:flex;align-items:center;gap:20px"><div style="width:250px;font-size:20px;font-weight:700">Adam Kamiński</div><div class="bar past" style="position:relative;top:0;width:300px">Rotacja · Hala Tczew</div></div>
+        </div>
+      </div>
+      <div class="msg" style="top:auto;bottom:70px;transform:translateX(-50%)">Otwórz w Chrome lub Safari<span>aby odtworzyć animowany film</span></div>
+      <div class="abs mono" style="left:40px;bottom:20px;font-size:13.5px;color:#6b7890;letter-spacing:.08em">CHRONO · ROTACJE · OŚ · UKŁAD EKRANU: KONCEPCJA</div>
+      <div class="abs mono" style="right:40px;bottom:20px;font-size:13.5px;color:#8b98ae;letter-spacing:.08em">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+    </div>
+  </noscript>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v));
+const eo=x=>1-Math.pow(1-x,4);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const TOTAL=42;
+const setT=(e,o,x=0,y=0,s=1)=>{e.style.opacity=o;e.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'};
+
+/* ---------- build board ---------- */
+const DW=68, DAYS=28, LH=76;
+// day index 0 = 21.12.2026 (Monday)
+const d0=new Date(2026,11,21);
+const wd=['nd','pn','wt','śr','cz','pt','so'];
+const fmt=i=>{const d=new Date(d0);d.setDate(d.getDate()+i);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const fmtY=i=>{const d=new Date(d0);d.setDate(d.getDate()+i);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
+const TODAY=7, WED=9; // 28.12, 30.12
+const people=[
+ {n:'Marek Wiśniewski',ph:'600 100 201',pl:'Poza bazą',c:'#f5b544'},
+ {n:'Jan Nowak',ph:'600 100 202',pl:'Poza bazą',c:'#fb923c'},
+ {n:'Piotr Zieliński',ph:'600 100 203',pl:'Poza bazą',c:'#22d3ee'},
+ {n:'Adam Kamiński',ph:'600 100 204',pl:'Poza bazą',c:'#38bdf8'},
+ {n:'Ewa Dąbrowska',ph:'600 100 205',pl:'W bazie',c:'#a78bfa'},
+ {n:'Tomasz Lewandowski',ph:'600 100 206',pl:'W bazie',c:'#94a3b8'},
+];
+const side=$('#side'), plot=$('#plotIn'), scale=$('#scaleIn');
+people.forEach((p,i)=>{
+  const ini=p.n.split(' ').map(x=>x[0]).join('');
+  side.insertAdjacentHTML('beforeend','<div class="person'+(i%2?' alt':'')+'" style="top:'+(i*LH)+'px"><div class="av" style="background:'+p.c+'">'+ini+'</div><div><div class="nm">'+p.n+'</div><div class="ph">'+p.ph+' · '+p.pl+'</div></div></div>');
+  plot.insertAdjacentHTML('beforeend','<div class="lane'+(i%2?' alt':'')+'" id="lane'+i+'" style="top:'+(i*LH)+'px"></div>');
+});
+for(let i=0;i<DAYS;i++){
+  const d=new Date(d0);d.setDate(d.getDate()+i);const w=d.getDay();const we=w===0||w===6;
+  scale.insertAdjacentHTML('beforeend','<div class="day'+(we?' we':'')+(i===TODAY?' td':'')+'" style="left:'+(i*DW)+'px"><span class="w">'+wd[w]+'</span><span class="n">'+d.getDate()+(d.getDate()===1?'.'+(d.getMonth()+1):'')+'</span></div>');
+  if(we&&w===6) plot.insertAdjacentHTML('beforeend','<div class="wk" style="left:'+(i*DW)+'px"></div>');
+  plot.insertAdjacentHTML('beforeend','<div class="vl" style="left:'+(i*DW)+'px"></div>');
+}
+scale.insertAdjacentHTML('beforeend','<span class="mk mk-t" style="left:'+((TODAY+.5)*DW)+'px;top:3px">Dziś</span><span class="mk mk-w" style="left:'+((WED+.5)*DW)+'px;top:3px">Nast. śr.</span>');
+plot.insertAdjacentHTML('beforeend','<div class="ln ln-t" style="left:'+((TODAY+.5)*DW)+'px"></div><div class="ln ln-w" style="left:'+((WED+.5)*DW)+'px"></div>');
+
+// bars: lane, start day idx, end day idx (inclusive), tone, label
+const NOTE_SVG='<svg class="noteic" viewBox="0 0 22 22" fill="none"><rect x="3" y="2" width="16" height="18" rx="3" fill="#0b1424" stroke="#e0fbff" stroke-width="1.6"/><path d="M7 7.5h8M7 11h8M7 14.5h5" stroke="#e0fbff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const bars=[
+ {id:'rb0',l:0,s:1,e:9,tone:'soon',tx:'Rotacja · Hala Gdańsk · Dom Pruszcz · Ford Transit',soon:1},
+ {id:'rb1',l:1,s:3,e:10,tone:'soon',tx:'Rotacja · Magazyn Gdynia · Dom Rumia · Opel Vivaro',soon:1},
+ {id:'rb2',l:2,s:0,e:2,tone:'past',tx:'Rotacja · Hala Tczew'},
+ {id:'rb3',l:2,s:4,e:18,tone:'act',tx:'Rotacja · Magazyn Gdynia · Dom Rumia · VW Crafter'},
+ {id:'rb4',l:3,s:0,e:3,tone:'past',tx:'Rotacja · Hala Tczew'},
+ {id:'rb5',l:3,s:5,e:19,tone:'act',tx:'Rotacja · Hala Tczew · Dom Tczew · Renault Master'},
+ {id:'rb6',l:4,s:14,e:23,tone:'fut',tx:'Rotacja · Stocznia Gdańsk · Dom Gdańsk · Ford Transit'},
+];
+bars.forEach(b=>{
+  $('#lane'+b.l).insertAdjacentHTML('beforeend','<div class="bar '+b.tone+'" id="'+b.id+'" style="left:'+(b.s*DW+3)+'px;width:'+((b.e-b.s+1)*DW-6)+'px"><span class="hdl s"></span><span class="tx">'+b.tx+'</span><span class="hdl e"></span>'+(b.soon?'<span class="soonhl"></span>':'')+NOTE_SVG+'</div>');
+});
+$('#lane5').insertAdjacentHTML('beforeend','<div class="rubber" id="rubber"></div><div class="bar fut" id="bnew" style="left:'+(14*DW+3)+'px;width:'+(7*DW-6)+'px;opacity:0"><span class="hdl s"></span><span class="tx">Rotacja · Stocznia Gdańsk · Dom Gdańsk · VW Crafter</span><span class="hdl e"></span></div>');
+$('#board').insertAdjacentHTML('beforeend',
+ '<div class="callout" id="co1">Wygasa wkrótce · do 30.12</div>'+
+ '<div class="pop" id="popNew" style="width:470px"><div class="pd" id="popNewD">Tomasz Lewandowski · 04.01.2027 – 10.01.2027</div><div class="ctx">Przyszła rotacja · Stocznia Gdańsk</div><div class="pact"><span class="pbtn gh">Cofnij</span><span class="pbtn pri" id="popNewSave">Zapisz</span></div></div>'+
+ '<div class="pop" id="popDet" style="width:450px"><div class="pd">Marek Wiśniewski · <span id="detD">22.12.2026 – 30.12.2026</span></div><div class="ctx">Rotacja · Hala Gdańsk · Dom Pruszcz · Ford Transit</div><span class="pbtn out">↗ Otwórz kartę rotacji</span><label class="nl">Notatka</label><div class="ta" id="detTa"><span class="ph" id="detPh">Dodaj notatkę do rotacji…</span><span id="detTx"></span><span class="caret" id="detCaret"></span></div><div class="nrow"><span id="detHint">Ctrl+Enter zapisuje</span><span class="pbtn pri" id="detSave" style="padding:7px 14px;font-size:15px">Zapisz notatkę</span></div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px"><span style="font-size:14px;color:#8b98ae">Usunąć tę rotację?</span><span style="display:flex;gap:8px"><span class="pbtn gh" style="padding:7px 14px;font-size:15px">Zamknij</span><span class="pbtn dg" style="padding:7px 14px;font-size:15px">Usuń</span></span></div></div>');
+
+const caps=[
+ [0.3,2.6,'Problem','Wyjeżdżające i zjeżdżające ekipy <em>rozrzucone po kilku arkuszach</em>.'],
+ [2.7,4.4,'Problem','Kto zjeżdża w środę, kto ma wolne auto, <b>komu kończy się rotacja?</b>'],
+ [4.8,6.9,'Chrono · Rotacje','Jeden widok: <em>Rotacje · oś</em> — przełącznik „Widok osi” / „Widok tabeli”.'],
+ [7.3,10.2,'Jedna oś czasu','Cały zespół na jednej osi: znaczniki <em>Dziś</em> i <b>Nast. śr.</b>'],
+ [10.4,12.9,'Kontekst w torze','Każdy pasek mówi od razu: <em>rotacja · projekt · dom · auto</em>.'],
+ [13.1,15.8,'Wygasają wkrótce','Bursztynowe paski <b>Wygasają wkrótce</b> — kończą się koło <b>Nast. śr.</b>, widać je bez szukania.'],
+ [16.3,20.4,'Rysowanie','<em>Pusty tor rysujesz w bok</em> — nowa przyszła rotacja i „Zapisz”.'],
+ [20.7,25.7,'Daty za krawędź','<em>Daty ciągniesz za krawędź</em>: rotacja wydłużona o tydzień, pasek znów „Aktywne”.'],
+ [26.3,28.6,'Szczegóły','Klik w <em>środek paska</em> otwiera szczegóły rotacji z kontekstem.'],
+ [28.8,32.6,'Notatka','Notatka przy rotacji — zapisana, a przy pasku pojawia się <em>ikona notatki</em>.'],
+ [32.8,35.8,'Okres osi','„Następny okres”, potem <em>„Wróć do bieżącego okna”</em>.'],
+];
+$('#caps').innerHTML=caps.map((c,i)=>'<div class="cap" id="cap'+i+'"><div class="k">'+c[2]+'</div><div class="t">'+c[3]+'</div></div>').join('');
+
+// geometry in stage coords
+const BOARD_L=60+1+26, BOARD_T=112+1+66+140; // board outer
+const PLOT_L=BOARD_L+1+330, PLOT_T=BOARD_T+1+58;
+const laneY=i=>PLOT_T+i*LH+38;
+const dayX=(i,shift)=>PLOT_L+(i+shift)*DW;
+const NOTE='Zjazd busem z ekipą z Gdańska w środę 14:00.';
+
+// cursor keyframes: [t, x, y] ; positions resolved at render for moving targets
+function cursorAt(t,shift){
+  const P={
+    start:[1500,820],
+    empty0:[dayX(14,shift)+6,laneY(5)],
+    empty1:[dayX(21,shift)-4,laneY(5)],
+    saveNew:[0,0],
+    edge0:[dayX(10,shift)-4,laneY(0)],
+    edge1:[dayX(17,shift)-4,laneY(0)],
+    mid:[ (dayX(1,shift)+dayX(10,shift))/2 + 40, laneY(0)],
+    ta:[0,0], saveN:[0,0], next:[0,0], rng:[0,0],
+  };
+  const r=id=>{const e=$(id);const s=$('#stage').getBoundingClientRect();const b=e.getBoundingClientRect();const sc=s.width/1920;return [(b.left+b.width/2-s.left)/sc,(b.top+b.height/2-s.top)/sc];};
+  P.saveNew=r('#popNewSave'); P.ta=r('#detTa'); P.ta[0]+=110; P.ta[1]+=6; P.saveN=r('#detSave'); P.next=r('#pnext'); P.rng=r('#prng');
+  const keys=[
+    [16.2,P.start],[17.3,P.empty0],[19.0,P.empty1],[19.0,P.empty1],[20.0,P.saveNew],[20.35,P.saveNew],
+    [21.5,P.edge0],[22.1,P.edge0],[23.9,P.edge1],[24.4,P.edge1],
+    [26.2,P.mid],[26.9,P.mid],
+    [28.4,P.ta],[31.3,P.ta],[32.0,P.saveN],[32.4,P.saveN],
+    [33.3,[P.mid[0]+200,P.mid[1]+150]],
+    [34.0,P.next],[34.4,P.next],[35.2,P.rng],[35.6,P.rng],[36.2,[1500,760]]
+  ];
+  let a=keys[0],b=keys[keys.length-1];
+  for(let i=0;i<keys.length-1;i++){ if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break;} }
+  if(t>keys[keys.length-1][0]) a=b;
+  const p=b[0]===a[0]?1:eio(clamp((t-a[0])/(b[0]-a[0])));
+  return [lerp(a[1][0],b[1][0],p),lerp(a[1][1],b[1][1],p)];
+}
+const clicks=[20.15,26.75,28.7,32.2,34.2,35.4];
+
+function render(t){
+  $('#b1').style.transform='translate('+(Math.sin(t*.25)*60-420)+'px,'+(Math.cos(t*.2)*40-460)+'px)';
+  $('#b2').style.transform='translate('+(1380+Math.cos(t*.22)*70)+'px,'+(340+Math.sin(t*.3)*50)+'px)';
+  $('#b3').style.transform='translate('+(650+Math.sin(t*.18)*80)+'px,'+(660+Math.cos(t*.26)*40)+'px)';
+
+  const hudIn=k(t,.2,.9), hudOut=1-k(t,35.9,36.5);
+  $('#hud').style.opacity=hudIn*hudOut;
+  $('#tl').style.opacity=hudIn*hudOut;
+  const bounds=[0,7,16,26,36,42];
+  $$('#tl .seg').forEach((s,i)=>{s.querySelector('i').style.width=(clamp((t-bounds[i])/(bounds[i+1]-bounds[i]))*100)+'%';s.classList.toggle('on',t>=bounds[i]&&t<bounds[i+1])});
+  caps.forEach((c,i)=>{const e=$('#cap'+i);const a=k(t,c[0],c[0]+.45),b=1-k(t,c[1]-.3,c[1]);const o=Math.min(a,b);e.style.opacity=o;e.style.transform='translateY('+(1-a)*18+'px)'});
+
+  // ---- scene 1 ----
+  const hookO=Math.min(k(t,.1,.7),1-k(t,4.2,4.7));
+  setT($('#hook'),hookO,0,(1-k(t,.1,.8))*20-(k(t,4.2,4.7))*30);
+  const gather=k(t,4.3,5.3,eio);
+  [['#sh1',-5],['#sh2',3],['#sh3',5]].forEach(([id,rot],i)=>{
+    const e=$(id);const a=k(t,.4+i*.22,1.0+i*.22,eback);
+    const fl=Math.sin(t*1.3+i)*8;
+    const x=lerp(0,(960-(e.offsetLeft+e.offsetWidth/2)),gather);
+    const y=lerp(fl,(480-(e.offsetTop+e.offsetHeight/2)),gather);
+    e.style.opacity=a*(1-gather);
+    e.style.transform='translate('+x+'px,'+(y+(1-a)*40)+'px) rotate('+lerp(rot,0,gather)+'deg) scale('+lerp(.7+.3*a,.3,gather)+')';
+  });
+  [['#qb1',1.5,-2],['#qb2',1.9,2],['#qb3',2.3,-1]].forEach(([id,st,rot],i)=>{
+    const e=$(id);const a=k(t,st,st+.5,eback);
+    const fl=Math.sin(t*1.6+i*2)*6;
+    const x=lerp(0,(960-(e.offsetLeft+e.offsetWidth/2)),gather);
+    const y=lerp(fl,(470-(e.offsetTop+e.offsetHeight/2)),gather);
+    e.style.opacity=a*(1-gather);
+    e.style.transform='translate('+x+'px,'+y+'px) rotate('+rot+'deg) scale('+lerp(.6+.4*a,.3,gather)+')';
+  });
+  const cardIn=k(t,5.0,5.8,eback), cardOut=k(t,6.7,7.3,eio);
+  const s1=$('#s1card');
+  s1.style.opacity=cardIn*(1-cardOut);
+  s1.style.transform='translateY('+(1-cardIn)*40+'px) scale('+lerp(.8,1,cardIn)+') translateY('+(-cardOut*60)+'px)';
+  // switch toggles: starts on table, flips to axis at 6.0
+  const flip=t>=6.0;
+  $('#s1axis').classList.toggle('on',flip);$('#s1table').classList.toggle('on',!flip);
+  $('#s1').style.opacity=1-k(t,6.9,7.4);
+
+  // ---- app ----
+  const appIn=k(t,6.9,7.7,eo), appOut=1-k(t,35.8,36.5);
+  const app=$('#app');
+  app.style.opacity=appIn*appOut;
+  app.style.transform='translateY('+(1-appIn)*60+'px) scale('+lerp(.96,1,appIn)+')';
+
+  // period shift
+  const goNext=k(t,34.35,35.0,eio), back=k(t,35.55,36.0,eio);
+  const shiftDays=-7*(goNext-back);
+  const shift=shiftDays; // in day units (negative = content moves left)
+  $('#scaleIn').style.transform='translateX('+(shift*DW)+'px)';
+  $('#plotIn').style.transform='translateX('+(shift*DW)+'px)';
+  const shifted=goNext-back>.5;
+  $('#prng').textContent=shifted?'28.12 – 17.01':'21.12 – 10.01';
+  $('#prng').classList.toggle('off',shifted);
+  $('#poff').style.opacity=goNext-back;
+
+  // bars entrance
+  bars.forEach((b,i)=>{
+    const e=$('#'+b.id);const a=k(t,7.6+i*.14,8.4+i*.14,eo);
+    e.style.opacity=a;
+    const full=(b.e-b.s+1)*DW-6;
+    let w=full*lerp(.2,1,a);
+    e.style.clipPath=a>=1?'none':'inset(0 '+(full-w)+'px 0 0 round 10px)';
+  });
+
+  // soon highlight 12.9 - 15.9 and subtle pulse
+  const hl=Math.min(k(t,12.9,13.5),1-k(t,15.6,16.1));
+  $$('.soonhl').forEach(h=>{h.style.opacity=0;const b=h.parentElement;if(!(t>=23.95&&t<25.0)){const a=hl*(.75+.25*Math.sin(t*5));b.style.boxShadow=a>0.01?'0 0 0 '+(3*a)+'px rgba(252,213,138,'+(.95*a)+'), 0 0 '+(34*a)+'px rgba(245,181,68,'+(.8*a)+')':''}});if(hl<=0.01&&!(t>=23.95&&t<25.0)&&t<22){}
+  const co=$('#co1');
+  co.style.left=(PLOT_L+ (10)*DW + shift*DW - 290 - 0)+'px';
+  co.style.top=(PLOT_T-0-0)+'px';
+  // place callout above lane 0 inside board: board coords
+  co.style.left=(291 + 10*DW + shift*DW - 120)+'px';
+  co.style.top=(58 + 76 - 0 - 0)+'px';
+  co.style.opacity=0; // replaced below
+
+  // ---- scene 3: drawing ----
+  const draw=k(t,17.45,18.95,x=>x);
+  const rub=$('#rubber');
+  const drawing=t>=17.45&&t<19.05;
+  rub.style.opacity=drawing?1:0;
+  rub.style.left=(14*DW+3)+'px';
+  rub.style.width=Math.max(4,(7*DW-6)*draw)+'px';
+  const savedNew=t>=20.2;
+  const bn=$('#bnew');
+  bn.style.opacity=t>=19.05?1:0;
+  bn.classList.toggle('dash',!savedNew);
+  const pn=$('#popNew');
+  const pnIn=k(t,19.1,19.45,eback), pnOut=k(t,20.25,20.55);
+  pn.style.opacity=Math.min(pnIn,1-pnOut)*appOut;
+  pn.style.left=(331+ 0.6*DW)+'px';
+  pn.style.top=(58+ 4*LH + 6)+'px';
+  pn.style.transform='translateY('+(1-pnIn)*14+'px) scale('+lerp(.94,1,pnIn)+')';
+  $('#popNewSave').style.transform=(t>=20.15&&t<20.35)?'scale(.92)':'';
+
+  // extend edge
+  const ext=k(t,22.2,23.9,eio);
+  const b0=$('#rb0');
+  const w0=(9-1+1)*DW-6, w1=(16-1+1)*DW-6;
+  b0.style.width=lerp(w0,w1,ext)+'px';
+  const tone=k(t,23.9,24.5,eio);
+  b0.classList.toggle('soon',tone<.5);b0.classList.toggle('act',tone>=.5);
+  b0.querySelector('.hdl.e').style.background=t>=21.9&&t<24.3?'#fff':'';
+  b0.querySelector('.hdl.e').style.boxShadow=t>=21.9&&t<24.3?'0 0 12px #fff':'';
+  if(t>=23.95&&t<25.0){const q=(t-23.95)/1.05;b0.style.boxShadow='0 0 0 '+(8*(1-q))+'px rgba(34,211,238,'+(.55*(1-q))+')'}
+
+  // tip
+  const tip=$('#tip');
+  let tipO=0, tipTxt='', tipX=0, tipY=0;
+  if(drawing){tipO=1;const endI=Math.round(lerp(14,20,draw));tipTxt=fmtY(14)+' – '+fmtY(Math.max(14,endI));tipX=dayX(14,shift) - 262;tipY=laneY(5)-17;}
+  else if(t>=19.05&&t<19.6){tipO=1-k(t,19.3,19.6);tipTxt='04.01.2027 – 10.01.2027';tipX=dayX(21,shift)-250;tipY=laneY(5)-16;}
+  if(t>=22.1&&t<24.3){tipO=Math.min(k(t,22.1,22.25),1-k(t,24.05,24.3));const endI=Math.round(lerp(9,16,ext));tipTxt='22.12.2026 – '+fmtY(endI);tipX=dayX(10+7*ext,shift)+18;tipY=laneY(0)-66;}
+  tip.style.opacity=tipO*appOut;tip.textContent=tipTxt;tip.style.left=tipX+'px';tip.style.top=tipY+'px';
+
+  // ---- scene 4: details ----
+  const pd=$('#popDet');
+  const pdIn=k(t,26.85,27.25,eback), pdOut=k(t,32.75,33.1);
+  pd.style.opacity=Math.min(pdIn,1-pdOut)*appOut;
+  pd.style.left=(331+ 1.2*DW + shift*DW)+'px';
+  pd.style.top=(58+ LH + 4)+'px';
+  pd.style.transform='translateY('+(1-pdIn)*14+'px) scale('+lerp(.94,1,pdIn)+')';
+  b0.classList.toggle('sel',t>=26.8&&t<33.0);
+  $('#detD').textContent=ext>.5?'22.12.2026 – 06.01.2027':'22.12.2026 – 30.12.2026';
+  const n=Math.round(NOTE.length*k(t,29.0,31.2,x=>x));
+  $('#detTx').textContent=NOTE.slice(0,n);
+  $('#detPh').style.display=n>0?'none':'';
+  const typing=t>=28.9&&t<31.3;
+  $('#detCaret').style.opacity=(t>=28.6&&t<31.6&&Math.floor(t*2.5)%2===0)?1:0;
+  const saved=t>=32.35;
+  $('#detHint').innerHTML=saved?'<span class="ok">✓ Zapisano</span>':'Ctrl+Enter zapisuje';
+  $('#detSave').style.transform=(t>=32.2&&t<32.4)?'scale(.92)':'';
+  const ni=k(t,32.45,32.85,eback);
+  const nic=b0.querySelector('.noteic');nic.style.opacity=ni;nic.style.transform='scale('+lerp(.3,1,ni)+')';
+
+  // period buttons press
+  $('#pnext').style.background=(t>=34.2&&t<34.4)?'rgba(34,211,238,.3)':'';
+  $('#prng').style.filter=(t>=35.4&&t<35.6)?'brightness(1.4)':'';
+
+  // ---- cursor ----
+  const ptr=$('#ptr');
+  const cO=Math.min(k(t,16.2,16.6),1-k(t,36.0,36.4));
+  const [cx,cy]=cursorAt(t,shift);
+  let press=0;clicks.forEach(c=>{if(t>=c&&t<c+.18)press=1});
+  const drag=(t>=17.45&&t<19.0)||(t>=22.1&&t<23.95);
+  ptr.style.opacity=cO;
+  ptr.style.transform='translate('+(cx-6)+'px,'+(cy-4)+'px) scale('+(press||drag?.86:1)+')';
+  let rp=0,rx=0,ry=0;
+  clicks.forEach(c=>{if(t>=c&&t<c+.5){rp=(t-c)/.5}});
+  const rip=$('#ripple');
+  rip.style.opacity=rp>0?(1-rp)*.9:0;
+  rip.style.transform='translate('+cx+'px,'+cy+'px) scale('+(0.3+rp*1.1)+')';
+
+  // ---- finale ----
+  const fIn=k(t,36.0,36.7,eo);
+  $('#fin').style.opacity=fIn;
+  [['#fv1',36.6],['#fv2',36.9],['#fv3',37.2]].forEach(([id,a])=>{const p=k(t,a,a+.7,eback);const e=$(id);e.style.opacity=k(t,a,a+.4);e.style.transform='translateY('+(1-p)*40+'px)'});
+  $('#finbrand').style.opacity=k(t,37.8,38.4);
+  $('#finmeta').style.opacity=k(t,38.2,38.8);
+  $('#lab1').style.opacity=1;$('#lab2').style.opacity=1;
+}
+
+// controls
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od początku" title="Od początku">↺</button><div id="pg" title="Przewiń"><div id="pgf"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(8,14,26,.84);border:1px solid rgba(140,180,230,.28);backdrop-filter:blur(12px);font:600 13px ui-monospace,monospace;color:#cfd9ea;z-index:70;opacity:.45;transition:opacity .25s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(34,211,238,.7);color:#03121a;font-size:14px;cursor:pointer}#br{font-size:18px!important}#pg{width:min(22vw,240px);height:6px;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}#tc{white-space:nowrap}';
+document.head.appendChild(css);
+let T=0,playing=true,last=performance.now();
+window.__ended=false;
+function fit(){}
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*clamp((e.clientX-r.left)/r.width);window.__ended=false;render(T);ui()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+
+if(!/capture/.test(location.hash)){
+  (function loop(){
+    const now=performance.now();
+    if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false)}}
+    last=now;render(T);ui();requestAnimationFrame(loop);
+  })();
+}else{ctl.style.display='none';render(0)}
+</script>
+</body>
+</html>

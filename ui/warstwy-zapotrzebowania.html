@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Warstwy zapotrzebowania</title>
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:64px;font-weight:800;letter-spacing:-.04em}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+.bar{height:100%;border-radius:8px;width:0}
+.track{height:14px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.plate{font-family:var(--mono);font-weight:700;font-size:17px;padding:5px 10px;border-radius:8px;background:#e9ecf3;color:#10131c;border-left:8px solid #2b5cd6}
+.bed{width:58px;height:40px;border-radius:10px}
+.bed.on{background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 0 10px rgba(139,92,246,.5)}
+.bed.off{border:2px dashed #f87171;background:repeating-linear-gradient(45deg,rgba(248,113,113,.15) 0 6px,transparent 6px 12px)}
+.num{position:absolute;font-family:var(--mono);font-weight:700;white-space:nowrap}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#c9cfe3}
+svg.i{width:1em;height:1em;flex:none}
+.cell{height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:700}
+.h8{background:rgba(96,165,250,.22);color:#bfdbfe}.h10{background:rgba(139,92,246,.42);color:#ede9fe}.h11{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 0 10px rgba(139,92,246,.5)}
+.wk{background:rgba(255,255,255,.025)}.mL{background:rgba(248,113,113,.2);color:#fca5a5}.mU{background:rgba(251,191,36,.18);color:#fcd34d}.mZ{background:rgba(34,211,238,.16);color:#67e8f9}
+.miss{border:2px dashed #f87171;color:#fca5a5;background:rgba(248,113,113,.08)}
+.doc{position:absolute;border-radius:18px}
+table.pt{border-collapse:collapse;width:100%;font-size:17px}table.pt td,table.pt th{padding:0 10px;height:46px;text-align:right;white-space:nowrap}table.pt th{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500;height:40px}
+table.pt td:first-child,table.pt th:first-child,table.pt td:nth-child(2),table.pt th:nth-child(2){text-align:left}table.pt tr.tr td{border-top:1px solid rgba(255,255,255,.06)}
+.btn{display:inline-flex;align-items:center;gap:12px;height:64px;padding:0 30px;border-radius:18px;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 12px 40px rgba(124,92,255,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+.kc{position:absolute;width:241px;height:84px;border-radius:14px;padding:12px 14px;background:linear-gradient(160deg,rgba(40,48,80,.95),rgba(22,28,50,.95));border:1px solid rgba(160,170,230,.18);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tag{font-family:var(--mono);font-size:12px;color:#c4b5fd;background:rgba(124,92,255,.15);border:1px solid rgba(167,139,250,.35);padding:2px 8px;border-radius:6px;white-space:nowrap}
+
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(167,139,250,.35)"/><stop offset="1" stop-color="rgba(167,139,250,0)"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Zapotrzebowanie · Warstwy</span>
+ <span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">czw 12.11.2026 · tydzień 46</span></div>
+<div id="root"></div><div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:5">DANE PRZYKŁADOWE · NOWOŚĆ W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Zapotrzebowanie · Warstwy</span><span class="chip" style="margin-left:24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">czw 12.11.2026 · tydzień 46</span></div>
+<div class="lbl" style="position:absolute;left:130px;top:128px">01 · Warstwy projektów</div>
+<div class="h2" style="top:148px">Widać, który projekt rośnie.</div>
+<div class="glass" style="left:130px;top:260px;width:1160px;height:620px;padding:28px 32px">
+<div class="row"><span class="lbl">Zapotrzebowanie · tygodnie 46–52</span><span class="n" style="color:#fff">razem 88 w tyg. 50</span></div>
+<svg viewBox="0 0 1080 530" width="1080" height="500" style="margin-top:8px">
+<line x1="70" y1="60" x2="1060" y2="60" stroke="rgba(255,255,255,.06)"/>
+<line x1="70" y1="240" x2="1060" y2="240" stroke="rgba(255,255,255,.06)"/>
+<line x1="70" y1="420" x2="1060" y2="420" stroke="rgba(255,255,255,.06)"/>
+<text x="8" y="65" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="14">100</text>
+<text x="8" y="245" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="14">50</text>
+<text x="16" y="425" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="14">0</text>
+<polyline fill="none" stroke="#60a5fa" stroke-width="4" points="90,287 235,287 380,290 525,290 670,283 815,283 960,287"/>
+<polyline fill="none" stroke="#a78bfa" stroke-width="4" points="90,341 235,341 380,341 525,348 670,348 815,355 960,355"/>
+<polyline fill="none" stroke="#fbbf24" stroke-width="4" points="90,380 235,380 380,377 525,377 670,377 815,380 960,380"/>
+<polyline fill="none" stroke="#34d399" stroke-width="5" points="90,391 235,391 380,391 525,370 670,355 815,355 960,362"/>
+<circle cx="90" cy="391" r="6" fill="#34d399"/><text x="90" y="377" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">8</text><circle cx="235" cy="391" r="6" fill="#34d399"/><text x="235" y="377" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">8</text><circle cx="380" cy="391" r="6" fill="#34d399"/><text x="380" y="377" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">8</text><circle cx="525" cy="370" r="6" fill="#34d399"/><text x="525" y="356" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">14</text><circle cx="670" cy="355" r="6" fill="#34d399"/><text x="670" y="341" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">18</text><circle cx="815" cy="355" r="6" fill="#34d399"/><text x="815" y="341" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">18</text><circle cx="960" cy="362" r="6" fill="#34d399"/><text x="960" y="348" text-anchor="middle" fill="#86efac" font-family="ui-monospace,monospace" font-size="16" font-weight="700">16</text>
+<text x="90" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 46</text><text x="235" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 47</text><text x="380" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 48</text><text x="525" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 49</text><text x="670" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 50</text><text x="815" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 51</text><text x="960" y="500" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. 52</text>
+</svg>
+</div>
+<div class="glass" style="left:1320px;top:260px;width:470px;height:620px;padding:28px 28px">
+<div class="lbl">Lista warstw</div>
+<div style="margin-top:18px;padding:16px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#60a5fa"></span><span style="font-size:20px;font-weight:800;flex:1">Port Rotterdam</span><span class="n">37</span></div>
+<div style="margin-top:12px;padding:16px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#a78bfa"></span><span style="font-size:20px;font-weight:800;flex:1">Hala Hamburg</span><span class="n">22</span></div>
+<div style="margin-top:12px;padding:16px 16px;border-radius:16px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5);display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#34d399;box-shadow:0 0 8px #34d399"></span><span style="font-size:20px;font-weight:800;flex:1">Stocznia Kiel</span><span class="n" style="color:#86efac">8→18</span></div>
+<div style="margin-top:12px;padding:16px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#fbbf24"></span><span style="font-size:20px;font-weight:800;flex:1">Tunel Oslo</span><span class="n">11</span></div>
+<div style="margin-top:28px;font-size:18px;color:#cfd5ea;line-height:1.45">Wzrost w tygodniach 48–50 napędza <b style="color:#fff">Stocznia Kiel</b>, nie suma.</div>
+</div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · NOWOŚĆ W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const F=(n,d=0)=>{let s=n.toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');return s.join(',')};
+const A=(i,o,dy=30)=>`data-a="${i},${o},${dy}"`;
+const N=(v,t0,t1,d=0,suf='')=>`<span data-n="${v},${t0},${t1},${d}" data-s="${suf}">${F(v,d)}${suf}</span>`;
+const W=(p,t0,t1=t0+1)=>`data-w="${p},${t0},${t1}"`;
+const S=(id,html)=>`<div class="sc" id="${id}">${html}</div>`;
+const tg=p=>`<span style="font-family:var(--mono);font-size:13px;color:#c4b5fd;background:rgba(124,92,255,.15);border:1px solid rgba(167,139,250,.35);padding:3px 9px;border-radius:7px">${p}</span>`;
+const chipN=(txt,cls)=>`<span class="chip ${cls}">${txt}</span>`;
+let H='';
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=$('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const WK=[46,47,48,49,50,51,52];
+const LAY=[
+ ['Port Rotterdam','#60a5fa',[37,37,36,36,38,38,37]],
+ ['Hala Hamburg','#a78bfa',[22,22,22,20,20,18,18]],
+ ['Stocznia Kiel','#34d399',[8,8,8,14,18,18,16]],
+ ['Tunel Oslo','#fbbf24',[11,11,12,12,12,11,11]]
+];
+const AGG=WK.map((_,i)=>LAY.reduce((s,l)=>s+l[2][i],0)); // 78,78,78,82,88,85,82
+const X=i=>90+i*150, Y=v=>440-v*4; // 0→440, 100→40
+const pts=arr=>arr.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+const DY=[-18,-18,24,-18],DX=[0,0,0,14];
+const dots=(arr,col,cls,li)=>arr.map((v,i)=>`<g class="${cls}" data-i="${i}"><circle cx="${X(i)}" cy="${Y(v)}" r="6" fill="${col}" stroke="#0b0f1c" stroke-width="2"/><text class="dv" data-i="${i}" x="${X(i)+DX[li]}" y="${Y(v)+DY[li]}" text-anchor="middle" fill="${col}" font-family="ui-monospace,monospace" font-size="16" font-weight="700">${v}</text></g>`).join('');
+// S1 problem
+H+=S('s1',`<div class="glass" id="pchart" style="left:260px;top:140px;width:1400px;height:520px;padding:28px 36px">
+<div class="row"><span style="font-size:24px;font-weight:800">Zapotrzebowanie · wszystkie projekty</span><span class="chip" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">legenda: razem</span></div>
+<svg viewBox="0 0 1320 400" width="1320" height="390" style="margin-top:8px">
+<polyline id="ag0" fill="none" stroke="#c4b5fd" stroke-width="5" points="${pts(AGG).replace(/90/g,'110').split(' ').map((p,i)=>{const [x,y]=p.split(',');return `${70+i*180},${y}`}).join(' ')}"></polyline>
+${AGG.map((v,i)=>`<g><circle cx="${70+i*180}" cy="${Y(v)}" r="6" fill="#c4b5fd"/><text x="${70+i*180}" y="${Y(v)-16}" text-anchor="middle" fill="#eef1fb" font-family="ui-monospace,monospace" font-size="18" font-weight="700">${v}</text><text x="${70+i*180}" y="392" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. ${WK[i]}</text></g>`).join('')}
+</svg>
+</div>
+<div class="abs" id="hk" style="left:0;right:0;top:640px;height:360px;background:radial-gradient(50% 50% at 50% 50%,rgba(5,7,14,.95),rgba(5,7,14,0))"></div>
+<div class="abs" id="hook" style="left:0;right:0;top:720px;text-align:center;font-size:78px;font-weight:800;letter-spacing:-.04em">Zapotrzebowanie rośnie. <span class="gradp">Który projekt?</span></div>
+<div class="abs" id="hook2" style="left:0;right:0;top:860px;text-align:center;font-size:30px;font-weight:600;color:#fcd34d">Na sumie widać wzrost. Nie widać, kto go napędza.</div>`);
+// S2+S3 wykres warstw
+H+=S('s2',`<div class="lbl kick" id="kick2" ${A(5,23,10)}>01 · Warstwy projektów</div><div class="h2" id="tit2" ${A(5.1,23)}>Suma rozdziela się. <span class="gradp">Każdy projekt osobno.</span></div>
+<div class="glass" ${A(5.2,23,30)} style="left:130px;top:250px;width:1180px;height:760px;padding:24px 28px">
+<div class="row"><span class="lbl">Zapotrzebowanie · tygodnie 46–52</span><span class="n" style="color:#fff;font-size:22px">razem widoczne, tyg. 50: <span id="sum50">88</span></span></div>
+<svg viewBox="0 0 1120 640" width="1120" height="640" style="margin-top:6px">
+<g stroke="rgba(255,255,255,.06)" stroke-width="1">
+${[0,25,50,75,100].map(v=>`<line x1="70" y1="${Y(v)}" x2="1080" y2="${Y(v)}"/><text x="8" y="${Y(v)+5}" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="14" stroke="none">${v}</text>`).join('')}
+</g>
+<polyline id="agL" fill="none" stroke="#eef1fb" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="${pts(AGG)}"></polyline>
+${LAY.map((l,li)=>`<polyline class="ll" data-i="${li}" fill="none" stroke="${l[1]}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="${pts(l[2])}" opacity="0"></polyline>${dots(l[2],l[1],'ld'+li,li)}`).join('')}
+${WK.map((w,i)=>`<text x="${X(i)}" y="620" text-anchor="middle" fill="#8b93ad" font-family="ui-monospace,monospace" font-size="16">tyg. ${w}</text>`).join('')}
+</svg>
+</div>
+<div class="glass" ${A(5.4,23,30)} style="left:1340px;top:250px;width:450px;height:760px;padding:26px 24px">
+<div class="lbl">Lista warstw</div>
+${LAY.map((l,i)=>`<div class="lr" data-i="${i}" id="tg${i}" style="margin-top:16px;padding:16px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:12px;cursor:default">
+<span class="tgk" data-i="${i}" style="width:42px;height:26px;border-radius:13px;background:linear-gradient(90deg,#7c5cff,#a78bfa);position:relative;flex:none"><span style="position:absolute;top:3px;left:18px;width:20px;height:20px;border-radius:50%;background:#fff"></span></span>
+<span style="width:12px;height:12px;border-radius:3px;background:${l[1]};box-shadow:0 0 8px ${l[1]};flex:none"></span>
+<div style="flex:1"><div style="font-size:20px;font-weight:800;white-space:nowrap">${l[0]}</div><div class="n" style="font-size:16px;color:#cfd5ea;margin-top:2px">${i===2?'tyg. 48–50 · 8 → 18':`tyg. 46 · ${l[2][0]}`}</div></div>
+</div>`).join('')}
+<div id="cue" style="margin-top:28px;padding:16px 16px;border-radius:16px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.45);display:none">
+<div style="font-size:18px;font-weight:800;color:#86efac">Kierowca wzrostu</div>
+<div style="font-size:17px;color:#cfd5ea;margin-top:8px;line-height:1.4">Stocznia Kiel: +10 osób między tygodniami 48 i 50.</div>
+</div>
+</div>`);
+// S4 rekruter
+H+=S('s4',`<div class="lbl kick" ${A(22.8,29.6,10)}>03 · Sygnał dla rekrutacji</div><div class="h2" ${A(22.9,29.6)}>Kogo i kiedy rekrutować. <span class="gradp">To decyzja człowieka.</span></div>
+<div class="glass" ${A(23,29.6,30)} style="left:130px;top:250px;width:1000px;height:760px;padding:32px 36px">
+<div class="lbl">Stocznia Kiel · zapotrzebowanie</div>
+<div style="display:flex;gap:18px;align-items:flex-end;height:420px;margin-top:30px">${[8,8,8,14,18,18,16].map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><span class="n kb" data-i="${i}" style="font-size:22px;margin-bottom:8px;color:${v>=14?'#86efac':'#cfd5ea'};opacity:0">${v}</span><div class="kbbar" data-i="${i}" data-h="${v/18*340}" style="width:100%;height:0;border-radius:10px 10px 4px 4px;background:${v>=14?'linear-gradient(180deg,#6ee7b7,#059669)':'linear-gradient(180deg,#a78bfa,#5b3bd6)'}"></div><span class="lbl" style="margin-top:12px">tyg. ${WK[i]}</span></div>`).join('')}</div>
+<div style="margin-top:28px;display:flex;align-items:center;justify-content:center;gap:22px;font-size:20px"><span class="lbl">tyg. 48</span><span class="n" style="font-size:32px">8</span><span style="color:#8b93ad;font-size:28px">→</span><span class="lbl">tyg. 50</span><span class="n" style="font-size:32px;color:#86efac">18</span><span class="chip g" style="font-size:16px">+10 osób</span></div>
+</div>
+<div class="glass" ${A(23.2,29.6,30)} style="left:1160px;top:250px;width:630px;height:760px;padding:32px 34px">
+<div style="display:flex;align-items:center;gap:16px"><span class="av P" style="width:64px;height:64px;font-size:20px">NW</span><div><div style="font-size:28px;font-weight:800">Natalia W.</div><div class="lbl" style="margin-top:6px">rekrutacja</div></div></div>
+<div style="margin-top:36px;font-size:26px;font-weight:700;line-height:1.4;color:#fff">„Stocznia Kiel rośnie od tygodnia 48. Trzeba szukać ludzi już teraz.”</div>
+<div style="margin-top:28px;padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:18px;color:#cfd5ea;line-height:1.5">Sygnał z wykresu warstw. <b style="color:#fff">Wniosek należy do rekrutera</b> — bez automatycznego uruchamiania rekrutacji i bez alertów.</div>
+<div style="margin-top:28px;font-size:18px;color:#8b93ad;line-height:1.5">Koordynator i kierownik projektu widzą ten sam rozkład warstw.</div>
+</div>`);
+// S5 przed/po
+H+=S('s5',`<div class="lbl kick" ${A(29.4,35.4,10)}>04 · Przed i po</div><div class="h2" ${A(29.5,35.4)}>Nie zgadywać ze sumy. <span class="gradp">Czytać warstwy.</span></div>
+${[[['Jeden wykres zbiorczy i legenda „razem”','Nie widać, który projekt ciągnie wzrost','Nie da się wyłączyć pojedynczego projektu','Wartości giną w agregacie'],'Przed','r',130,'✕'],[['Lista warstw z boku, nie legenda sumy','Każdy projekt włączany osobno','Wartości przy punktach danych','Widać kierowcę wzrostu — tu: Kiel'],'Po','g',975,'✓']].map(([L,t,c,x,m],j)=>`<div class="glass" ${A(29.8+j*.35,35.4,30)} style="left:${x}px;top:250px;width:815px;height:500px;padding:30px 34px;${j?'border-color:rgba(52,211,153,.45)':''}"><span class="chip ${c}" style="font-size:16px">${t}</span>${L.map((l,i)=>`<div ${A(30.3+j*1.1+i*.2,35.4,14)} style="display:flex;gap:14px;align-items:center;margin-top:22px;font-size:23px;${j?'color:#fff;font-weight:700':'color:#aeb5cc'}"><span style="width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0f1c;background:${j?'#34d399':'#f87171'}">${m}</span>${l}</div>`).join('')}</div>`).join('')}
+<div class="abs" ${A(33.4,35.4,20)} style="left:0;right:0;top:800px;text-align:center;font-size:36px;font-weight:800">Warstwy pokazują wzrost. <span class="gradp">Rekrutację planujesz Ty.</span></div>
+`);
+// S7
+H+=S('s7',`<div class="abs" id="g0t" style="left:0;right:0;top:420px;text-align:center;font-size:72px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Widać, który projekt rośnie.<br><span class="gradp">Kogo rekrutować — decydujesz Ty.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div>`);
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').filter(e=>e.dataset.a&&e.dataset.a.includes(',')).map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=40;const OUT=35.4;
+const SCN=[['#s1',0,5.4],['#s2',5,23.2],['#s4',22.8,29.8],['#s5',29.4,35.6],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>el.style.display=v?'':'none';
+const CUR=[[15.2,16,16.6,'#tg0',1500,700],[17.2,18,18.6,'#tg1',1500,800]];
+const on=[1,1,1,1];
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;$('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;$('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5,5.6)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+ if(t<5.4){const f=k(t,4.6,5.3,eio);st($('#pchart'),{o:clamp((t-.2)/.3)*(1-f)*(1-.55*k(t,2.4,3.1)),y:(1-k(t,.2,1,eback))*28});
+  const h=k(t,2.5,3.3,eback);st($('#hook'),{o:clamp((t-2.5)/.4)*(1-f),s:lerp(.92,1,h)});const h2=k(t,3.4,4);st($('#hook2'),{o:h2*(1-f),y:(1-h2)*20});$('#hk').style.opacity=k(t,2.3,2.9)*(1-f);}
+ if(t>=5&&t<23.2){
+  const split=k(t,7.2,9.2,eio);
+  const ag=$('#agL');if(ag){ag.style.opacity=1-split;ag.style.strokeWidth=6-split*4;}
+  $$('.ll').forEach((e,i)=>{e.style.opacity=split;e.setAttribute('stroke-dasharray','1800');e.setAttribute('stroke-dashoffset',String(1800*(1-k(t,7.2+i*.2,9.4+i*.15,eio))))});
+  LAY.forEach((_,li)=>{$$('.ld'+li).forEach((e,i)=>{const t0=9.2+li*.12+i*.06;e.style.opacity=k(t,t0,t0+.25)})});
+  $$('.lr').forEach((e,i)=>st(e,{o:k(t,6.4+i*.15,6.9+i*.15),x:(1-k(t,6.4+i*.15,7+i*.15,eback))*16}));
+  // toggles
+  on[0]=t<16.05?1:0; on[1]=t<18.05?1:0; on[2]=1; on[3]=1;
+  [0,1,2,3].forEach(i=>{
+   const row=$('#tg'+i); if(!row)return;
+   const kn=row.querySelector('.tgk');
+   const vis=on[i];
+   kn.style.background=vis?'linear-gradient(90deg,#7c5cff,#a78bfa)':'rgba(255,255,255,.12)';
+   kn.querySelector('span').style.left=vis?'18px':'3px';
+   row.style.opacity=vis?1:.42;
+   const ll=$$('.ll').find(e=>+e.dataset.i===i); if(ll){if(t>=9.4)ll.style.opacity=vis?1:0;}
+   $$('.ld'+i).forEach(e=>{if(t>=10.2)e.style.opacity=vis?1:0});
+  });
+  const s50=LAY.reduce((s,l,i)=>s+(on[i]?l[2][4]:0),0); const el=$('#sum50'); if(el)el.textContent=s50;
+  // kiel highlight after isolation
+  const iso=k(t,18.6,19.4);
+  const kiel=$$('.ll').find(e=>+e.dataset.i===2);
+  if(kiel&&t>18.6){kiel.style.strokeWidth=4.5+iso*3;kiel.style.filter=iso>0?`drop-shadow(0 0 ${8+10*iso}px #34d399)`:''}
+  $$('.ld2 circle').forEach((c,i)=>{if(t>18.8&&on[2])c.setAttribute('r', String((i===3||i===4?8:6)+iso*2))});
+  show($('#cue'),t>19.2); if(t>19.2)st($('#cue'),{o:k(t,19.2,19.7),y:(1-k(t,19.2,19.8,eback))*14});
+  const tit=$('#tit2'), kick=$('#kick2');
+  if(t>15&&tit){tit.innerHTML=t>15.4?'Wyłącz warstwy. <span class="gradp">Zostaje kierowca wzrostu.</span>':'Suma rozdziela się. <span class="gradp">Każdy projekt osobno.</span>';}
+  if(kick)kick.textContent=t>15.4?'02 · Włącz / wyłącz':'01 · Warstwy projektów';
+ }
+ if(t>=22.8&&t<29.8){$$('.kbbar').forEach(e=>{const i=+e.dataset.i;const t0=23.6+i*.18;e.style.height=(+e.dataset.h)*k(t,t0,t0+.55,eback)+'px'});$$('.kb').forEach(e=>{const i=+e.dataset.i;e.style.opacity=k(t,23.8+i*.18,24.2+i*.18)});}
+ const seg=CUR.find(c=>t>c[0]&&t<c[2]);show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+ if(seg){const [a,cl,e,sel,fx,fy]=seg;const el=$(sel);if(el){const p=bpos(el);const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+  $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;$('#cursor').style.opacity=1-k(t,e-.4,e);
+  const rp=k(t,cl+.05,cl+.7);$('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;}}
+ if(t>=OUT){const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+// ===== sterowanie: play/pauza, od nowa, pasek postępu, spacja =====
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+</script></body></html>

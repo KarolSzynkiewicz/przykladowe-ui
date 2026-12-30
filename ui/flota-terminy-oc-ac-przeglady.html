@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Flota — terminy OC, AC i przeglądów</title>
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:64px;font-weight:800;letter-spacing:-.04em}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#c9cfe3}
+.nm{display:flex;align-items:center;gap:12px;height:52px;font-size:20px;font-weight:700}
+.nm.hit{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:0 12px}
+.tag{font-family:var(--mono);font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.tag.pln{color:#ddd6fe;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.4)}
+.tag.run{color:#bfdbfe;background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.4)}
+.tag.ok{color:#86efac;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.tag.off{color:#fca5a5;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4)}
+.kcol{background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14);border-radius:18px;padding:16px 16px 18px;min-height:520px}
+.kcard{display:flex;align-items:center;gap:12px;height:64px;padding:0 14px;border-radius:14px;background:rgba(20,26,48,.8);border:1px solid rgba(160,170,230,.16);margin-top:10px;font-weight:700;font-size:18px}
+.runbox{position:relative;margin-top:12px;padding:16px 20px 16px 26px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(96,165,250,.28)}
+.runbox:before{content:"";position:absolute;left:10px;top:18px;bottom:18px;width:3px;border-radius:2px;background:rgba(96,165,250,.55)}
+
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:52px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+.tag.amb{color:#fcd34d;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4)}
+.tag.neu{color:#c9cfe3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}
+.pcol{background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14);border-radius:18px;padding:16px 16px 18px}
+.btn{display:inline-flex;align-items:center;height:50px;padding:0 22px;border-radius:14px;font-weight:800;font-size:18px;white-space:nowrap}
+.btn.v{background:rgba(124,92,255,.22);border:1px solid rgba(167,139,250,.55);color:#ede9fe}
+.btn.x{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.45);color:#fca5a5}
+.dev{display:flex;align-items:center;gap:16px;height:74px;padding:0 20px;border-radius:14px;background:rgba(20,26,48,.75);border:1px solid rgba(160,170,230,.14);margin-top:10px;font-size:19px;font-weight:700}
+.tile{position:absolute;text-align:center}
+.bx{display:grid;grid-template-columns:200px 1fr 1fr;align-items:center}
+.bx>div{height:92px;display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(160,170,230,.12);font-size:22px;font-weight:700}
+.bx>div.h{height:56px;border-top:0;font-family:var(--mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#8b93ad;font-weight:500}
+.bx>div.l{justify-content:flex-start;padding-left:24px}
+.cell{width:86px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:34px;font-weight:800}
+.cell.r{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fca5a5}
+.cell.a{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fcd34d}
+.cell.z{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#59617c}
+.plate{display:inline-flex;align-items:center;height:46px;border-radius:8px;background:#f3f4f8;color:#0b0f1c;font-family:var(--mono);font-weight:800;font-size:22px;letter-spacing:.06em;overflow:hidden;white-space:nowrap}
+.plate:before{content:"PL";display:flex;align-items:center;justify-content:center;width:30px;height:100%;background:#2b4fd8;color:#fff;font-size:12px;margin-right:12px}
+.plate span{padding-right:14px}
+.fld{display:grid;grid-template-columns:200px 1fr auto;align-items:center;height:64px;border-top:1px solid rgba(160,170,230,.12);font-size:20px;font-weight:600}
+.fld .k{font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#8b93ad}
+.inp{height:58px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.25);display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.08em;color:#fff}
+.inp.err{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.07)}
+.cmt{display:flex;gap:14px;padding:16px 18px;border-radius:16px;background:rgba(20,26,48,.75);border:1px solid rgba(160,170,230,.14);margin-top:12px}
+.cmt .w{font-size:15px;color:#8b93ad;font-family:var(--mono)}.cmt .x{font-size:21px;font-weight:600;margin-top:5px;color:#eef1fb}
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 9l2 6v3h-2.5M3 15v3h2.5M3 15h18M8.5 18h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Flota · terminy aut</span>
+ <span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">pt 20.11.2026</span></div>
+<div id="root"></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:5">REJESTRACJE I VIN PRZYKŁADOWE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:5">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Flota · terminy aut</span><span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">pt 20.11.2026</span></div>
+<div class="h2" style="top:140px;font-size:56px;color:#eef1fb">Zaległe OC widać <span class="gradp">od razu.</span></div>
+<div class="glass" style="left:130px;top:236px;width:510px;height:600px;padding:36px 32px;text-align:center;color:#eef1fb">
+  <div class="lbl">Przegląd tygodnia</div>
+  <div style="margin-top:24px;font-size:22px;font-weight:700;color:#cfd5ea">Auta: OC · AC · przeglądy</div>
+  <div class="n" style="font-size:190px;line-height:1;color:#fca5a5;margin:36px 0 10px">5</div>
+  <div style="font-size:20px;color:#8b93ad;line-height:1.5">2 po terminie · 3 zbliżające się</div>
+</div>
+<div class="glass" style="left:670px;top:236px;width:1120px;height:600px;padding:28px 34px;color:#eef1fb">
+  <div class="row"><span style="display:flex;align-items:center;gap:18px"><span class="plate"><span>WZ·PRZYKŁ 1</span></span><span style="font-size:24px;font-weight:800">Bus 9-osobowy</span></span><span class="tag off">OC po terminie</span></div>
+  <div style="margin-top:20px">
+   <div class="fld"><span class="k">OC</span><span>do 20.10.2026</span><span class="tag off">po terminie</span></div>
+   <div class="fld"><span class="k">AC</span><span>do 28.11.2026</span><span class="tag amb">zbliża się</span></div>
+   <div class="fld"><span class="k">VIN</span><span class="mono" style="letter-spacing:.08em">PRZYKL00000000001</span><span></span></div>
+  </div>
+  <div class="cmt"><span class="av F">MD</span><div><div class="w">Marek D. · 18.11</div><div class="x">Wymienić opony — bieżnik na granicy.</div></div></div>
+</div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">REJESTRACJE I VIN PRZYKŁADOWE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const A=(i,o,dy=30)=>`data-a="${i},${o},${dy}"`;
+const S=(id,html)=>`<div class="sc" id="${id}">${html}</div>`;
+const plate=r=>`<span class="plate"><span>${r}</span></span>`;
+const VIN='PRZYKL00000000001';
+let H='';
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=$('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+// S1 BEFORE
+H+=S('s1',`
+<div class="glass nt" style="left:130px;top:110px;width:620px;height:420px;padding:34px 32px;text-align:center">
+  <div class="lbl">Przegląd tygodnia · przed zmianą</div>
+  <div style="margin-top:20px;font-size:22px;font-weight:700;color:#cfd5ea">Auta: OC · AC · przeglądy</div>
+  <div class="n" style="font-size:170px;line-height:1;color:#86efac;margin:30px 0 6px">0</div>
+  <div style="font-size:19px;color:#8b93ad">wszystko w porządku?</div>
+</div>
+<div class="glass nt" style="left:790px;top:110px;width:1000px;height:420px;padding:30px 34px">
+  <div class="row"><span style="display:flex;align-items:center;gap:18px">${plate('WZ·PRZYKŁ 1')}<span style="font-size:24px;font-weight:800">Bus 9-osobowy</span></span><span class="lbl">karta auta</span></div>
+  <div style="margin-top:22px">
+   <div class="fld" style="border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.06);padding:0 14px;border-radius:12px;border:1px solid rgba(248,113,113,.4)"><span class="k">OC</span><span>do 20.10.2026</span><span class="tag off">od miesiąca po terminie</span></div>
+   <div class="fld"><span class="k">AC</span><span>do 28.11.2026</span><span></span></div>
+   <div class="fld"><span class="k">Przegląd</span><span>do 14.03.2027</span><span></span></div>
+  </div>
+</div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:610px;text-align:center;font-size:66px;font-weight:800;letter-spacing:-.04em;line-height:1.15;opacity:0">Na kafelku zero. <span class="gradp">OC po terminie od miesiąca.</span></div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:710px;text-align:center;font-size:27px;font-weight:600;color:#fcd34d;opacity:0">Kafelek brał tylko OC i przeglądy z bieżącego miesiąca. Przeterminowane i AC dawały zero.</div>`);
+
+// S2 tile after
+const BX=[['OC',1,1,'cell-oc'],['AC',0,2,''],['Przegląd',1,0,'']];
+H+=S('s2',`<div class="lbl kick" ${A(5.6,13.8,10)}>01 · Przegląd tygodnia</div>
+<div class="h2" ${A(5.7,13.8)} style="font-size:56px">Ten sam kafelek. <span class="gradp">Teraz widzi zaległości.</span></div>
+<div class="glass" ${A(5.9,13.8,24)} style="left:130px;top:236px;width:560px;height:500px;padding:36px 32px;text-align:center">
+  <div class="lbl">Przegląd tygodnia</div>
+  <div style="margin-top:24px;font-size:22px;font-weight:700;color:#cfd5ea">Auta: OC · AC · przeglądy</div>
+  <div class="n" id="tn" style="font-size:200px;line-height:1;color:#86efac;margin:40px 0 10px">0</div>
+  <div id="tcap" style="font-size:20px;color:#8b93ad;line-height:1.5">przed zmianą</div>
+</div>
+<div class="glass" ${A(6.2,13.8,24)} style="left:720px;top:236px;width:1070px;height:500px;padding:26px 30px">
+  <div class="row" style="margin-bottom:10px"><span style="font-size:26px;font-weight:800">Rozbicie</span><span class="lbl">układ przykładowy</span></div>
+  <div class="bx"><div class="h l"></div><div class="h">Po terminie</div><div class="h">Zbliżające się</div>
+  ${BX.map(([n,a,b,id],i)=>`<div class="l">${n}</div><div><span class="cell ${a?'r':'z'} bc" data-r="${i}" ${id?`id="${id}"`:''}>${a}</span></div><div><span class="cell ${b?'a':'z'} bc" data-r="${i}">${b}</span></div>`).join('')}
+  </div>
+  <div id="s2note" style="margin-top:26px;font-size:22px;font-weight:700;color:#a7f3d0;opacity:0">Liczy przeterminowane OC i przeglądy oraz wszystkie terminy AC.</div>
+</div>`);
+
+// S3 car card
+H+=S('s3',`<div class="lbl kick" ${A(13.5,21.6,10)}>02 · Karta auta</div>
+<div class="h2" ${A(13.6,21.6)} style="font-size:56px">Klik — i masz auto. <span class="gradp">Z numerem VIN.</span></div>
+<div class="glass" id="card" ${A(13.8,21.6,24)} style="left:130px;top:236px;width:1120px;height:500px;padding:28px 34px">
+  <div class="row"><span style="display:flex;align-items:center;gap:18px">${plate('WZ·PRZYKŁ 1')}<span style="font-size:26px;font-weight:800">Bus 9-osobowy</span></span><span class="tag off">OC po terminie</span></div>
+  <div style="margin-top:22px">
+   <div class="fld"><span class="k">OC</span><span>do 20.10.2026</span><span class="tag off">po terminie</span></div>
+   <div class="fld"><span class="k">AC</span><span>do 28.11.2026</span><span class="tag amb">zbliża się</span></div>
+   <div class="fld"><span class="k">Przegląd</span><span>do 14.03.2027</span><span class="tag ok">w terminie</span></div>
+   <div class="fld" id="vinrow" style="border-radius:12px"><span class="k">VIN</span><span class="mono" style="letter-spacing:.1em;font-size:22px;font-weight:700">${VIN}</span><span class="lbl" style="letter-spacing:.06em">17 znaków</span></div>
+   <div class="fld" style="align-items:start;padding-top:18px;height:auto;padding-bottom:10px"><span class="k">Notatki</span><span style="color:#cfd5ea">Bus ekipy Stocznia Kiel.</span><span></span></div>
+  </div>
+</div>
+<div class="glass" ${A(14.4,21.6,24)} style="left:1280px;top:236px;width:510px;height:500px;padding:34px 32px">
+  <div class="lbl">Pole VIN</div>
+  ${['opcjonalne','17 znaków','unikalne w systemie','przy dodawaniu i edycji','widoczne nad notatkami'].map((x,i)=>`<div class="vf" style="display:flex;gap:12px;align-items:center;margin-top:24px;font-size:22px;font-weight:700;opacity:0"><span style="width:30px;height:30px;border-radius:9px;background:#34d399;color:#0b0f1c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px">✓</span>${x}</div>`).join('')}
+</div>`);
+
+// S4 duplicate
+H+=S('s4',`<div class="lbl kick" ${A(21.3,27.0,10)}>03 · To samo auto drugi raz?</div>
+<div class="h2" ${A(21.4,27.0)} style="font-size:56px">Ten sam VIN? <span class="gradp">Duplikat nie przejdzie.</span></div>
+<div class="glass" ${A(21.6,27.0,24)} style="left:360px;top:236px;width:1200px;height:420px;padding:30px 40px">
+  <div class="row"><span style="font-size:28px;font-weight:800">Dodaj auto</span><span class="lbl">formularz</span></div>
+  <div class="lbl" style="margin:28px 0 10px;letter-spacing:.08em">Rejestracja</div>
+  <div class="inp">WZ·PRZYKŁ 9</div>
+  <div class="lbl" style="margin:24px 0 10px;letter-spacing:.08em">VIN</div>
+  <div class="inp" id="vinin"><span id="vintx"></span><span id="caret" style="width:2px;height:28px;background:#c4b5fd;margin-left:2px"></span></div>
+  <div id="dup" style="margin-top:18px;display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;color:#fca5a5;opacity:0"><span style="width:28px;height:28px;border-radius:50%;background:#f87171;color:#0b0f1c;display:flex;align-items:center;justify-content:center;font-weight:900">!</span>To auto jest już w systemie — ten sam VIN.<span class="lbl" style="margin-left:auto;letter-spacing:.06em">komunikat przykładowy</span></div>
+</div>`);
+
+// S5 comments
+H+=S('s5',`<div class="lbl kick" ${A(26.7,31.6,10)}>04 · Komentarze do auta</div>
+<div class="h2" ${A(26.8,31.6)} style="font-size:56px">Wiedza o usterkach <span class="gradp">nie siedzi w jednej głowie.</span></div>
+<div class="glass" ${A(27.0,31.6,24)} style="left:130px;top:236px;width:1120px;height:320px;padding:28px 34px">
+  <div class="row"><span style="display:flex;align-items:center;gap:18px">${plate('WZ·PRZYKŁ 1')}<span style="font-size:24px;font-weight:800">Komentarze</span></span><span class="lbl">karta auta</span></div>
+  <div class="cmt cm" style="margin-top:22px;opacity:0"><span class="av F">MD</span><div><div class="w">Marek D. · 18.11.2026</div><div class="x">Wymienić opony — bieżnik na granicy.</div></div></div>
+  <div class="cmt cm" style="opacity:0"><span class="av E">ER</span><div><div class="w">Ewa R. · biuro · 19.11.2026</div><div class="x">Umówione w serwisie na poniedziałek 23.11.</div></div></div>
+</div>
+<div class="glass" ${A(27.3,31.6,24)} style="left:1280px;top:236px;width:510px;height:320px;padding:34px 32px">
+  <div class="lbl">Kto widzi</div>
+  <div id="s5note" style="margin-top:26px;font-size:30px;font-weight:800;line-height:1.3;opacity:0">Każdy, kto może otworzyć auto, <span class="gradp">widzi jego komentarze.</span></div>
+</div>`);
+
+// S6 przed/po
+H+=S('s6',`<div class="lbl kick" ${A(31.4,35.4,10)}>05 · Przed i po</div>
+<div class="h2" ${A(31.5,35.4)} style="font-size:54px">Zaległości widać, <span class="gradp">zanim ktoś wyjedzie.</span></div>
+${[[['Kafelek: tylko OC i przeglądy z bieżącego miesiąca','Auto z OC po terminie — na kafelku zero','O oponach wiedział jeden człowiek'],'Przed','r',130,'✕'],
+[['Kafelek liczy przeterminowane OC i przeglądy oraz terminy AC','VIN w karcie auta — to samo auto nie wejdzie dwa razy','Komentarze widzi każdy, kto otwiera auto'],'Po','g',975,'✓']].map(([L,t,c,x,m],j)=>`<div class="glass" ${A(31.6+j*.3,35.4,30)} style="left:${x}px;top:236px;width:815px;height:360px;padding:28px 32px;${j?'border-color:rgba(52,211,153,.45)':''}"><span class="chip ${c}" style="font-size:16px">${t}</span>${L.map((l,i)=>`<div ${A(31.75+j*.3+i*.16,35.4,14)} style="display:flex;gap:14px;align-items:flex-start;margin-top:26px;font-size:23px;line-height:1.35;${j?'color:#fff;font-weight:700':'color:#aeb5cc'}"><span style="width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0f1c;background:${j?'#34d399':'#f87171'};margin-top:2px">${m}</span>${l}</div>`).join('')}</div>`).join('')}
+<div class="abs" ${A(33.4,35.4,16)} style="left:80px;right:80px;top:650px;text-align:center;font-size:28px;font-weight:800">Flota i biuro — <span class="gradp">te same terminy, ta sama karta auta.</span></div>`);
+
+// S7
+H+=S('s7',`<div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:70px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Zero ma znaczyć zero.<br><span class="gradp">Zaległości widać od razu.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div>`);
+
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').filter(e=>e.dataset.a&&e.dataset.a.includes(',')).map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=40;const OUT=35.4;
+const SCN=[['#s1',0,6.0],['#s2',5.5,14.0],['#s3',13.4,21.8],['#s4',21.2,27.2],['#s5',26.6,31.8],['#s6',31.3,35.6],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+const CUR=[[11.6,12.6,13.4,'#cell-oc',[1500,950],0]];
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.5,6.1)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<6.0){
+  const f=k(t,5.2,5.9,eio);
+  $$('.nt').forEach((e,i)=>{const t0=.2+i*.3,p=k(t,t0,t0+.5,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`translateY(${(1-p)*28}px)`});
+  st($('#hook'),{o:clamp((t-2.0)/.4)*(1-f),s:lerp(.92,1,k(t,2.0,2.7,eback)),y:-k(t,2.0,2.6)*16});
+  st($('#hook2'),{o:k(t,3.0,3.6)*(1-f),y:(1-k(t,3.0,3.6))*16});
+ }
+ if(t>=5.5&&t<14.0){
+  const fl=k(t,7.6,8.6,eio);const tn=$('#tn');
+  if(tn){const v=Math.round(lerp(0,5,fl));tn.textContent=v;tn.style.color=v===0?'#86efac':'#fca5a5';tn.style.transform=`scale(${1+.08*Math.sin(fl*Math.PI)})`;
+   $('#tcap').textContent=fl<1?'przed zmianą':'2 po terminie · 3 zbliżające się';$('#tcap').style.color=fl<1?'#8b93ad':'#fcd34d'}
+  $$('.bc').forEach(e=>{const r=+e.dataset.r,t0=7.8+r*.3;st(e,{o:k(t,t0,t0+.4),s:lerp(.7,1,k(t,t0,t0+.5,eback))})});
+  st($('#s2note'),{o:k(t,9.6,10.2),y:(1-k(t,9.6,10.3,eback))*14});
+  const c=$('#cell-oc');if(c&&t>12.6)c.style.boxShadow=`0 0 0 ${4*k(t,12.6,12.9)}px rgba(248,113,113,.35)`;else if(c)c.style.boxShadow='none';
+ }
+ if(t>=13.4&&t<21.8){
+  const vr=$('#vinrow');const h=k(t,15.4,15.9)*(1-k(t,20.6,21.2));if(vr){vr.style.background=`rgba(124,92,255,${.14*h})`;vr.style.boxShadow=`inset 0 0 0 1px rgba(167,139,250,${.5*h})`;vr.style.padding='0 14px'}
+  $$('.vf').forEach((e,i)=>{const t0=16.0+i*.45;st(e,{o:k(t,t0,t0+.4),y:(1-k(t,t0,t0+.5,eback))*12})});
+ }
+ if(t>=21.2&&t<27.2){
+  const n=Math.floor(clamp((t-22.6)/1.7)*VIN.length);$('#vintx').textContent=VIN.slice(0,n);
+  $('#caret').style.opacity=t<24.6?(Math.floor(t*2.5)%2?1:.2):0;
+  const err=t>=24.7;$('#vinin').className='inp'+(err?' err':'');
+  st($('#dup'),{o:k(t,24.7,25.1),x:err?Math.sin(k(t,24.7,25.1)*Math.PI*4)*6:0});
+ }
+ if(t>=26.6&&t<31.8){
+  $$('.cm').forEach((e,i)=>{const t0=27.8+i*.8;st(e,{o:k(t,t0,t0+.4),y:(1-k(t,t0,t0+.5,eback))*16})});
+  st($('#s5note'),{o:k(t,29.4,30.0),y:(1-k(t,29.4,30.1,eback))*14});
+ }
+
+ let seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+ if(seg){const [a,cl,e,sel,from,keep]=seg;const el=$(sel);
+  if(el){const p=bpos(el);const fp=typeof from==='string'?bpos($(from)):from;const m=k(t,a,cl,eio),x=lerp(fp[0],p[0],m),y=lerp(fp[1],p[1],m);const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+   $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;$('#cursor').style.opacity=keep?1:1-k(t,e-.4,e);
+   const rp=k(t,cl+.05,cl+.7);$('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;}}
+
+ if(t>=OUT){const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+</script></body></html>

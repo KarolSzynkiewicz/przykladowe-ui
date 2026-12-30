@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Administracja · Działy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+
+
+
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.04em;color:#cfd5ea}
+#poster .msg b{color:#fff}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.7),rgba(14,19,36,.64));border:1px solid rgba(160,170,230,.16);border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass.in{background:linear-gradient(160deg,rgba(40,48,80,.55),rgba(22,28,50,.5));border-radius:20px;box-shadow:none}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:56px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gra{background:linear-gradient(100deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.45)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}.p{background:rgba(124,92,255,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.bd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap}
+.bd.a{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}.bd.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.nt{font-size:15px;color:#8b93ad;margin-top:6px}
+.plate{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:700;font-size:20px;padding:5px 12px 5px 8px;border-radius:8px;background:#e9ecf3;color:#10131c;border-left:10px solid #2b5cd6;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.ct{position:absolute;left:36px;top:26px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.sec{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa}
+.fr{display:flex;align-items:center;height:60px;border-bottom:1px solid rgba(255,255,255,.07)}
+.fr:last-child{border-bottom:0}
+.fr .k{width:330px;color:#8b93ad;font-size:21px;flex:none}
+.fr .v{font-size:24px;font-weight:600;color:#eef1fb;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.fl{font-size:17px;color:#8b93ad;margin-bottom:8px}
+.inp{height:62px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:24px;font-weight:600;white-space:nowrap}
+.inp.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.ph{color:#59617c;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:64px;padding:0 30px;border-radius:18px;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 12px 40px rgba(124,92,255,.5),inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.btn.gh{background:rgba(255,255,255,.05);box-shadow:none;border:1px solid rgba(160,170,230,.28);color:#cfd5ea}
+table.pt{border-collapse:collapse;width:100%}
+table.pt th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#59617c;font-weight:500;text-align:left;height:44px;padding:0 12px}
+table.pt td{padding:0 12px;height:92px;font-size:22px;font-weight:600;border-top:1px solid rgba(255,255,255,.07);vertical-align:middle;white-space:nowrap}
+table.pt td.m{color:#8b93ad;font-weight:500}
+.cb{width:40px;height:40px;border-radius:11px;border:2px solid #59617c;display:flex;align-items:center;justify-content:center;flex:none}
+.bar{position:absolute;height:38px;border-radius:10px;font-size:15px;font-weight:700;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;color:#fff}
+.bar.pu{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.bar.bl{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.bar.gn{background:linear-gradient(135deg,#10b981,#0b7a5c)}
+.bar.wk{background:repeating-linear-gradient(45deg,rgba(251,191,36,.34) 0 10px,rgba(251,191,36,.12) 10px 20px);border:1px solid rgba(251,191,36,.7);color:#fde68a}
+.bar.gh{background:rgba(248,113,113,.06);border:2px dashed rgba(248,113,113,.7);color:#fca5a5;font-size:13px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.06)}
+.ok{display:flex;gap:18px;align-items:center;height:76px}
+.ok .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ok b{font-size:24px;font-weight:700}
+.ok i{font-style:normal;color:#8b93ad;font-size:19px;display:block;margin-top:2px}
+#cursor{position:absolute;left:0;top:0;width:36px;height:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:30}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:29}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+
+
+
+.cap{position:absolute;inset:0;pointer-events:none;opacity:0}
+.cap .h2{font-size:52px;white-space:nowrap}
+.pgl{position:absolute;left:130px;top:236px;width:1660px;height:754px}
+.logo svg{width:150px;height:150px}
+.ptitle{position:absolute;left:36px;top:24px;font-size:40px;font-weight:800;letter-spacing:-.03em}
+.exm{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:#8b93ad;border:1px dashed rgba(160,170,230,.3)}
+
+.side{position:absolute;left:24px;top:96px;width:250px;height:634px;border-radius:20px;background:rgba(8,12,26,.45);border:1px solid rgba(160,170,230,.12);padding:22px 16px}
+.side .sh{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#59617c;padding:0 12px;margin-bottom:12px}
+.side .si{height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:12px;font-size:21px;font-weight:700;color:#8b93ad}
+.side .si.on{background:rgba(124,92,255,.2);border:1px solid rgba(167,139,250,.45);color:#fff}
+.side .si .dotm{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.6}
+
+.board{position:absolute;left:296px;top:96px;width:900px;height:634px;border-radius:20px;background:rgba(8,12,26,.32);border:1px solid rgba(160,170,230,.1);overflow:hidden}
+.board svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lnk{fill:none;stroke:rgba(167,139,250,.55);stroke-width:3;stroke-linecap:round}
+
+.ceo{position:absolute;left:310px;top:22px;width:280px;height:118px;border-radius:20px;background:linear-gradient(160deg,rgba(60,50,120,.75),rgba(28,30,62,.7));border:1px solid rgba(167,139,250,.55);box-shadow:0 0 50px rgba(124,92,255,.25);padding:14px 18px}
+.ceo .t1{display:flex;align-items:center;gap:10px}
+.ceo .zl{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
+.ceo .cl{font-size:26px;font-weight:800}
+.ceo .pr{display:flex;align-items:center;gap:12px;margin-top:12px}
+
+.dc{position:absolute;width:272px;border-radius:20px;background:linear-gradient(160deg,rgba(40,48,80,.8),rgba(20,26,48,.75));border:1px solid rgba(160,170,230,.2);padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.dc.sel{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.25),0 18px 50px rgba(0,0,0,.4)}
+.dc .dn{font-size:27px;font-weight:800;letter-spacing:-.02em}
+.dc .cnt{font-family:var(--mono);font-size:14px;color:#8b93ad;margin-top:4px;letter-spacing:.02em}
+.dc .oh{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a78bfa;margin:12px 0 8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.pr{display:flex;align-items:center;gap:10px;height:40px}
+.pr .pn{font-size:19px;font-weight:700;color:#eef1fb;white-space:nowrap}
+.km{margin-left:auto;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(251,191,36,.13);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex:none;background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}
+.av.b{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.av.g{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.a{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.av.lg{width:64px;height:64px;font-size:22px;border-radius:18px}
+
+.prop{position:absolute;width:272px;border-radius:20px;border:2px dashed rgba(251,191,36,.65);background:rgba(251,191,36,.06);padding:16px 18px}
+.prop .pl{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fcd34d}
+.prop .dn{font-size:27px;font-weight:800;margin-top:4px}
+.prop .dz{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:800;background:rgba(251,191,36,.14);color:#fde68a;border:1px solid rgba(251,191,36,.5);margin-top:10px}
+.prop .zb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:13px;font-size:19px;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 10px 30px rgba(124,92,255,.45);margin-top:14px}
+
+.pnl{position:absolute;left:1218px;top:96px;width:418px;height:634px;border-radius:20px;background:linear-gradient(160deg,rgba(40,48,80,.6),rgba(22,28,50,.55));border:1px solid rgba(160,170,230,.18);padding:24px 26px}
+.pnl .ph2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.pnl .sub{font-size:20px;color:#c4b5fd;font-weight:700;margin-top:4px}
+.pnl .sec{display:block;margin:22px 0 10px}
+.pv{position:absolute;left:26px;right:26px;top:96px}
+.row{display:flex;align-items:center;gap:12px;height:50px;border-bottom:1px solid rgba(255,255,255,.06);font-size:21px;font-weight:600}
+.kv{display:flex;align-items:center;min-height:56px;border-bottom:1px solid rgba(255,255,255,.06);font-size:22px}
+.kv .k{width:160px;color:#8b93ad;font-size:20px;flex:none}
+.kv .v{font-weight:700;display:flex;align-items:center;gap:12px}
+.note{font-size:18px;line-height:1.4;color:#8b93ad;margin-top:14px}
+.dd{height:58px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:22px;font-weight:600}
+.dd.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.inp2{height:58px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:22px;font-weight:600}
+.inp2.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.caret{display:inline-block;width:2px;height:26px;background:#c4b5fd;margin-left:2px}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 22px;border-radius:14px;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 10px 30px rgba(124,92,255,.45);white-space:nowrap}
+.pbtn.gh{background:rgba(255,255,255,.05);box-shadow:none;border:1px solid rgba(160,170,230,.28);color:#cfd5ea}
+.pbtn.rd{background:rgba(248,113,113,.1);box-shadow:none;border:1px solid rgba(248,113,113,.5);color:#fca5a5}
+.menu{position:absolute;border-radius:16px;background:#161d3a;border:1px solid rgba(167,139,250,.45);box-shadow:0 30px 80px rgba(0,0,0,.7);padding:10px;z-index:26;opacity:0;transform-origin:top center}
+.mi{height:52px;display:flex;align-items:center;padding:0 18px;border-radius:10px;font-size:21px;font-weight:600;color:#cfd5ea;white-space:nowrap}
+.mi.hl{background:rgba(124,92,255,.22);color:#fff}
+
+.prof{position:absolute;left:130px;top:236px;width:520px;height:754px;padding:36px}
+.prof .pn{font-size:36px;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.org{position:absolute;left:700px;top:236px;width:1090px;height:754px;padding:40px 44px}
+.org .ot{font-size:38px;font-weight:800;letter-spacing:-.02em}
+.org .kv{min-height:96px;font-size:30px}
+.org .kv .k{width:260px;font-size:26px}
+.org .kv .v{gap:16px}
+.callout{position:absolute;display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:16px;background:#0b1022;border:1px dashed rgba(160,170,230,.4);color:#cfd5ea;font-size:22px;font-weight:700;box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0}
+.bc{position:absolute;top:360px;width:520px;height:310px;border-radius:24px;padding:34px 34px;background:linear-gradient(160deg,rgba(40,48,80,.85),rgba(22,28,50,.8));border:1px solid rgba(160,170,230,.2);opacity:0}
+.bc b{display:block;font-size:33px;font-weight:800;letter-spacing:-.03em;margin:14px 0 14px;line-height:1.15}
+.bc i{font-style:normal;font-size:22px;line-height:1.4;color:#aab2cc}
+</style></head>
+<body>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="stage"><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="ret" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14l9-9M13 5h6v6M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;opacity:0"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Administracja · Działy</span><span class="chip p" id="role" style="margin-left:18px">ADMINISTRACJA · KADRY</span>
+<span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">pt 18.12.2026</span></div>
+
+<div id="root">
+<!-- napisy -->
+<div class="cap" data-c="3.1,7.2"><div class="lbl kick">01 · Administracja · Działy</div><div class="h2">Plansza „Działy” — <span class="gradp">cała struktura w jednym miejscu.</span></div></div>
+<div class="cap" data-c="7.2,12.0"><div class="lbl kick">02 · Propozycja</div><div class="h2">Kafelek „Propozycja” — <span class="gradp">„Do zatwierdzenia”, przycisk „Zatwierdź”.</span></div></div>
+<div class="cap" data-c="12.0,19.8"><div class="lbl kick">03 · Szczegóły działu</div><div class="h2">Panel „Szczegóły” — <span class="gradp">„Kierownik” i „Podwładni”.</span></div></div>
+<div class="cap" data-c="19.8,28.2"><div class="lbl kick">04 · Nowy dział</div><div class="h2"><span class="gradp">„Nowy dział”</span> — nazwa i „Poziom w strukturze”.</div></div>
+<div class="cap" data-c="28.2,35.2"><div class="lbl kick">05 · Profil osoby</div><div class="h2">Karta „Organizacja” — <span class="gradp">„Miejsce” i „Raportuje do”.</span></div></div>
+
+<!-- 0 hook -->
+<div class="sc" id="s0">
+<div class="abs" id="h1a" style="left:0;right:0;top:390px;text-align:center;font-size:100px;font-weight:800;letter-spacing:-.05em">Kto komu podlega?</div>
+<div class="abs" id="h1b" style="left:0;right:0;top:540px;text-align:center;font-size:72px;font-weight:800;letter-spacing:-.045em"><span class="gradp">Działy — kto kieruje i kto raportuje, w jednym miejscu.</span></div>
+</div>
+
+<!-- 1 + 2 plansza -->
+<div class="sc" id="s1">
+<div class="glass pgl" data-a="3.25,30">
+<div class="ptitle">Działy</div>
+<span class="exm" style="position:absolute;right:36px;top:32px">DANE PRZYKŁADOWE</span>
+
+<div class="side">
+<div class="sh">Administracja</div>
+<div class="si on" id="m_dz"><span class="dotm"></span>Działy</div>
+</div>
+
+<div class="board" id="board1">
+<svg class="links" viewBox="0 0 900 634">
+<path class="lnk" id="l_ceo" d="M450 140 V190 H140 V212"/>
+<path class="lnk" id="l_log" d="M450 140 V212"/>
+<path class="lnk" id="l_rek" d="M450 140 V190 H760 V212"/>
+</svg>
+<div class="ceo" id="ceo1">
+<div class="t1"><span class="zl">Zarząd</span><span style="color:#59617c">·</span><span class="cl">CEO</span></div>
+<div class="pr"><span class="av b">AK</span><span class="pn" style="font-size:20px;font-weight:700">Anna K.</span></div>
+</div>
+
+<div class="dc" id="d_han" style="left:0;top:212px">
+<div class="dn">Handlowy</div>
+<div class="cnt">0 poddziałów · 3 osoby</div>
+<div class="oh">Osoby w dziale (3)</div>
+<div class="pr"><span class="av">MW</span><span class="pn">Marek W.</span><span class="km">Kierownik</span></div>
+<div class="pr"><span class="av g">EL</span><span class="pn">Ewa L.</span></div>
+<div class="pr"><span class="av a">PS</span><span class="pn">Piotr S.</span></div>
+</div>
+
+<div class="dc" id="d_log" style="left:310px;top:212px">
+<div class="dn">Logistyka</div>
+<div class="cnt">0 poddziałów · 2 osoby</div>
+<div class="oh">Osoby w dziale (2)</div>
+<div class="pr"><span class="av b">TN</span><span class="pn">Tomasz N.</span><span class="km">Kierownik</span></div>
+<div class="pr"><span class="av g">KW</span><span class="pn">Karolina W.</span></div>
+</div>
+
+<!-- propozycja Rekrutacja -->
+<div class="prop" id="p_rek" style="left:612px;top:212px">
+<div class="pl">Propozycja</div>
+<div class="dn">Rekrutacja</div>
+<div><span class="dz">Do zatwierdzenia</span></div>
+<div><span class="zb" id="b_zat"><svg width="20" height="20"><use href="#chk"/></svg>Zatwierdź</span></div>
+</div>
+<div class="dc" id="d_rek" style="left:612px;top:212px;opacity:0">
+<div class="dn">Rekrutacja</div>
+<div class="cnt">0 poddziałów · 1 osoba</div>
+<div class="oh">Osoby w dziale (1)</div>
+<div class="pr"><span class="av a">JN</span><span class="pn">Julia N.</span><span class="km">Kierownik</span></div>
+</div>
+</div>
+
+<div class="pnl">
+<div class="ph2">Szczegóły</div>
+<div class="pv" id="pv_ceo">
+<div class="sub">CEO</div>
+<div class="sec lbl">Osoba</div>
+<div class="row"><span class="av b">AK</span><span>Anna K.</span></div>
+<div class="note">Działy pod CEO raportują do tej osoby, jeśli nie mają kierownika wyżej.</div>
+</div>
+<div class="pv" id="pv_han" style="opacity:0">
+<div class="sub">Handlowy</div>
+<div class="sec lbl">Kierownik</div>
+<div class="row"><span class="av">MW</span><span>Marek W.</span><span class="km">Kierownik</span></div>
+<div class="sec lbl">Podwładni</div>
+<div class="row"><span class="av g">EL</span><span>Ewa L.</span></div>
+<div class="row"><span class="av a">PS</span><span>Piotr S.</span></div>
+<div style="display:flex;gap:12px;margin-top:26px"><span class="pbtn gh" id="b_dod"><svg width="20" height="20"><use href="#plus"/></svg>Dodaj osobę</span><span class="pbtn rd">Usuń dział</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 3 nowy dział -->
+<div class="sc" id="s3">
+<div class="glass pgl">
+<div class="ptitle">Działy</div>
+<span class="exm" style="position:absolute;right:36px;top:32px">DANE PRZYKŁADOWE</span>
+<div class="side">
+<div class="sh">Administracja</div>
+<div class="si on"><span class="dotm"></span>Działy</div>
+</div>
+<div class="board">
+<svg class="links" viewBox="0 0 900 634">
+<path class="lnk" d="M450 140 V190 H140 V212"/>
+<path class="lnk" d="M450 140 V212"/>
+<path class="lnk" d="M450 140 V190 H760 V212"/>
+<path class="lnk" id="l_ksi" d="M140 468 V552" style="opacity:0"/>
+</svg>
+<div class="ceo">
+<div class="t1"><span class="zl">Zarząd</span><span style="color:#59617c">·</span><span class="cl">CEO</span></div>
+<div class="pr"><span class="av b">AK</span><span class="pn" style="font-size:20px;font-weight:700">Anna K.</span></div>
+</div>
+<div class="dc" id="d_han3" style="left:0;top:212px">
+<div class="dn">Handlowy</div>
+<div class="cnt"><span id="han_cnt">0 poddziałów</span> · 3 osoby</div>
+<div class="oh">Osoby w dziale (3)</div>
+<div class="pr"><span class="av">MW</span><span class="pn">Marek W.</span><span class="km">Kierownik</span></div>
+<div class="pr"><span class="av g">EL</span><span class="pn">Ewa L.</span></div>
+<div class="pr"><span class="av a">PS</span><span class="pn">Piotr S.</span></div>
+</div>
+<div class="dc" style="left:310px;top:212px">
+<div class="dn">Logistyka</div>
+<div class="cnt">0 poddziałów · 2 osoby</div>
+<div class="oh">Osoby w dziale (2)</div>
+<div class="pr"><span class="av b">TN</span><span class="pn">Tomasz N.</span><span class="km">Kierownik</span></div>
+<div class="pr"><span class="av g">KW</span><span class="pn">Karolina W.</span></div>
+</div>
+<div class="dc" style="left:612px;top:212px">
+<div class="dn">Rekrutacja</div>
+<div class="cnt">0 poddziałów · 1 osoba</div>
+<div class="oh">Osoby w dziale (1)</div>
+<div class="pr"><span class="av a">JN</span><span class="pn">Julia N.</span><span class="km">Kierownik</span></div>
+</div>
+<div class="dc" id="d_ksi" style="left:20px;top:552px;width:240px;padding:12px 16px;opacity:0">
+<div class="dn" style="font-size:22px">Księgowość</div>
+<div class="cnt">0 poddziałów · 0 osób</div>
+</div>
+</div>
+
+<div class="pnl">
+<div class="ph2">Szczegóły</div>
+<div class="pv">
+<div class="sub">Nowy dział</div>
+<div class="sec lbl" style="margin-top:20px">Nazwa</div>
+<div class="inp2" id="f_naz"><span id="f_nazv" class="ph">np. Księgowość</span><span class="caret" id="f_car" style="opacity:0"></span></div>
+<div class="sec lbl">Poziom w strukturze</div>
+<div class="dd" id="f_poz"><span id="f_pozv">Pod CEO</span><span style="display:flex;color:#8b93ad"><svg width="22" height="22"><use href="#chev"/></svg></span></div>
+<div style="margin-top:26px"><span class="pbtn" id="b_doddz"><svg width="20" height="20"><use href="#plus"/></svg>Dodaj dział</span></div>
+</div>
+<div class="menu" id="pozmenu" style="left:26px;top:330px;width:366px">
+<div class="mi" id="poz_ceo">Pod CEO</div>
+<div class="mi" id="poz_han">Pod: Handlowy</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 4 profil -->
+<div class="sc" id="s4">
+<div class="glass prof" data-a="28.4,30">
+<div class="lbl" style="color:#a78bfa">Profil użytkownika</div>
+<div style="margin-top:30px"><span class="av g lg">EL</span></div>
+<div class="pn">Ewa L.</div>
+<span class="exm" style="margin-top:14px">OSOBA PRZYKŁADOWA</span>
+</div>
+<div class="glass org" data-a="28.6,30">
+<div style="display:flex;align-items:center"><div class="ot">Organizacja</div><span class="exm" style="margin-left:auto">DANE PRZYKŁADOWE</span></div>
+<div style="margin-top:30px">
+<div class="kv"><div class="k">Miejsce</div><div class="v">Handlowy</div></div>
+<div class="kv" id="o_rap"><div class="k">Raportuje do</div><div class="v"><span class="av">MW</span>Marek W.<span class="km" style="margin-left:6px">Kierownik</span></div></div>
+<div class="kv"><div class="k">Pracuje z</div><div class="v"><span class="av a">PS</span>Piotr S.</div></div>
+</div>
+<div style="margin-top:40px"><span class="pbtn gh" id="b_dzp">Działy</span></div>
+</div>
+<div class="callout" id="o_none" style="left:1000px;top:880px">Gdy osoba nie jest przypisana: „Brak miejsca w strukturze.”</div>
+</div>
+
+<!-- 5 korzyści + koniec -->
+<div class="sc" id="s5">
+<div class="abs lbl" data-a="35.5,10" style="left:130px;top:296px;font-size:20px">Dla administracji, kadr i każdego, kto sprawdza przełożonego</div>
+<div class="bc" id="bc1" style="left:130px">
+<span class="lbl" style="color:#a78bfa">Plansza</span>
+<b>Cała struktura na jednej planszy</b>
+<i>„Zarząd”, „CEO”, działy i poddziały, a w karcie działu „Osoby w dziale (N)” z oznaczeniem „Kierownik”.</i>
+</div>
+<div class="bc" id="bc2" style="left:700px">
+<span class="lbl" style="color:#a78bfa">Szczegóły</span>
+<b>Kierownik i podwładni działu</b>
+<i>Panel „Szczegóły”: „Kierownik”, „Podwładni”, „Dodaj osobę”, a dla osoby „Dział” i „Przełożony”.</i>
+</div>
+<div class="bc" id="bc3" style="left:1270px">
+<span class="lbl" style="color:#a78bfa">Profil</span>
+<b>„Raportuje do” na profilu osoby</b>
+<i>Karta „Organizacja”: „Miejsce”, „Raportuje do”, „Pracuje z” i przycisk „Działy”.</i>
+</div>
+<div class="abs" id="g2" style="left:0;right:0;top:300px;display:flex;justify-content:center;opacity:0"><div class="logo"><svg width="24" height="24"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:530px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em;opacity:0">Kto komu podlega. <span class="gradp">W jednym miejscu.</span></div>
+<div class="abs mono" id="g4" style="left:0;right:0;top:650px;text-align:center;font-size:22px;letter-spacing:.06em;color:#8b93ad;opacity:0">Chrono · w systemie · wdrożenie produkcyjne niepotwierdzone</div>
+</div>
+</div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Administracja · Działy</span></div>
+<div class="h2" style="top:114px;font-size:48px;color:#eef1fb">Działy — <span class="gradp">struktura, kierownicy i linie raportowania.</span></div>
+<div class="glass" style="left:130px;top:220px;width:1660px;height:720px;color:#eef1fb">
+<div class="ptitle">Działy</div><span class="exm" style="position:absolute;right:36px;top:32px">DANE PRZYKŁADOWE</span>
+<div class="board" style="left:60px;top:96px;width:1000px">
+<svg class="links" viewBox="0 0 900 634"><path class="lnk" d="M450 140 V190 H140 V212"/><path class="lnk" d="M450 140 V212"/><path class="lnk" d="M450 140 V190 H760 V212"/></svg>
+<div class="ceo"><div class="t1"><span class="zl">Zarząd</span><span style="color:#59617c">·</span><span class="cl">CEO</span></div><div class="pr"><span class="av b">AK</span><span class="pn" style="font-size:20px;font-weight:700">Anna K.</span></div></div>
+<div class="dc" style="left:0;top:212px"><div class="dn">Handlowy</div><div class="cnt">0 poddziałów · 3 osoby</div><div class="oh">Osoby w dziale (3)</div><div class="pr"><span class="av">MW</span><span class="pn">Marek W.</span><span class="km">Kierownik</span></div><div class="pr"><span class="av g">EL</span><span class="pn">Ewa L.</span></div><div class="pr"><span class="av a">PS</span><span class="pn">Piotr S.</span></div></div>
+<div class="dc" style="left:310px;top:212px"><div class="dn">Logistyka</div><div class="cnt">0 poddziałów · 2 osoby</div><div class="oh">Osoby w dziale (2)</div><div class="pr"><span class="av b">TN</span><span class="pn">Tomasz N.</span><span class="km">Kierownik</span></div><div class="pr"><span class="av g">KW</span><span class="pn">Karolina W.</span></div></div>
+<div class="prop" style="left:612px;top:212px"><div class="pl">Propozycja</div><div class="dn">Rekrutacja</div><div><span class="dz">Do zatwierdzenia</span></div><div><span class="zb">Zatwierdź</span></div></div>
+</div>
+<div class="pnl" style="left:1110px;top:96px;width:510px"><div class="ph2">Szczegóły</div><div class="pv"><div class="sub">CEO</div><div class="sec lbl">Osoba</div><div class="row"><span class="av b">AK</span><span>Anna K.</span></div><div class="note">Działy pod CEO raportują do tej osoby, jeśli nie mają kierownika wyżej.</div></div></div>
+</div>
+<div class="msg">Otwórz w Chrome lub Safari<br><span style="font-size:17px;color:#8b93ad">aby odtworzyć animację</span></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),lin=x=>x,eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+
+const TOTAL=42
+const SCN=[['#s0',0,3.4],['#s1',3.1,20.1],['#s3',19.8,28.5],['#s4',28.2,35.5],['#s5',35.2,TOTAL]]
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}))
+const GC=$$('[data-c]').map(e=>({e,v:e.dataset.c.split(',').map(Number)}))
+/* kursor: [czas, cel] lub [czas, cel, 1=klik] */
+const CS=[
+ [[3.8,[1700,900]],[5.6,'#d_log'],[7.0,'#p_rek'],[9.0,'#b_zat'],[9.5,'#b_zat',1],[11.6,'#b_zat']],
+ [[12.2,'#b_zat'],[13.6,'#d_han'],[14.1,'#d_han',1],[16.4,'#pv_han'],[19.4,[1700,930]]],
+ [[20.4,[1700,930]],[21.2,'#f_naz'],[21.6,'#f_naz',1],[24.0,'#f_poz'],[24.3,'#f_poz',1],[25.1,'#poz_han'],[25.4,'#poz_han',1],[26.2,'#b_doddz'],[26.6,'#b_doddz',1],[28.0,[1700,930]]],
+ [[29.0,[1700,930]],[30.6,'#o_rap'],[33.0,'#b_dzp'],[34.8,[1700,950]]],
+]
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920
+return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const pos=x=>Array.isArray(x)?x:bpos($(x))
+function menuAnim(id,a,b,t){const e=$(id)
+const p=k(t,a,a+.25,eo),q=k(t,b,b+.2,lin)
+e.style.opacity=clamp((t-a)/.15)*(1-q)
+e.style.transform='translateY('+((1-p)*-10)+'px) scale('+lerp(.97,1,p)+')'}
+const show=(e,o)=>{e.style.opacity=o}
+function pop(e,p){e.style.transform='scale('+lerp(.92,1,p)+')'}
+
+function render(t){
+ t=Math.max(0,Math.min(TOTAL,t))
+ $('#b1').style.transform='translate('+(1100+Math.sin(t*.35)*180)+'px,'+(-150+Math.cos(t*.28)*120)+'px)'
+ $('#b2').style.transform='translate('+(-200+Math.cos(t*.3)*160)+'px,'+(450+Math.sin(t*.25)*120)+'px)'
+ $('#b3').style.transform='translate('+(700+Math.sin(t*.5+1)*260)+'px,'+(350+Math.cos(t*.4)*160)+'px)'
+ $('#grid').style.transform='translate('+((t*12)%80)+'px,'+((t*6)%80)+'px)'
+ SCN.forEach(([id,a,b])=>{const e=$(id)
+ const on=t>=a&&t<b
+ e.style.display=on?'':'none'
+ if(on){const fi=a===0?1:k(t,a,a+.3,lin)
+ e.style.opacity=fi*(b===TOTAL?1:1-k(t,b-.3,b,lin))}})
+ GA.forEach(({e,v})=>{const p=k(t,v[0],v[0]+.7,eback)
+ e.style.opacity=clamp((t-v[0])/.3)
+ e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.97,1,p)+')'})
+ GC.forEach(({e,v})=>{const o=k(t,v[0],v[0]+.4,lin)*(1-k(t,v[1]-.3,v[1],lin))
+ e.style.opacity=o
+ e.style.transform='translateY('+((1-k(t,v[0],v[0]+.5))*14)+'px)'})
+ $('#hud').style.opacity=k(t,3.0,3.6)*(1-k(t,35.2,35.6))
+ /* hook */
+ {const a=k(t,.2,.9,eback),b=k(t,.9,1.6,eback),o=1-k(t,2.9,3.3,lin)
+ const h1=$('#h1a'),h2=$('#h1b')
+ h1.style.opacity=clamp((t-.2)/.4)*o
+ h1.style.transform='translateY('+((1-a)*30)+'px)'
+ h2.style.opacity=clamp((t-.9)/.4)*o
+ h2.style.transform='translateY('+((1-b)*30)+'px)'}
+ /* s1 plansza */
+ {
+  const items=[['#ceo1',3.6],['#l_ceo',4.0],['#d_han',4.1],['#l_log',4.0],['#d_log',4.3],['#l_rek',4.0],['#p_rek',4.5]]
+  items.forEach(([id,a])=>{const e=$(id),p=k(t,a,a+.6,eback)
+   e.style.opacity=clamp((t-a)/.3)
+   if(id[1]==='d'||id[1]==='c'||id[1]==='p')e.style.transform='translateY('+((1-p)*24)+'px) scale('+lerp(.96,1,p)+')'})
+  $$('#s1 .pnl, #s1 .side').forEach(e=>{e.style.opacity=clamp((t-3.8)/.4)})
+  /* linie rysowane */
+  $$('#board1 .lnk').forEach(l=>{if(!l._len){l._len=l.getTotalLength()||1}
+   const p=k(t,4.0,4.7,eio)
+   l.style.strokeDasharray=l._len
+   l.style.strokeDashoffset=l._len*(1-p)})
+  /* zatwierdzenie propozycji */
+  const ap=t>=9.9
+  const pr=$('#p_rek'),dr=$('#d_rek')
+  if(ap){const q=k(t,9.9,10.3,lin),p=k(t,10.0,10.6,eback)
+   pr.style.opacity=1-q
+   dr.style.opacity=p
+   dr.style.transform='scale('+lerp(.92,1,p)+')'}
+  else{dr.style.opacity=0;dr.style.transform=''}
+  $('#b_zat').style.transform=(t>=9.5&&t<9.7)?'scale(.94)':''
+  /* wybór działu Handlowy */
+  const sel=t>=14.1
+  $('#d_han').classList.toggle('sel',sel)
+  const sw=k(t,14.2,14.7,lin)
+  $('#pv_ceo').style.opacity=sel?1-sw:1
+  $('#pv_han').style.opacity=sel?sw:0
+  $('#pv_han').style.transform='translateX('+((1-sw)*24)+'px)'
+ }
+ /* s3 nowy dział */
+ {
+  const typed='Księgowość'
+  const n=Math.round(clamp((t-21.8)/1.5)*typed.length)
+  const nv=$('#f_nazv')
+  if(t>=21.8){nv.textContent=typed.slice(0,n);nv.classList.remove('ph')}else{nv.textContent='np. Księgowość';nv.classList.add('ph')}
+  $('#f_car').style.opacity=(t>=21.6&&t<24.0&&Math.floor(t*2)%2===0)?1:0
+  $('#f_naz').classList.toggle('fo',t>=21.6&&t<24.0)
+  menuAnim('#pozmenu',24.35,25.4,t)
+  $('#poz_han').classList.toggle('hl',t>=25.1)
+  $('#f_poz').classList.toggle('fo',t>=24.3&&t<25.4)
+  $('#f_pozv').textContent=t>=25.4?'Pod: Handlowy':'Pod CEO'
+  const added=t>=27.0
+  const dk=$('#d_ksi'),p=k(t,27.0,27.7,eback)
+  dk.style.opacity=added?p:0
+  dk.style.transform='translateY('+((1-p)*-20)+'px) scale('+lerp(.9,1,p)+')'
+  $('#l_ksi').style.opacity=added?k(t,26.9,27.4,lin):0
+  $('#han_cnt').textContent=added?'1 poddział':'0 poddziałów'
+  $('#b_doddz').style.transform=(t>=26.6&&t<26.8)?'scale(.94)':''
+ }
+ /* s4 profil */
+ {
+  const c=$('#o_none'),p=k(t,32.2,32.7,eback)
+  c.style.opacity=k(t,32.2,32.6,lin)*(1-k(t,34.6,35.0,lin))
+  c.style.transform='translateY('+((1-p)*16)+'px)'
+  $('#o_rap').style.background=t>=30.6&&t<32.2?'rgba(124,92,255,.12)':''
+  $('#o_rap').style.borderRadius='12px'
+ }
+ /* s5 */
+ {[['#bc1',35.5],['#bc2',35.9],['#bc3',36.3]].forEach(([id,a])=>{const p=k(t,a,a+.6,eback)
+  const e=$(id)
+  e.style.opacity=clamp((t-a)/.3)*(1-k(t,38.6,38.9,lin))
+  e.style.transform='translateY('+((1-p)*30)+'px)'})
+  $('.sc#s5 .lbl[data-a]').style.opacity=clamp((t-35.5)/.3)*(1-k(t,38.6,38.9,lin))
+  const l=k(t,38.9,39.5,eback)
+  $('#g2').style.opacity=clamp((t-38.9)/.3)
+  $('#g2').style.transform='scale('+lerp(.8,1,l)+')'
+  const q=k(t,39.3,39.9,lin)
+  $('#g3').style.opacity=q
+  $('#g3').style.transform='translateY('+((1-q)*30)+'px)'
+  $('#g4').style.opacity=k(t,39.8,40.3,lin)}
+ /* kursor */
+ let cp=null,clicks=[]
+ CS.forEach(seq=>{const a=seq[0][0],b=seq[seq.length-1][0]
+  seq.forEach(s=>{if(s[2])clicks.push([s[0],s[1]])})
+  if(t>=a&&t<=b+.4){let i=0
+  while(i<seq.length-1&&t>=seq[i+1][0])i++
+  const s0=seq[i],s1=seq[Math.min(i+1,seq.length-1)]
+  const p0=pos(s0[1]),p1=pos(s1[1])
+  const m=s1===s0?1:k(t,s0[0],s1[0],eio)
+  cp={x:lerp(p0[0],p1[0],m),y:lerp(p0[1],p1[1],m),o:clamp((t-a)/.25)*(1-k(t,b+.05,b+.4,lin))}}})
+ const cu=$('#cursor')
+ cu.style.display=cp?'':'none'
+ if(cp){const prs=clicks.some(c=>t>=c[0]&&t<c[0]+.18)?.85:1
+ cu.style.opacity=cp.o
+ cu.style.transform='translate('+(cp.x-6)+'px,'+(cp.y-4)+'px) scale('+prs+')'}
+ {const rp=$('#ripple')
+ let on=false
+ for(const c of clicks){if(t>=c[0]&&t<=c[0]+.7){const p=pos(c[1]),q=(t-c[0])/.7
+ rp.style.left=p[0]+'px'
+ rp.style.top=p[1]+'px'
+ rp.style.opacity=1-q
+ rp.style.transform='scale('+(.3+q*1.4)+')'
+ on=true
+ break}}rp.style.display=on?'':'none'}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)))
+ $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(55-f*55)+'%,rgba(0,0,0,'+Math.min(1,.6+.4*f)+') 100%)'
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform='scale('+s+')';e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px "JetBrains Mono",monospace;color:#cfd5ea;z-index:50;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}';
+document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(){const now=performance.now();if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}}last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+</script></body></html>

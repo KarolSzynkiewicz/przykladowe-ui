@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Chrono — Tablica sprintu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+:root{
+  --txt:#eef1fb;--mut:#9aa3be;--dim:#5d6683;--pur:#a78bfa;--pur2:#7c5cff;
+  --grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;--cyn:#38bdf8;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));
+  transform-origin:center center;overflow:hidden;font-family:var(--sans);color:var(--txt);
+  background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%);
+}
+.abs{position:absolute}
+.mono{font-family:var(--mono)}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(95px);pointer-events:none}
+#b1{width:920px;height:920px;background:radial-gradient(circle,rgba(124,92,255,.40),transparent 65%)}
+#b2{width:820px;height:820px;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 65%)}
+#b3{width:640px;height:640px;background:radial-gradient(circle,rgba(52,211,153,.14),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none;z-index:35}
+
+/* HUD */
+#hud{position:absolute;left:110px;right:110px;top:30px;display:flex;align-items:center;justify-content:space-between;z-index:20;opacity:0}
+.hleft{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hsep{color:#5d6683;font-family:var(--mono);font-size:15px}
+.hmod{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:#9aa3be;text-transform:uppercase}
+.hright{display:flex;align-items:center;gap:12px}
+.chip{font-family:var(--mono);font-size:13px;letter-spacing:.09em;text-transform:uppercase;padding:6px 13px;border-radius:999px;white-space:nowrap}
+.chip-sys{color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.chip-sys i,.dot-sys{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:8px;box-shadow:0 0 10px #34d399}
+.chip-ex{color:#c9d0e6;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.22)}
+.hdate{font-family:var(--mono);font-size:14px;color:#aeb6d1;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.18);padding:6px 14px;border-radius:999px;white-space:nowrap}
+#lab1{position:absolute;left:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#6c7494;letter-spacing:.08em;z-index:25}
+#lab2{position:absolute;right:40px;bottom:22px;font-family:var(--mono);font-size:13.5px;color:#8b93ad;letter-spacing:.08em;z-index:25}
+
+/* timeline chapters */
+#tl{position:absolute;left:110px;right:110px;top:74px;display:flex;gap:10px;z-index:22;opacity:0}
+.seg{flex:1;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.10);overflow:visible}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#7c5cff,#a78bfa)}
+.seg b{position:absolute;left:0;top:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5d6683;white-space:nowrap}
+.seg.on b{color:#c4b5fd}
+
+/* captions */
+#caps{position:absolute;left:0;right:0;top:890px;height:92px;z-index:18}
+.cap{position:absolute;left:160px;right:160px;top:0;text-align:center;opacity:0}
+.cap .k{font-family:var(--mono);font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#a78bfa;margin-bottom:8px}
+.cap .t{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#f2f4ff}
+.cap .t em{font-style:normal;color:#c4b5fd}
+.gradp{background:linear-gradient(100deg,#dfd4ff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradg{background:linear-gradient(100deg,#a7f3d0,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* glass */
+.glass{background:linear-gradient(160deg,rgba(22,28,52,.92),rgba(12,16,32,.94));border:1px solid rgba(160,170,230,.18);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.card{background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.16);border-radius:16px}
+.lbl{font-family:var(--mono);font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:#8b93ad}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#fff;border:2px solid #0d1224;font-size:13px;flex:none}
+.stk{display:inline-flex}.stk .av{margin-left:-8px}.stk .av:first-child{margin-left:0}
+
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font-size:17px;font-weight:700;white-space:nowrap;border:1px solid rgba(160,170,230,.25);background:rgba(255,255,255,.05);color:#e6e9f7}
+.btn-p{background:linear-gradient(135deg,#8b5cf6,#6d4aff);border-color:rgba(196,181,253,.6);color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+.btn-g{background:linear-gradient(135deg,#10b981,#059669);border-color:rgba(167,243,208,.5);color:#fff}
+
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:14.5px;font-weight:700;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-act{color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
+.p-next{color:#93c5fd;background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.4)}
+.p-later{color:#fde68a;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.38)}
+.p-done{color:#c4b5fd;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.4)}
+.p-park{color:#cbd5e1;background:rgba(148,163,184,.12);border:1px dashed rgba(148,163,184,.45)}
+.p-risk{color:#fde68a;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.5)}
+.p-ok{color:#a7f3d0;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.5)}
+.tag{display:inline-block;font-size:13.5px;padding:3px 10px;border-radius:8px;color:#c9d0e6;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.18);margin-right:5px}
+
+/* scene 1 */
+#s1{position:absolute;inset:0;z-index:10}
+.note{position:absolute;width:300px;min-height:120px;padding:18px 20px;border-radius:6px;font-size:21px;font-weight:600;line-height:1.3;color:#1f2333;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.note small{display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:8px;font-weight:700}
+.n1{background:#fde68a}.n2{background:#bfdbfe}.n3{background:#fbcfe8}.n4{background:#bbf7d0}
+.bub{position:absolute;max-width:360px;padding:14px 18px;border-radius:18px;font-size:20px;line-height:1.3;background:rgba(30,38,70,.95);border:1px solid rgba(160,170,230,.25);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.bub small{display:block;font-size:13px;color:#8b93ad;margin-bottom:4px;font-weight:700}
+.bub.me{background:rgba(79,70,229,.55)}
+#hook{position:absolute;left:0;right:0;top:130px;text-align:center;z-index:11}
+#hook .k{font-family:var(--mono);font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#f87171;margin-bottom:14px}
+#hook h1{font-size:62px;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+#s1title{position:absolute;left:0;right:0;top:104px;text-align:center;z-index:9}
+#s1title h2{font-size:44px;font-weight:800;letter-spacing:-.03em}
+
+/* Sprinty list */
+#list{position:absolute;left:150px;top:190px;width:1620px;height:660px;padding:26px 30px;z-index:8}
+.lhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.lhead h3{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.tabs{display:flex;gap:10px}
+.tab{height:42px;padding:0 18px;border-radius:11px;display:inline-flex;align-items:center;font-size:17px;font-weight:700;border:1px solid rgba(160,170,230,.22);color:#c9d0e6;background:rgba(255,255,255,.04)}
+.tab.on{background:rgba(124,92,255,.28);border-color:rgba(167,139,250,.55);color:#fff}
+.ltools{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.search{flex:1;height:46px;border-radius:12px;border:1px solid rgba(160,170,230,.2);background:rgba(0,0,0,.25);display:flex;align-items:center;padding:0 16px;color:#6c7494;font-size:17px}
+.fsel{height:46px;border-radius:12px;border:1px solid rgba(160,170,230,.2);background:rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;color:#c9d0e6}
+.fsel b{color:#eef1fb}
+.fchips{display:flex;gap:8px}
+.fchips span{font-size:15px;padding:7px 13px;border-radius:999px;border:1px solid rgba(160,170,230,.2);color:#aeb6d1}
+.fchips span.on{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#a7f3d0}
+.lt{width:100%;border-collapse:separate;border-spacing:0 8px}
+.lt th{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8b93ad;text-align:left;padding:6px 16px;font-weight:600}
+.lt td{background:rgba(255,255,255,.035);padding:16px;font-size:19px;border-top:1px solid rgba(160,170,230,.12);border-bottom:1px solid rgba(160,170,230,.12)}
+.lt td:first-child{border-left:1px solid rgba(160,170,230,.12);border-radius:12px 0 0 12px;font-weight:700}
+.lt td:last-child{border-right:1px solid rgba(160,170,230,.12);border-radius:0 12px 12px 0}
+.lt tr.hl td{background:rgba(124,92,255,.16);border-color:rgba(167,139,250,.5)}
+.pb{display:flex;align-items:center;gap:10px}
+.pb u{display:block;width:120px;height:9px;border-radius:5px;background:rgba(255,255,255,.1);text-decoration:none;overflow:hidden}
+.pb u i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#7c5cff,#a78bfa)}
+.pb span{font-family:var(--mono);font-size:15px;color:#c9d0e6}
+
+/* sprint view */
+#sv{position:absolute;inset:0;z-index:9}
+#sh{position:absolute;left:110px;top:92px;width:1700px;height:176px;padding:22px 28px}
+.sh-top{display:flex;align-items:center;justify-content:space-between}
+.crumb{font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;color:#8b93ad;text-transform:uppercase}
+.crumb b{color:#c4b5fd}
+.sh-title{display:flex;align-items:center;gap:16px;margin-top:6px}
+.sh-title h2{font-size:36px;font-weight:800;letter-spacing:-.025em;white-space:nowrap}
+.hpill{position:relative;height:36px;min-width:140px}
+.hpill .pill{position:absolute;left:0;top:0;height:36px;font-size:16px;padding:0 16px}
+.cnt{font-family:var(--mono);font-size:16px;color:#e6e9f7;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.2);padding:7px 14px;border-radius:10px;white-space:nowrap}
+.stpill{position:relative;height:34px;width:150px}
+.stpill .pill{position:absolute;left:0;top:0;height:34px}
+.sh-bot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:16px}
+.goal .lbl{color:#a78bfa;margin-bottom:5px}
+.goal .g{font-size:22px;font-weight:600;color:#e6e9f7}
+.sh-actions{display:flex;gap:10px}
+.sh-actions .btn{height:46px;font-size:17px}
+
+#a2{position:absolute;inset:0}
+.cc{position:absolute;top:292px;height:570px;padding:26px 26px}
+.cc h4{font-size:25px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
+.cc .sub{font-size:16.5px;color:#8b93ad;margin-bottom:18px}
+.ci{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12);margin-bottom:12px;font-size:19.5px;color:#e6e9f7}
+.cb{width:28px;height:28px;border-radius:8px;border:2px solid rgba(160,170,230,.4);flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.cb svg{width:18px;height:18px;position:absolute}
+.ms{position:relative;display:flex;align-items:center;gap:18px;padding:16px 16px 16px 18px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12);margin-bottom:14px}
+.ms .dot{width:44px;height:44px;border-radius:50%;border:2px solid rgba(167,139,250,.5);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#c4b5fd;flex:none;position:relative;background:#121730}
+.ms .dot svg{position:absolute;width:22px;height:22px}
+.ms .nm{font-size:24px;font-weight:800}
+.ms .dt{font-family:var(--mono);font-size:14.5px;color:#8b93ad;margin-top:3px}
+.ms .pill{margin-left:auto}
+
+/* scene 3 */
+#a3{position:absolute;inset:0}
+.metrics{position:absolute;left:110px;top:290px;width:1700px;display:flex;gap:18px}
+.met{flex:1;height:104px;padding:16px 22px;display:flex;align-items:center;justify-content:space-between}
+.met .lbl{font-size:14px}
+.met .v{font-size:44px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.met .v small{font-size:22px;color:#8b93ad;font-weight:700}
+#bd{position:absolute;left:110px;top:414px;width:1010px;height:452px;padding:22px 26px}
+#wl{position:absolute;left:1140px;top:414px;width:670px;height:452px;padding:22px 26px}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ph h4{font-size:26px;font-weight:800;letter-spacing:-.015em}
+.legend{display:flex;gap:18px;font-size:15.5px;color:#c9d0e6}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.wrow{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:14px;margin-bottom:13px;font-size:18px}
+.wrow .who{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.wrow .bar{height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.wrow .bar i{display:block;height:100%;border-radius:7px}
+.wrow .n{font-family:var(--mono);font-size:16px;text-align:right;color:#c9d0e6}
+.wnote{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.wnote span{font-size:16.5px;font-weight:600;padding:8px 13px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16);color:#dfe3f3}
+#unassigned{position:absolute;left:26px;right:26px;bottom:22px;height:74px;border-radius:14px;border:1.5px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.07);display:flex;align-items:center;gap:14px;padding:0 16px;font-size:18px}
+#unassigned .who{margin-left:auto;font-family:var(--mono);font-size:14px;color:#fde68a;letter-spacing:.06em}
+
+/* scene 4 */
+#a4{position:absolute;inset:0}
+.col{position:absolute;top:292px;height:574px;padding:22px 24px}
+.col h4{font-size:26px;font-weight:800;margin-bottom:4px}
+.col .sub{font-size:16px;color:#8b93ad;margin-bottom:16px}
+.tk{display:flex;align-items:center;gap:14px;height:60px;padding:0 16px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);margin-bottom:9px;font-size:19px}
+.tk .id{font-family:var(--mono);font-size:14px;color:#8b93ad;width:52px}
+.tk .nm{flex:1;font-weight:600}
+.tk .st{font-size:14.5px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.st-d{color:#a7f3d0;background:rgba(52,211,153,.14)}
+.st-o{color:#fde68a;background:rgba(251,191,36,.14)}
+.st-c{color:#94a3b8;background:rgba(148,163,184,.14)}
+.fly{position:absolute;z-index:14;margin:0}
+#scrim{position:absolute;inset:0;background:rgba(3,5,12,.62);z-index:16;opacity:0}
+#modal{position:absolute;left:530px;top:270px;width:860px;padding:34px 38px;z-index:17;opacity:0}
+#modal h3{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:26px}
+.mchk{display:flex;align-items:flex-start;gap:14px}
+.mchk .cb{width:30px;height:30px;margin-top:2px}
+.mchk .tx{font-size:21px;font-weight:600}
+.mchk .sm{font-size:17px;color:#8b93ad;margin-top:6px}
+.mlbl{font-size:17px;color:#c9d0e6;margin:26px 0 10px;font-weight:600}
+.minp{height:92px;border-radius:12px;border:1px solid rgba(160,170,230,.25);background:rgba(0,0,0,.3);padding:14px 16px;font-size:20px;color:#eef1fb;line-height:1.35}
+.caret{display:inline-block;width:2px;height:22px;background:#c4b5fd;vertical-align:-4px;margin-left:2px}
+.mact{display:flex;justify-content:flex-end;gap:12px;margin-top:26px}
+
+/* finale */
+#s5{position:absolute;inset:0;z-index:19;opacity:0}
+#s5 .in{position:absolute;left:0;right:0;top:150px;text-align:center}
+#s5 .logo{display:flex;justify-content:center;margin-bottom:22px}
+#s5 h2{font-size:70px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
+#s5 .sub{font-size:30px;color:#c4b5fd;margin-top:14px;font-weight:600}
+.bens{position:absolute;left:210px;right:210px;top:520px;display:flex;gap:24px}
+.ben{flex:1;padding:28px 28px;text-align:left}
+.ben .ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;background:rgba(124,92,255,.2);border:1px solid rgba(167,139,250,.4)}
+.ben h4{font-size:26px;font-weight:800;margin-bottom:8px}
+.ben p{font-size:18.5px;line-height:1.4;color:#b6bdd6}
+#s5meta{position:absolute;left:0;right:0;top:840px;display:flex;justify-content:center;gap:14px}
+
+#ptr{position:absolute;left:0;top:0;width:34px;height:34px;z-index:30;opacity:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid rgba(196,181,253,.9);z-index:29;display:none;pointer-events:none}
+
+/* poster (no JS) */
+#poster{position:absolute;inset:0;z-index:40;display:none;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+noscript #poster{display:block}
+#poster .msg{position:absolute;left:0;right:0;bottom:80px;text-align:center;font-family:var(--mono);font-size:26px;letter-spacing:.04em;color:#e2e7fb}
+#poster .msg span{font-size:17px;color:#8b93ad;display:block;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div class="blob" id="b3"></div>
+
+  <div id="hud">
+    <div class="hleft">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#7c5cff" stroke="rgba(255,255,255,.28)"/><path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Chrono</span>
+      </div>
+      <span class="hsep">·</span>
+      <span class="hmod">Tablica sprintu</span>
+    </div>
+    <div class="hright">
+      <span class="chip chip-sys"><i></i>W systemie</span>
+      <span class="chip chip-ex">Dane przykładowe</span>
+      <span class="hdate">czw 24.12.2026</span>
+    </div>
+  </div>
+
+  <!-- SCENA 1: chaos -->
+  <div id="s1">
+    <div id="hook">
+      <div class="k">Zespół przed sprintem</div>
+      <h1>Zadania rozsypane po notatkach<br>i komunikatorach</h1>
+    </div>
+    <div class="note n1" id="nt1" style="left:250px;top:400px"><small>Kartka · biuro</small>Kto bierze szkolenie nowych ekip?</div>
+    <div class="note n2" id="nt2" style="left:1300px;top:380px"><small>Notatka · telefon</small>Jaki jest właściwie cel tego tygodnia?</div>
+    <div class="note n3" id="nt3" style="left:420px;top:640px"><small>Tablica · kuchnia</small>Kiedy uznamy, że to zrobione?</div>
+    <div class="note n4" id="nt4" style="left:1180px;top:650px"><small>Mail</small>Demo w piątek — czy ktoś to pilnuje?</div>
+    <div class="bub" id="bb1" style="left:800px;top:420px"><small>Komunikator · 09:12</small>Wrzucam jeszcze jedno zadanie, pilne 🙏</div>
+    <div class="bub me" id="bb2" style="left:760px;top:560px"><small>Komunikator · 09:14</small>A gdzie jest lista tego, co zostało?</div>
+    <div class="bub" id="bb3" style="left:860px;top:690px"><small>Komunikator · 11:40</small>To zadanie nie ma nikogo przypisanego.</div>
+  </div>
+
+  <div id="s1title" style="opacity:0">
+    <div class="lbl" style="color:#a78bfa;margin-bottom:8px">Chrono · Sprinty</div>
+    <h2>Wszystkie sprinty zespołu <span class="gradp">w jednym miejscu</span></h2>
+  </div>
+
+  <!-- Lista Sprinty -->
+  <div class="glass abs" id="list" style="opacity:0">
+    <div class="lhead">
+      <h3>Sprinty</h3>
+      <div class="tabs"><span class="tab on">Sprinty</span><span class="tab">Siatka zadań</span><span class="btn btn-p" style="height:42px">+ Nowy sprint</span></div>
+    </div>
+    <div class="ltools">
+      <div class="search">⌕&nbsp;&nbsp;Szukaj: nazwa, cel…</div>
+      <div class="fsel"><span class="lbl">Status sprintu</span>
+        <div class="fchips"><span class="on">Aktywny</span><span>Nadchodzący</span><span>Później</span><span>Zakończony</span></div>
+      </div>
+    </div>
+    <table class="lt">
+      <thead><tr><th>Nazwa</th><th>Status</th><th>Termin</th><th>Postęp</th><th>Uczestnicy</th><th>Kategorie</th></tr></thead>
+      <tbody>
+        <tr class="hl" id="row_active"><td>Sprint 24 — Onboarding ekip</td><td><span class="pill p-act"><i></i>Aktywny</span></td><td>27.12.2026</td><td><div class="pb"><u><i style="width:60%"></i></u><span>60%</span></div></td><td><div class="stk"><span class="av" style="width:30px;height:30px;background:#7c5cff">AK</span><span class="av" style="width:30px;height:30px;background:#0ea5e9">MW</span><span class="av" style="width:30px;height:30px;background:#10b981">PN</span><span class="av" style="width:30px;height:30px;background:#f59e0b">JZ</span></div></td><td><span class="tag">Onboarding</span><span class="tag">Kadry</span></td></tr>
+        <tr><td>Sprint 25 — Grafik brygad</td><td><span class="pill p-next"><i></i>Nadchodzący</span></td><td>10.01.2027</td><td><div class="pb"><u><i style="width:0%"></i></u><span>0%</span></div></td><td><div class="stk"><span class="av" style="width:30px;height:30px;background:#0ea5e9">MW</span><span class="av" style="width:30px;height:30px;background:#ec4899">KL</span></div></td><td><span class="tag">Planowanie</span></td></tr>
+        <tr><td>Sprint 23 — Raport wyjazdów</td><td><span class="pill p-later"><i></i>Później</span> <span class="pill p-park">Odstawiony</span></td><td>—</td><td><div class="pb"><u><i style="width:30%"></i></u><span>30%</span></div></td><td><div class="stk"><span class="av" style="width:30px;height:30px;background:#7c5cff">AK</span></div></td><td><span class="tag">Raporty</span></td></tr>
+        <tr><td>Sprint 22 — Kartoteka aut</td><td><span class="pill p-done"><i></i>Zakończony</span></td><td>13.12.2026</td><td><div class="pb"><u><i style="width:100%;background:linear-gradient(90deg,#10b981,#34d399)"></i></u><span>100%</span></div></td><td><div class="stk"><span class="av" style="width:30px;height:30px;background:#10b981">PN</span><span class="av" style="width:30px;height:30px;background:#f59e0b">JZ</span></div></td><td><span class="tag">Flota</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Widok sprintu -->
+  <div id="sv" style="opacity:0">
+    <div class="glass abs" id="sh">
+      <div class="sh-top">
+        <div>
+          <div class="crumb">Sprinty <b>›</b> Sprint 24</div>
+          <div class="sh-title">
+            <h2>Sprint 24 — Onboarding ekip</h2>
+            <div class="stpill" id="stpill">
+              <span class="pill p-act" id="st_act"><i></i>Aktywny</span>
+              <span class="pill p-done" id="st_done" style="opacity:0"><i></i>Zakończony</span>
+            </div>
+            <div class="hpill" id="hpill">
+              <span class="pill p-risk" id="h_risk"><i></i>Ryzyko</span>
+              <span class="pill p-ok" id="h_ok" style="opacity:0"><i></i>Na kursie</span>
+              <span class="pill p-done" id="h_closed" style="opacity:0"><i></i>Domknięty</span>
+            </div>
+            <span class="cnt" id="cnt">3 dni do końca · dzień 7/10</span>
+          </div>
+        </div>
+        <div class="stk" style="margin-top:20px"><span class="av" style="width:40px;height:40px;background:#7c5cff;font-size:15px">AK</span><span class="av" style="width:40px;height:40px;background:#0ea5e9;font-size:15px">MW</span><span class="av" style="width:40px;height:40px;background:#10b981;font-size:15px">PN</span><span class="av" style="width:40px;height:40px;background:#f59e0b;font-size:15px">JZ</span></div>
+      </div>
+      <div class="sh-bot">
+        <div class="goal"><div class="lbl">Cel sprintu</div><div class="g">Każda nowa ekipa ma komplet przypisań i dokumentów przed pierwszym wyjazdem.</div></div>
+        <div class="sh-actions">
+          <span class="btn" id="btn_park">Odstaw na później</span>
+          <span class="btn btn-p" id="btn_close">Zakończ sprint</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scena 2: warunki -->
+    <div id="a2">
+      <div class="card abs cc" id="c1" style="left:110px;width:548px">
+        <div class="lbl" style="color:#60a5fa;margin-bottom:8px">Warunki startu</div>
+        <h4>Co potrzeba, by zacząć pracę?</h4>
+        <div class="sub">Lista kontrolna przed rozpoczęciem sprintu.</div>
+        <div class="ci"><span class="cb" data-ck="1"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Lista nowych ekip zatwierdzona</div>
+        <div class="ci"><span class="cb" data-ck="1"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Dostęp do systemu dla koordynatorów</div>
+        <div class="ci"><span class="cb" data-ck="1"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Materiały szkoleniowe gotowe</div>
+      </div>
+      <div class="card abs cc" id="c2" style="left:686px;width:548px">
+        <div class="lbl" style="color:#34d399;margin-bottom:8px">Definicja ukończenia</div>
+        <h4>Kiedy uznamy, że zrobione?</h4>
+        <div class="sub">Wspólne kryteria odbioru sprintu.</div>
+        <div class="ci"><span class="cb" data-ck="1"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Każda ekipa ma komplet przypisań</div>
+        <div class="ci"><span class="cb" data-ck="1"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Instrukcja przekazana koordynatorom</div>
+        <div class="ci"><span class="cb" data-ck="0"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Szkolenie nowych ekip przeprowadzone</div>
+      </div>
+      <div class="card abs cc" id="c3" style="left:1262px;width:548px">
+        <div class="lbl" style="color:#a78bfa;margin-bottom:8px">Kamienie milowe</div>
+        <h4>Przełomowe osiągnięcia</h4>
+        <div class="sub">Kamienie milowe — demo, freeze, wdrożenie.</div>
+        <div class="ms" id="ms1"><span class="dot">1<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#0b1a14" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="nm">demo</div><div class="dt">pokaz dla koordynatorów</div></div><span class="pill p-ok">✓</span></div>
+        <div class="ms" id="ms2"><span class="dot">2<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#0b1a14" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="nm">freeze</div><div class="dt">zamrożenie zakresu</div></div><span class="pill p-ok">✓</span></div>
+        <div class="ms" id="ms3"><span class="dot">3<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#0b1a14" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="nm">wdrożenie</div><div class="dt">start z nowymi ekipami</div></div><span class="pill p-next">w toku</span></div>
+      </div>
+    </div>
+
+    <!-- Scena 3: burndown + obciążenie -->
+    <div id="a3" style="opacity:0">
+      <div class="metrics">
+        <div class="card met" id="m1"><span class="lbl">W zakresie</span><span class="v"><span id="mv1">0</span></span></div>
+        <div class="card met" id="m2"><span class="lbl">W trakcie</span><span class="v" style="color:#93c5fd"><span id="mv2">0</span></span></div>
+        <div class="card met" id="m3"><span class="lbl">Po terminie</span><span class="v" style="color:#fca5a5"><span id="mv3">0</span></span></div>
+        <div class="card met" id="m4"><span class="lbl">Kamienie milowe</span><span class="v" style="color:#c4b5fd"><span id="mv4">0</span><small>/3</small></span></div>
+      </div>
+      <div class="card abs" id="bd">
+        <div class="ph">
+          <h4>Burndown</h4>
+          <div class="legend"><span><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#8b93ad" stroke-width="3" stroke-dasharray="7 5"/></svg>Idealny</span><span><svg width="34" height="6"><line x1="0" y1="3" x2="34" y2="3" stroke="#a78bfa" stroke-width="4"/></svg>Pozostało</span></div>
+        </div>
+        <svg id="bdsvg" viewBox="0 0 960 370" width="958" height="370" style="display:block">
+          <defs>
+            <linearGradient id="bdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".38"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient>
+            <clipPath id="bdclip"><rect id="bdclipr" x="0" y="0" width="0" height="370"/></clipPath>
+          </defs>
+          <g stroke="rgba(160,170,230,.12)" stroke-width="1">
+            <line x1="70" y1="30" x2="930" y2="30"/><line x1="70" y1="105" x2="930" y2="105"/><line x1="70" y1="180" x2="930" y2="180"/><line x1="70" y1="255" x2="930" y2="255"/><line x1="70" y1="330" x2="930" y2="330"/>
+          </g>
+          <g fill="#8b93ad" font-family="ui-monospace,Menlo,monospace" font-size="15" text-anchor="end">
+            <text x="58" y="35">20</text><text x="58" y="110">15</text><text x="58" y="185">10</text><text x="58" y="260">5</text><text x="58" y="335">0</text>
+          </g>
+          <g fill="#8b93ad" font-family="ui-monospace,Menlo,monospace" font-size="15" text-anchor="middle" id="bddays"></g>
+          <line x1="70" y1="30" x2="930" y2="330" stroke="#8b93ad" stroke-width="3" stroke-dasharray="10 8"/>
+          <line id="bdtoday" x1="0" y1="24" x2="0" y2="330" stroke="rgba(251,191,36,.55)" stroke-width="2" stroke-dasharray="4 5"/>
+          <text id="bdtodayt" x="0" y="18" fill="#fde68a" font-family="ui-monospace,Menlo,monospace" font-size="14" text-anchor="middle">dziś · dzień 7</text>
+          <path id="bdarea" fill="url(#bdg)" clip-path="url(#bdclip)"/>
+          <polyline id="bdline" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#bdclip)"/>
+          <g id="bddots" clip-path="url(#bdclip)"></g>
+          <circle id="bdhead" r="9" fill="#c4b5fd" stroke="#fff" stroke-width="3" opacity="0"/>
+        </svg>
+      </div>
+      <div class="card abs" id="wl">
+        <div class="ph"><h4>Obciążenie</h4><span class="lbl">zadania otwarte</span></div>
+        <div style="margin-top:12px">
+          <div class="wrow"><span class="who"><span class="av" style="width:32px;height:32px;background:#7c5cff">AK</span>Anna K.</span><span class="bar"><i id="wb1" style="width:0;background:linear-gradient(90deg,#7c5cff,#a78bfa)"></i></span><span class="n" id="wn1">3</span></div>
+          <div class="wrow"><span class="who"><span class="av" style="width:32px;height:32px;background:#0ea5e9">MW</span>Marek W.</span><span class="bar"><i id="wb2" style="width:0;background:linear-gradient(90deg,#0284c7,#38bdf8)"></i></span><span class="n" id="wn2">2</span></div>
+          <div class="wrow"><span class="who"><span class="av" style="width:32px;height:32px;background:#10b981">PN</span>Piotr N.</span><span class="bar"><i id="wb3" style="width:0;background:linear-gradient(90deg,#059669,#34d399)"></i></span><span class="n" id="wn3">2</span></div>
+          <div class="wrow"><span class="who"><span class="av" style="width:32px;height:32px;background:#f59e0b">JZ</span>Julia Z.</span><span class="bar"><i id="wb4" style="width:0;background:linear-gradient(90deg,#d97706,#fbbf24)"></i></span><span class="n" id="wn4">1</span></div>
+        </div>
+        <div class="wnote">
+          <span>Dziś domknięto 3.</span>
+          <span id="noowner" style="color:#fde68a;border-color:rgba(251,191,36,.45)">1 bez osoby.</span>
+          <span>+2 doszło po starcie.</span>
+        </div>
+        <div id="unassigned">
+          <span class="mono" style="font-size:14px;color:#8b93ad">Z-41</span>
+          <span style="font-weight:600">Pakiet powitalny dla ekipy</span>
+          <span class="who" id="ua_who">bez osoby</span>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Scena 4: backlog + zamknięcie -->
+    <div id="a4" style="opacity:0">
+      <div class="card abs col" id="sprintcol" style="left:110px;width:1010px">
+        <div class="ph"><h4>Sprint 24 — Onboarding ekip</h4><span style="display:flex;gap:14px;align-items:center"><span class="lbl">Załączniki · 2</span><span class="lbl" id="scol_lbl">zadania sprintu</span></span></div>
+        <div class="sub">Zadania w zakresie sprintu</div>
+        <div id="sprinttasks"></div>
+      </div>
+      <div class="card abs col" id="backlogcol" style="left:1140px;width:670px">
+        <div class="ph"><h4>Backlog sprintu</h4><span class="lbl" id="bl_cnt">0 zadań</span></div>
+        <div class="sub">Otwarte zadania odpięte przy zamknięciu</div>
+        <div id="blslots" style="position:relative;height:380px">
+          <div id="bl_empty" style="position:absolute;left:0;right:0;top:120px;text-align:center;color:#5d6683;font-size:18px;border:1.5px dashed rgba(160,170,230,.25);border-radius:14px;padding:40px 0">Pusto — zadania są w sprincie</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scrim"></div>
+  <div class="glass abs" id="modal">
+    <h3>Zakończ sprint „Sprint 24 — Onboarding ekip”</h3>
+    <div class="mchk">
+      <span class="cb" id="m_cb"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div><div class="tx">Odpnij otwarte zadania do backlogu</div><div class="sm">Zrobione i anulowane zostają w sprincie.</div></div>
+    </div>
+    <div class="mlbl">Komentarz zamknięcia (opcjonalnie)</div>
+    <div class="minp" id="m_inp"></div>
+    <div class="mact"><span class="btn">Anuluj</span><span class="btn btn-g" id="m_ok">Zakończ sprint</span></div>
+  </div>
+
+  <!-- captions -->
+  <div id="caps"></div>
+
+  <div id="tl">
+    <div class="seg"><i></i><b>01 · Problem</b></div>
+    <div class="seg"><i></i><b>02 · Cel i warunki</b></div>
+    <div class="seg"><i></i><b>03 · Burndown i obciążenie</b></div>
+    <div class="seg"><i></i><b>04 · Zamknięcie</b></div>
+    <div class="seg"><i></i><b>05 · Podsumowanie</b></div>
+  </div>
+
+  <!-- SCENA 5 -->
+  <div id="s5">
+    <div class="in">
+      <div class="logo" id="s5logo"><svg width="76" height="76" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#7c5cff" stroke="rgba(255,255,255,.28)"/><path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2 id="s5h">Tablica sprintu <span class="gradp">w Chrono</span></h2>
+      <div class="sub" id="s5s">Jeden cel. Mierzalny postęp. Czyste zamknięcie.</div>
+    </div>
+    <div class="bens">
+      <div class="card ben" id="ben1"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="#c4b5fd"/></svg></div><h4>Jeden cel</h4><p>„Cel sprintu”, warunki startu i ukończenia oraz kamienie milowe w jednym widoku.</p></div>
+      <div class="card ben" id="ben2"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round"><path d="M3 5l7 6 4-3 7 9"/><path d="M3 19h18"/></svg></div><h4>Mierzalny postęp</h4><p>„Burndown” (Idealny / Pozostało) i „Obciążenie” pokazują tempo pracy i zadania bez osoby.</p></div>
+      <div class="card ben" id="ben3"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg></div><h4>Czyste zamknięcie</h4><p>„Odpnij otwarte zadania do backlogu” — niedokończone zadania nie giną, zrobione zostają w sprincie.</p></div>
+    </div>
+    <div id="s5meta"><span class="chip chip-sys" style="font-size:15px"><i></i>W systemie</span><span class="chip chip-ex" style="font-size:15px">Dane przykładowe</span></div>
+  </div>
+
+  <div id="lab1">CHRONO · TABLICA SPRINTU · UKŁAD EKRANU: KONCEPCJA</div>
+  <div id="lab2">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+
+  <div id="ripple"></div>
+  <svg id="ptr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 3.5L22.5 13.5L14.5 15.8L11.8 23.5L5 3.5Z" fill="#fff" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="vign"></div>
+
+  <noscript>
+    <div id="poster">
+      <div style="position:absolute;left:110px;right:110px;top:40px;display:flex;align-items:center;justify-content:space-between">
+        <div class="hleft">
+          <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#7c5cff"/><path d="M14 7.5V14L18.5 16.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chrono</span></div>
+          <span class="hsep">·</span><span class="hmod">Tablica sprintu</span>
+        </div>
+        <div class="hright"><span class="chip chip-sys"><i></i>W systemie</span><span class="chip chip-ex">Dane przykładowe</span><span class="hdate">czw 24.12.2026</span></div>
+      </div>
+      <div style="position:absolute;left:110px;right:110px;top:120px;text-align:center">
+        <div class="lbl" style="color:#a78bfa;margin-bottom:10px">Chrono · Sprinty</div>
+        <div style="font-size:58px;font-weight:800;letter-spacing:-.035em">Tablica sprintu — <span class="gradp">cel, postęp i czyste zamknięcie</span></div>
+      </div>
+      <div class="glass" style="position:absolute;left:110px;top:270px;width:1010px;height:640px;padding:26px 30px">
+        <div class="ph"><div><div class="lbl" style="color:#a78bfa;margin-bottom:6px">Cel sprintu</div><div style="font-size:30px;font-weight:800">Sprint 24 — Onboarding ekip</div></div><div style="display:flex;gap:10px"><span class="pill p-ok"><i></i>Na kursie</span><span class="cnt">3 dni do końca · dzień 7/10</span></div></div>
+        <div style="font-size:19px;color:#c9d0e6;margin:8px 0 18px">Każda nowa ekipa ma komplet przypisań i dokumentów przed pierwszym wyjazdem.</div>
+        <div style="display:flex;gap:22px">
+          <div class="card" style="flex:1.5;padding:18px 20px">
+            <div class="ph"><h4 style="font-size:24px">Burndown</h4><div class="legend"><span>— — Idealny</span><span style="color:#c4b5fd">— Pozostało</span></div></div>
+            <svg viewBox="0 0 600 380" width="100%" height="400">
+              <g stroke="rgba(160,170,230,.12)"><line x1="50" y1="30" x2="580" y2="30"/><line x1="50" y1="110" x2="580" y2="110"/><line x1="50" y1="190" x2="580" y2="190"/><line x1="50" y1="270" x2="580" y2="270"/><line x1="50" y1="350" x2="580" y2="350"/></g>
+              <line x1="50" y1="30" x2="580" y2="350" stroke="#8b93ad" stroke-width="3" stroke-dasharray="10 8"/>
+              <polyline points="50,30 103,62 156,78 209,126 262,142 315,190 368,206 421,238" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+            <div class="card" style="padding:16px 20px"><div class="lbl" style="color:#60a5fa">Warunki startu</div><div style="font-size:21px;font-weight:700;margin-top:6px">Co potrzeba, by zacząć pracę?</div></div>
+            <div class="card" style="padding:16px 20px"><div class="lbl" style="color:#34d399">Definicja ukończenia</div><div style="font-size:21px;font-weight:700;margin-top:6px">Kiedy uznamy, że zrobione?</div></div>
+            <div class="card" style="padding:16px 20px"><div class="lbl" style="color:#a78bfa">Kamienie milowe</div><div style="font-size:21px;font-weight:700;margin-top:6px">Przełomowe osiągnięcia</div><div style="font-size:16px;color:#8b93ad;margin-top:4px">Kamienie milowe — demo, freeze, wdrożenie.</div></div>
+            <div class="card" style="padding:16px 20px"><div class="lbl">Obciążenie</div><div style="font-size:17px;margin-top:6px;color:#dfe3f3">Dziś domknięto 3. · +2 doszło po starcie.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="glass" style="position:absolute;left:1150px;top:270px;width:660px;height:640px;padding:34px 36px">
+        <h3 style="font-size:28px;font-weight:800;margin-bottom:26px">Zakończ sprint „Sprint 24 — Onboarding ekip”</h3>
+        <div class="mchk"><span class="cb" style="background:#7c5cff;border-color:#a78bfa"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="tx">Odpnij otwarte zadania do backlogu</div><div class="sm">Zrobione i anulowane zostają w sprincie.</div></div></div>
+        <div class="mlbl">Komentarz zamknięcia (opcjonalnie)</div>
+        <div class="minp">Cel osiągnięty. Otwarte zadania przechodzą do następnego sprintu.</div>
+        <div class="card" style="margin-top:26px;padding:18px 20px"><div class="ph"><h4 style="font-size:22px">Backlog sprintu</h4><span class="pill p-done"><i></i>Zakończony</span></div><div style="font-size:17px;color:#c9d0e6;margin-top:8px">2 otwarte zadania wracają do backlogu.</div></div>
+      </div>
+      <div class="msg">Otwórz w Chrome lub Safari<span>aby odtworzyć animowany film</span></div>
+      <div class="abs mono" style="left:40px;bottom:22px;font-size:13.5px;color:#6c7494;letter-spacing:.08em">CHRONO · TABLICA SPRINTU · UKŁAD EKRANU: KONCEPCJA</div>
+      <div class="abs mono" style="right:40px;bottom:22px;font-size:13.5px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · W SYSTEMIE</div>
+    </div>
+  </noscript>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v));
+const lin=x=>x;
+const eo=x=>1-Math.pow(1-x,4);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const TOTAL=42;
+
+// ---------- build dynamic content ----------
+const caps=[
+ [0.3,2.6,'Problem','Brak jednego celu i niejasne warunki ukończenia.'],
+ [2.6,4.4,'Problem','A w środku tygodnia wpada niespodziewana <em>wrzutka</em>.'],
+ [4.8,7.0,'Chrono · Sprinty','Wszystkie sprinty: status, termin, <em>postęp</em> i uczestnicy.'],
+ [7.3,11.4,'Widok sprintu','Jeden <em>cel sprintu</em> i jasne warunki: co trzeba, by zacząć i kiedy jest zrobione.'],
+ [11.4,15.8,'Kamienie milowe','„Przełomowe osiągnięcia” — demo, freeze, wdrożenie — odhaczane po kolei.'],
+ [16.3,20.6,'Puls pracy','<em>Burndown</em>: linia „Pozostało” na tle linii „Idealny”.'],
+ [20.6,25.8,'Obciążenie','Zadanie bez osoby dostaje właściciela — kondycja wraca na <em>„Na kursie”</em>.'],
+ [26.3,30.2,'Domknięcie','„Zakończ sprint” — z decyzją, co zrobić z otwartymi zadaniami.'],
+ [30.2,35.8,'Bez bałaganu','Otwarte zadania wracają do <em>backlogu</em>. Zrobione i anulowane zostają w sprincie.'],
+];
+$('#caps').innerHTML=caps.map((c,i)=>'<div class="cap" id="cap'+i+'"><div class="k">'+c[2]+'</div><div class="t">'+c[3]+'</div></div>').join('');
+
+const sprintTasks=[
+ ['Z-31','Lista nowych ekip','done','AK'],
+ ['Z-33','Pakiet dokumentów dla ekip','done','MW'],
+ ['Z-35','Szkolenie BHP — terminarz','done','PN'],
+ ['Z-36','Kontakt z koordynatorami','cancelled',''],
+ ['Z-38','Harmonogram pierwszego wyjazdu','done','JZ'],
+ ['Z-41','Pakiet powitalny dla ekipy','open','PN'],
+ ['Z-43','Ankieta po pierwszym tygodniu','open','MW'],
+];
+const stLabel={done:'<span class="st st-d">Zrobione</span>',cancelled:'<span class="st st-c">Anulowane</span>',open:'<span class="st st-o">Otwarte</span>'};
+$('#sprinttasks').innerHTML=sprintTasks.map((t,i)=>'<div class="tk" id="stk'+i+'"><span class="id">'+t[0]+'</span><span class="nm">'+t[1]+'</span>'+(t[3]?'<span class="av" style="width:30px;height:30px;background:#5b4bd6">'+t[3]+'</span>':'')+stLabel[t[2]]+'</div>').join('');
+const flyHost=$('#a4');
+[5,6].forEach((i,j)=>{const t=sprintTasks[i];const d=document.createElement('div');d.className='tk fly';d.id='fly'+j;d.innerHTML='<span class="id">'+t[0]+'</span><span class="nm">'+t[1]+'</span><span class="av" style="width:30px;height:30px;background:#5b4bd6">'+t[3]+'</span>'+stLabel.open;d.style.width='622px';d.style.opacity=0;flyHost.appendChild(d)});
+
+// burndown geometry
+const BX=d=>70+d*(860/10), BY=v=>330-v*15;
+const rem=[20,19,17,16,14,13,11,10];
+const pts=rem.map((v,d)=>[BX(d),BY(v)]);
+$('#bdline').setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+$('#bdarea').setAttribute('d','M'+pts[0].join(',')+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+',330 L'+pts[0][0]+',330 Z');
+$('#bddots').innerHTML=pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#0d1224" stroke="#c4b5fd" stroke-width="3"/>').join('');
+$('#bddays').innerHTML=[...Array(11)].map((_,d)=>'<text x="'+BX(d)+'" y="356">'+d+'</text>').join('')+'<text x="500" y="356" dy="0" opacity="0"></text>';
+{const x=BX(7);$('#bdtoday').setAttribute('x1',x);$('#bdtoday').setAttribute('x2',x);$('#bdtodayt').setAttribute('x',x);}
+const segLen=[];let totLen=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segLen.push(l);totLen+=l}
+function ptAt(p){let d=p*totLen;for(let i=0;i<segLen.length;i++){if(d<=segLen[i]||i===segLen.length-1){const q=segLen[i]?Math.min(1,d/segLen[i]):1;return [lerp(pts[i][0],pts[i+1][0],q),lerp(pts[i][1],pts[i+1][1],q)]}d-=segLen[i]}return pts[0]}
+
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+function brect(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return {x:(r.left-s.left)/f,y:(r.top-s.top)/f,w:r.width/f,h:r.height/f}}
+const setT=(el,o,x=0,y=0,sc=1)=>{el.style.opacity=o;el.style.transform='translate('+x+'px,'+y+'px) scale('+sc+')'};
+
+// scene windows
+const notes=[['#nt1',-8],['#nt2',6],['#nt3',5],['#nt4',-6],['#bb1',-2],['#bb2',2],['#bb3',-3]];
+
+function render(t){
+  // background drift
+  $('#b1').style.transform='translate('+(Math.sin(t*.25)*60-300)+'px,'+(Math.cos(t*.2)*40-380)+'px)';
+  $('#b2').style.transform='translate('+(1300+Math.cos(t*.22)*70)+'px,'+(300+Math.sin(t*.3)*50)+'px)';
+  $('#b3').style.transform='translate('+(600+Math.sin(t*.18)*80)+'px,'+(600+Math.cos(t*.26)*40)+'px)';
+
+  const hudIn=k(t,.2,.9), hudOut=1-k(t,35.9,36.5);
+  $('#hud').style.opacity=hudIn*hudOut;
+  $('#tl').style.opacity=hudIn*hudOut;
+  const bounds=[0,7,16,26,36,42];
+  $$('#tl .seg').forEach((s,i)=>{s.querySelector('i').style.width=(clamp((t-bounds[i])/(bounds[i+1]-bounds[i]))*100)+'%';s.classList.toggle('on',t>=bounds[i]&&t<bounds[i+1])});
+
+  // captions
+  caps.forEach((c,i)=>{const e=$('#cap'+i);const a=k(t,c[0],c[0]+.45),b=1-k(t,c[1]-.3,c[1]);const o=Math.min(a,b);e.style.opacity=o;e.style.transform='translateY('+(1-a)*18+'px)'});
+
+  // ---- scene 1 ----
+  const hookO=Math.min(k(t,.1,.7),1-k(t,4.2,4.7));
+  setT($('#hook'),hookO,0,(1-k(t,.1,.8))*20-(k(t,4.2,4.7))*30);
+  const gather=k(t,4.3,5.3,eio);
+  notes.forEach(([id,rot],i)=>{
+    const e=$(id);const a=k(t,.4+i*.18,1.0+i*.18,eback);
+    const fl=Math.sin(t*1.3+i)*6;
+    const x=lerp(0, (960-(e.offsetLeft+e.offsetWidth/2)) , gather);
+    const y=lerp(fl,(520-(e.offsetTop+e.offsetHeight/2)),gather);
+    e.style.opacity=a*(1-gather);
+    e.style.transform='translate('+x+'px,'+(y+(1-a)*40)+'px) rotate('+lerp(rot,0,gather)+'deg) scale('+lerp(.6+.4*a,.3,gather)+')';
+  });
+  const listIn=k(t,4.7,5.6,eback), listOut=1-k(t,7.0,7.6,eio);
+  const L=$('#list');L.style.opacity=Math.min(k(t,4.7,5.2),listOut);
+  L.style.transform='translateY('+(1-listIn)*60-(1-listOut)*10+'px) scale('+lerp(.94,1,listIn)*lerp(1.06,1,listOut)+')';
+  const t1=Math.min(k(t,4.9,5.6),1-k(t,6.9,7.4));
+  setT($('#s1title'),t1,0,(1-k(t,4.9,5.6))*20);
+  $('#s1').style.opacity=1-k(t,4.4,4.9);
+
+  // ---- sprint view shell ----
+  const svIn=k(t,7.1,7.8,eo), svOut=1-k(t,35.9,36.6,eio);
+  const SV=$('#sv');SV.style.opacity=Math.min(svIn,svOut);
+  SV.style.transform='translateY('+(1-svIn)*40+'px) scale('+lerp(1,1.04,1-svOut)+')';
+
+  // health pill
+  const toOk=k(t,23.9,24.3), toClosed=k(t,33.3,33.7);
+  $('#h_risk').style.opacity=(1-toOk);
+  $('#h_ok').style.opacity=toOk*(1-toClosed);
+  $('#h_closed').style.opacity=toClosed;
+  $('#hpill').style.transform='scale('+(1+.12*Math.sin(Math.PI*clamp((t-23.9)/.6)))+')';
+  const stDone=k(t,33.3,33.7);
+  $('#st_act').style.opacity=1-stDone;$('#st_done').style.opacity=stDone;
+  $('#cnt').style.opacity=1-k(t,33.3,33.7);
+
+  // ---- scene 2 cards ----
+  const a2out=1-k(t,15.8,16.4,eio);
+  ['#c1','#c2','#c3'].forEach((id,i)=>{const e=$(id);const a=k(t,8.0+i*.35,8.8+i*.35,eback);e.style.opacity=Math.min(clamp((t-(8.0+i*.35))/.3),a2out);e.style.transform='translateY('+((1-a)*50-k(t,15.8,16.4,eio)*30)+'px) scale('+lerp(1,.97,1-a2out)+')'});
+  const checks=$$('.ci .cb');
+  checks.forEach((c,i)=>{const on=c.dataset.ck==='1';const p=on?k(t,9.6+i*.25,9.9+i*.25,eback):0;c.style.background=p>.01?'rgba(52,211,153,'+(.85*p)+')':'transparent';c.style.borderColor=p>.01?'#34d399':'rgba(160,170,230,.4)';c.querySelector('svg').style.opacity=p;c.querySelector('svg').style.transform='scale('+p+')'});
+  [['#ms1',11.8,1],['#ms2',12.9,1],['#ms3',0,0]].forEach(([id,at,done])=>{const e=$(id);const p=done?k(t,at,at+.45,eback):0;const dot=e.querySelector('.dot');dot.style.background=p>.5?'#34d399':'#121730';dot.style.borderColor=p>.5?'#34d399':'rgba(167,139,250,.5)';dot.querySelector('svg').style.opacity=p;dot.style.transform='scale('+(1+.15*Math.sin(Math.PI*clamp((t-at)/.6)))+')';const pl=e.querySelector('.pill');pl.style.opacity=done?p:1;if(done)pl.style.transform='scale('+lerp(.6,1,p)+')'});
+  $('#a2').style.display=t>16.5?'none':'';
+
+  // ---- scene 3 ----
+  const a3in=k(t,16.0,16.7), a3out=1-k(t,25.8,26.4,eio);
+  $('#a3').style.opacity=Math.min(a3in,a3out);
+  $('#a3').style.display=(t<15.9||t>26.5)?'none':'';
+  [['#m1',0],['#m2',1],['#m3',2],['#m4',3]].forEach(([id,i])=>{const e=$(id);const a=k(t,16.2+i*.15,16.9+i*.15,eback);e.style.opacity=Math.min(clamp((t-(16.2+i*.15))/.3),a3out);e.style.transform='translateY('+((1-a)*30)+'px)'});
+  const cnt=k(t,16.6,18.0,eo);
+  $('#mv1').textContent=Math.round(20*cnt);$('#mv2').textContent=Math.round(5*cnt);$('#mv3').textContent=Math.round(1*cnt);$('#mv4').textContent=Math.round(2*cnt);
+  {const a=k(t,16.5,17.2,eo);$('#bd').style.transform='translateX('+(-(1-a)*40)+'px)';$('#bd').style.opacity=Math.min(a,a3out);
+   const b=k(t,16.7,17.4,eo);$('#wl').style.transform='translateX('+((1-b)*40)+'px)';$('#wl').style.opacity=Math.min(b,a3out);}
+  const draw=k(t,17.4,20.6,eio);
+  const hp=ptAt(draw);
+  $('#bdclipr').setAttribute('width',draw<=0?0:hp[0]+8);
+  $('#bdhead').setAttribute('cx',hp[0]);$('#bdhead').setAttribute('cy',hp[1]);
+  $('#bdhead').style.opacity=draw>0?1:0;
+  $('#bdhead').setAttribute('r',9+2*Math.sin(t*4)*(draw>=1?1:0));
+  const bars=[3,2,2,1], assign=k(t,22.6,23.6,eio);
+  bars.forEach((v,i)=>{const p=k(t,17.6+i*.18,18.6+i*.18,eo);let val=v;if(i===2)val=v+assign;$('#wb'+(i+1)).style.width=(p*val/4*100)+'%';$('#wn'+(i+1)).textContent=Math.round(val)});
+  // unassigned task: highlight, then gets owner
+  const ua=$('#unassigned');
+  const uaIn=k(t,20.8,21.5,eback);
+  ua.style.opacity=uaIn;
+  ua.style.transform='translateY('+((1-uaIn)*20)+'px)';
+  const owned=assign;
+  ua.style.borderColor=owned>.5?'rgba(52,211,153,.6)':'rgba(251,191,36,.6)';
+  ua.style.borderStyle=owned>.5?'solid':'dashed';
+  ua.style.background=owned>.5?'rgba(52,211,153,.08)':'rgba(251,191,36,.07)';
+  const who=$('#ua_who');
+  who.innerHTML=owned>.5?'<span class="av" style="width:30px;height:30px;background:#10b981">PN</span>&nbsp; Piotr N.':'bez osoby';
+  who.style.color=owned>.5?'#a7f3d0':'#fde68a';
+  who.style.display='inline-flex';who.style.alignItems='center';
+  const no=$('#noowner');
+  no.textContent=owned>.5?'0 bez osoby.':'1 bez osoby.';
+  no.style.color=owned>.5?'#a7f3d0':'#fde68a';
+  no.style.borderColor=owned>.5?'rgba(52,211,153,.5)':'rgba(251,191,36,.45)';
+
+  // ---- scene 4 ----
+  const a4in=k(t,26.0,26.7), a4out=1-k(t,35.9,36.5);
+  $('#a4').style.opacity=Math.min(a4in,a4out);
+  $('#a4').style.display=t<25.9?'none':'';
+  ['#sprintcol','#backlogcol'].forEach((id,i)=>{const a=k(t,26.1+i*.15,26.9+i*.15,eo);$(id).style.transform='translateY('+((1-a)*30)+'px)'});
+  const moved=k(t,33.6,34.0);
+  sprintTasks.forEach((s,i)=>{const e=$('#stk'+i);const open=s[2]==='open';e.style.opacity=open?(1-moved):1;});
+  // modal
+  const mIn=k(t,28.3,29.0,eback), mOut=1-k(t,32.9,33.4,eio);
+  const mO=Math.min(clamp((t-28.3)/.3),mOut);
+  $('#scrim').style.opacity=Math.min(clamp((t-28.2)/.4),mOut)*.95;
+  const M=$('#modal');M.style.opacity=mO;M.style.transform='translateY('+(1-mIn)*50+'px) scale('+lerp(.92,1,mIn)*lerp(.96,1,mOut)+')';
+  const chk=k(t,29.6,30.0,eback);
+  const cb=$('#m_cb');cb.style.background=chk>.01?'rgba(124,92,255,'+chk+')':'transparent';cb.style.borderColor=chk>.01?'#a78bfa':'rgba(160,170,230,.4)';cb.querySelector('svg').style.opacity=chk;cb.querySelector('svg').style.transform='scale('+chk+')';
+  const txt='Cel osiągnięty. Otwarte zadania przechodzą do następnego sprintu.';
+  const tp=k(t,30.3,31.9,lin);const n=Math.round(tp*txt.length);
+  const caretOn=t>29.2&&t<32.6&&(Math.floor(t*2.5)%2===0||tp>0&&tp<1);
+  $('#m_inp').innerHTML=txt.slice(0,n).replace(/</g,'&lt;')+(caretOn?'<span class="caret"></span>':'');
+  $('#m_ok').style.transform='scale('+(1-.06*Math.sin(Math.PI*clamp((t-32.5)/.35)))+')';
+  $('#btn_close').style.transform='scale('+(1-.06*Math.sin(Math.PI*clamp((t-27.9)/.35)))+')';
+
+  // flying tasks to backlog
+  const bl=$('#bl_empty');
+  [0,1].forEach(j=>{
+    const f=$('#fly'+j);
+    const src=brect($('#stk'+(5+j)));
+    const dst={x:1164,y:292+22+4+26+16+22+ j*77};
+    const p=k(t,33.7+j*.35,34.9+j*.35,eio);
+    const appear=t>=33.6+j*.0?1:0;
+    f.style.left=lerp(src.x,dst.x,p)+'px';
+    f.style.top=lerp(src.y,dst.y,p)-Math.sin(Math.PI*p)*40+'px';
+    f.style.width=lerp(src.w,622,p)+'px';
+    f.style.opacity=appear*a4out*(t>=33.6?1:0);
+    f.style.borderColor=p>0&&p<1?'rgba(167,139,250,.7)':'rgba(160,170,230,.14)';
+  });
+  const blN=(t>=34.85?1:0)+(t>=35.2?1:0);
+  bl.style.opacity=1-k(t,34.6,34.9);
+  $('#bl_cnt').textContent=blN===1?'1 zadanie':blN+' zadań';
+  $('#sprintcol').style.borderColor=stDone>.5?'rgba(167,139,250,.45)':'rgba(160,170,230,.16)';
+
+  // ---- scene 5 ----
+  const s5=k(t,36.0,36.7);
+  $('#s5').style.opacity=s5;
+  const lg=k(t,36.1,36.9,eback);setT($('#s5logo'),lg,0,(1-lg)*-30,lerp(.5,1,lg));
+  const hh=k(t,36.3,37.1,eo);setT($('#s5h'),hh,0,(1-hh)*30);
+  const ss=k(t,36.6,37.3,eo);setT($('#s5s'),ss,0,(1-ss)*20);
+  ['#ben1','#ben2','#ben3'].forEach((id,i)=>{const a=k(t,37.2+i*.3,38.0+i*.3,eback);setT($(id),clamp((t-(37.2+i*.3))/.35),0,(1-a)*50,lerp(.94,1,a))});
+  const mm=k(t,38.4,39.0,eo);setT($('#s5meta'),mm,0,(1-mm)*14);
+
+  // ---- pointer ----
+  let ptr=null,rip=null;
+  const moves=[
+    // [appear, moveStart, moveEnd, clickAt, from, to, hide]
+    [5.6,5.7,6.5,6.6,'#row_active',4.8,7.3],
+    [21.2,21.3,22.3,22.5,'#unassigned',21.0,24.2,'owner'],
+    [26.9,27.0,27.8,27.95,'#btn_close',26.7,28.6],
+    [29.0,29.05,29.45,29.55,'#m_cb',28.9,30.2],
+    [31.9,31.95,32.4,32.5,'#m_ok',31.8,33.3],
+  ];
+  moves.forEach(m=>{
+    if(t<m[0]||t>m[6])return;
+    let target;
+    if(m[7]==='owner'){const r=brect($('#unassigned'));target=[r.x+r.w-70,r.y+r.h/2]}
+    else if(m[4]==='#m_cb'){const r=brect($('#m_cb'));target=[r.x+r.w/2,r.y+r.h/2]}
+    else target=bpos($(m[4]));
+    const from=m[4]==='#row_active'?[target[0]+420,target[1]-150]:[target[0]+260,target[1]+200];
+    const p=k(t,m[1],m[2],eio);
+    const o=Math.min(clamp((t-m[0])/.25),1-clamp((t-(m[6]-.3))/.3));
+    ptr={x:lerp(from[0],target[0],p),y:lerp(from[1],target[1],p),o,s:1-.12*Math.sin(Math.PI*clamp((t-m[3])/.3))};
+    if(t>=m[3]&&t<m[3]+.6)rip={x:target[0],y:target[1],q:(t-m[3])/.6};
+  });
+  const pe=$('#ptr');
+  if(ptr){pe.style.opacity=ptr.o;pe.style.transform='translate('+(ptr.x-6)+'px,'+(ptr.y-4)+'px) scale('+ptr.s+')'}else pe.style.opacity=0;
+  const re=$('#ripple');re.style.display=rip?'':'none';
+  if(rip){re.style.left=rip.x+'px';re.style.top=rip.y+'px';re.style.opacity=1-rip.q;re.style.transform='scale('+(.35+rip.q*1.35)+')'}
+
+  const f=Math.min(1,k(t,TOTAL-.45,TOTAL)+(1-k(t,0,.45)));
+  $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(56-f*56)+'%,rgba(0,0,0,'+Math.min(1,.58+.42*f)+') 100%)';
+}
+
+function fit(){
+  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  const e=$('#stage');
+  e.style.transform='translate(-50%,-50%) scale('+s+')';
+}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza" title="Odtwórz / Pauza">❚❚</button><button id="br" aria-label="Od początku" title="Od początku">↺</button><div id="pg" role="slider" aria-label="Postęp"><div id="pgf"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(10,14,28,.82);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px ui-monospace,monospace;color:#cfd5ea;z-index:50;opacity:.4;transition:opacity .25s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.45);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(22vw,240px);height:6px;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}#tc{white-space:nowrap}';
+document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*clamp((e.clientX-r.left)/r.width);window.__ended=false;render(T);ui()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+
+if(!/capture/.test(location.hash)){
+  addEventListener('resize',fit);fit();
+  (function loop(){
+    const now=performance.now();
+    if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false)}}
+    last=now;render(T);ui();requestAnimationFrame(loop);
+  })();
+}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+</script>
+</body>
+</html>

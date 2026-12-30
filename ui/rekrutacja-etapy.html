@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Rekrutacja · karta procesu z etapami</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+
+
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.04em;color:#cfd5ea}
+#poster .msg b{color:#fff}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.7),rgba(14,19,36,.64));border:1px solid rgba(160,170,230,.16);border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass.in{background:linear-gradient(160deg,rgba(40,48,80,.55),rgba(22,28,50,.5));border-radius:20px;box-shadow:none}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:56px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gra{background:linear-gradient(100deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.45)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}.p{background:rgba(124,92,255,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.bd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap}
+.bd.a{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}.bd.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.nt{font-size:15px;color:#8b93ad;margin-top:6px}
+.plate{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:700;font-size:20px;padding:5px 12px 5px 8px;border-radius:8px;background:#e9ecf3;color:#10131c;border-left:10px solid #2b5cd6;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.ct{position:absolute;left:36px;top:26px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.sec{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa}
+.fr{display:flex;align-items:center;height:60px;border-bottom:1px solid rgba(255,255,255,.07)}
+.fr:last-child{border-bottom:0}
+.fr .k{width:330px;color:#8b93ad;font-size:21px;flex:none}
+.fr .v{font-size:24px;font-weight:600;color:#eef1fb;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.fl{font-size:17px;color:#8b93ad;margin-bottom:8px}
+.inp{height:62px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:24px;font-weight:600;white-space:nowrap}
+.inp.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.ph{color:#59617c;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:64px;padding:0 30px;border-radius:18px;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 12px 40px rgba(124,92,255,.5),inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.btn.gh{background:rgba(255,255,255,.05);box-shadow:none;border:1px solid rgba(160,170,230,.28);color:#cfd5ea}
+table.pt{border-collapse:collapse;width:100%}
+table.pt th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#59617c;font-weight:500;text-align:left;height:44px;padding:0 12px}
+table.pt td{padding:0 12px;height:92px;font-size:22px;font-weight:600;border-top:1px solid rgba(255,255,255,.07);vertical-align:middle;white-space:nowrap}
+table.pt td.m{color:#8b93ad;font-weight:500}
+.cb{width:40px;height:40px;border-radius:11px;border:2px solid #59617c;display:flex;align-items:center;justify-content:center;flex:none}
+.bar{position:absolute;height:38px;border-radius:10px;font-size:15px;font-weight:700;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;color:#fff}
+.bar.pu{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.bar.bl{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.bar.gn{background:linear-gradient(135deg,#10b981,#0b7a5c)}
+.bar.wk{background:repeating-linear-gradient(45deg,rgba(251,191,36,.34) 0 10px,rgba(251,191,36,.12) 10px 20px);border:1px solid rgba(251,191,36,.7);color:#fde68a}
+.bar.gh{background:rgba(248,113,113,.06);border:2px dashed rgba(248,113,113,.7);color:#fca5a5;font-size:13px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.06)}
+.ok{display:flex;gap:18px;align-items:center;height:76px}
+.ok .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ok b{font-size:24px;font-weight:700}
+.ok i{font-style:normal;color:#8b93ad;font-size:19px;display:block;margin-top:2px}
+#cursor{position:absolute;left:0;top:0;width:36px;height:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:30}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:29}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+
+
+.cap{position:absolute;inset:0;pointer-events:none;opacity:0}
+.cap .h2{font-size:54px;white-space:nowrap}
+.pgl{position:absolute;left:130px;top:236px;width:1660px;height:754px}
+.logo svg{width:150px;height:150px}
+.srch{position:absolute;height:58px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;gap:14px;padding:0 20px;font-size:21px;color:#59617c;font-weight:500}
+.sb{display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.22);font-size:20px;font-weight:700;color:#cfd5ea;white-space:nowrap}
+.sb .n{font-family:var(--mono);font-size:17px;font-weight:800;min-width:30px;height:30px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(124,92,255,.22);color:#d8ccff}
+.sb.side{border-style:dashed;color:#aab2cc}
+.sb.side.rej .n{background:rgba(248,113,113,.18);color:#fca5a5}
+.sb.on{border-color:#a78bfa;background:rgba(124,92,255,.18);color:#fff}
+.sep{width:1px;height:36px;background:rgba(255,255,255,.14);margin:0 6px}
+.ct2{display:grid;grid-template-columns:60px 280px 180px 170px 240px 180px 90px;align-items:center;padding:0 8px}
+.cth{height:48px;font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#59617c;border-bottom:1px solid rgba(255,255,255,.08)}
+.ctr{height:74px;border-bottom:1px solid rgba(255,255,255,.06);font-size:22px;font-weight:600;position:absolute;left:0;right:0;color:#cfd5ea}
+.ctr.hl{background:rgba(124,92,255,.12);border-radius:12px}
+.pav{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}
+.pav.b{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.pav.g{background:linear-gradient(135deg,#10b981,#0b7a5c)}.pav.a{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.pav.big{width:84px;height:84px;font-size:30px;border-radius:24px}
+.nm{font-weight:800;letter-spacing:-.01em;color:#eef1fb}
+.mono2{font-family:var(--mono);font-size:20px;font-weight:600;color:#cfd5ea}
+.tg{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;font-size:18px;font-weight:800;white-space:nowrap}
+.tg.nw{background:rgba(96,165,250,.16);color:#bfdbfe;border:1px solid rgba(96,165,250,.5)}
+.tg.wc{background:rgba(124,92,255,.18);color:#c4b5fd;border:1px solid rgba(167,139,250,.5)}
+.tg.vf{background:rgba(251,191,36,.13);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}
+.tg.ob{background:rgba(45,212,191,.14);color:#5eead4;border:1px solid rgba(45,212,191,.5)}
+.tg.hr{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.5)}
+.tg.rj{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.pc{position:absolute;width:300px;display:flex;align-items:center;gap:14px;height:64px}
+.call{position:absolute;border-radius:18px;background:linear-gradient(160deg,rgba(40,48,80,.6),rgba(22,28,50,.55));border:1px solid rgba(160,170,230,.18)}
+.steps{position:absolute;display:flex;align-items:flex-start}
+.st{width:176px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;z-index:2}
+.dot{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:22px;background:#141a30;border:2px solid rgba(160,170,230,.3);color:#8b93ad}
+.st .sl{font-size:19px;font-weight:700;color:#8b93ad;white-space:nowrap;text-align:center}
+.st.done .dot{background:rgba(124,92,255,.3);border-color:rgba(167,139,250,.7);color:#d8ccff}
+.st.done .sl{color:#cfd5ea}
+.st.cur .dot{background:linear-gradient(135deg,#8b5cf6,#5b3bd6);border-color:#c4b5fd;color:#fff;box-shadow:0 0 0 8px rgba(124,92,255,.22),0 0 40px rgba(124,92,255,.6)}
+.st.cur .sl{color:#fff}
+.st.prev .dot{border-color:#fcd34d;color:#fcd34d;box-shadow:0 0 0 8px rgba(251,191,36,.16)}
+.st.prev .sl{color:#fde68a}
+.ln{position:absolute;top:28px;height:3px;background:rgba(160,170,230,.22);z-index:1}
+.ln.done{background:rgba(167,139,250,.6)}
+.sside{position:absolute;display:flex;flex-direction:column;gap:12px}
+.sside span{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:12px;border:1px dashed rgba(160,170,230,.3);font-size:19px;font-weight:700;color:#aab2cc;white-space:nowrap}
+.sside span.rj{border-color:rgba(248,113,113,.45);color:#fca5a5}
+.tip{position:absolute;padding:14px 20px;border-radius:14px;background:#0b1022;border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:21px;font-weight:700;white-space:nowrap;box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0;z-index:24}
+.tip:after{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;background:#0b1022;border-left:1px solid rgba(251,191,36,.55);border-top:1px solid rgba(251,191,36,.55);transform:rotate(45deg)}
+.btn.rd{background:rgba(248,113,113,.12);box-shadow:none;border:1px solid rgba(248,113,113,.55);color:#fca5a5}
+.btn.sm{height:54px;font-size:20px;padding:0 22px;border-radius:14px}
+.modal{position:absolute;border-radius:24px;background:linear-gradient(160deg,#1d2547,#11162c);border:1px solid rgba(167,139,250,.45);box-shadow:0 40px 120px rgba(0,0,0,.75);opacity:0;z-index:23}
+.scrim{position:absolute;inset:0;background:rgba(4,6,14,.62);opacity:0;z-index:21;border-radius:26px}
+.fl{font-size:18px;color:#8b93ad;margin-bottom:8px;display:block}
+.inp{height:62px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:23px;font-weight:600;white-space:nowrap}
+.ph{color:#59617c;font-weight:500}
+.menu{position:absolute;border-radius:16px;background:#161d3a;border:1px solid rgba(167,139,250,.45);box-shadow:0 30px 80px rgba(0,0,0,.7);padding:10px;z-index:26;opacity:0;transform-origin:top center}
+.mi{height:52px;display:flex;align-items:center;padding:0 18px;border-radius:10px;font-size:21px;font-weight:600;color:#cfd5ea;white-space:nowrap}
+.mi.hl{background:rgba(124,92,255,.22);color:#fff}
+.dl{display:flex;align-items:center;min-height:64px;border-bottom:1px solid rgba(255,255,255,.07);font-size:23px}
+.dl .k{width:230px;color:#8b93ad;font-size:20px;flex:none}.dl .v{font-weight:600;display:flex;align-items:center;gap:12px}
+.bc{position:absolute;top:360px;width:520px;height:310px;border-radius:24px;padding:34px 34px;background:linear-gradient(160deg,rgba(40,48,80,.85),rgba(22,28,50,.8));border:1px solid rgba(160,170,230,.2);opacity:0}
+.bc b{display:block;font-size:33px;font-weight:800;letter-spacing:-.03em;margin:14px 0 14px;line-height:1.15}.bc i{font-style:normal;font-size:22px;line-height:1.4;color:#aab2cc}
+</style>
+</head>
+<body>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="stage"><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="ret" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14l9-9M13 5h6v6M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;opacity:0"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Rekrutacja · Proces rekrutacyjny</span><span class="chip p" id="role" style="margin-left:18px">REKRUTER · HR</span>
+<span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">czw 17.12.2026</span></div>
+<div id="root">
+<div class="cap" data-c="3.1,6.4"><div class="lbl kick">01 · Rekrutacja</div><div class="h2">Lista kandydatów — <span class="gradp">etapy z licznikami.</span></div></div><div class="cap" data-c="6.4,11.5"><div class="lbl kick">01 · Rekrutacja</div><div class="h2">Wybierz kandydata — <span class="gradp">otwórz jego proces.</span></div></div><div class="cap" data-c="11.5,17.6"><div class="lbl kick">02 · Karta procesu</div><div class="h2">Karta <span class="gradp">„Proces rekrutacyjny”</span> — etap i historia.</div></div><div class="cap" data-c="17.6,21.0"><div class="lbl kick">03 · Podgląd etapu</div><div class="h2">Najedź na etap — <span class="gradp">status pozostaje bez zmian.</span></div></div><div class="cap" data-c="21.0,27.5"><div class="lbl kick">04 · Dalej</div><div class="h2"><span class="gradp">„Dalej: Weryfikacja”</span> — zmiana po potwierdzeniu.</div></div><div class="cap" data-c="27.5,35.3"><div class="lbl kick">05 · Odrzucenie</div><div class="h2"><span class="gradp">„Odrzuć proces”</span> — z podanym powodem.</div></div>
+<div class="sc" id="s0">
+<div class="abs" id="h1a" style="left:0;right:0;top:390px;text-align:center;font-size:100px;font-weight:800;letter-spacing:-.05em">Na którym etapie jest kandydat?</div>
+<div class="abs" id="h1b" style="left:0;right:0;top:540px;text-align:center;font-size:76px;font-weight:800;letter-spacing:-.045em"><span class="gradp">Proces rekrutacyjny — etap i następny krok.</span></div>
+</div>
+<div class="sc" id="s1"><div class="glass pgl" data-a="3.3,30"><div class="abs" style="left:36px;top:26px;font-size:42px;font-weight:800;letter-spacing:-.03em">Rekrutacja</div><div class="srch" style="left:36px;top:100px;width:480px"><svg width="24" height="24" style="flex:none"><use href="#search"/></svg>Szukaj kandydata…</div><div class="abs" style="left:36px;top:176px;display:flex;align-items:center;gap:12px"><span class="sb" data-st="Nowy">Nowy<span class="n">1</span></span><span class="sb" data-st="W trakcie kontaktu">W trakcie kontaktu<span class="n">1</span></span><span class="sb" data-st="Weryfikacja">Weryfikacja<span class="n">1</span></span><span class="sb" data-st="Onboarding">Onboarding<span class="n">1</span></span><span class="sb" data-st="Zatrudniony">Zatrudniony<span class="n">1</span></span><span class="sep"></span><span class="sb side rej">Odrzucony<span class="n">1</span></span><span class="sb side">Były pracownik<span class="n">0</span></span></div><div class="abs" style="left:36px;top:262px;width:1200px"><div class="ct2 cth"><div></div><div>Kandydat</div><div>Źródło</div><div>Rekruter</div><div>Status</div><div>Ost. kontakt</div><div>Próby</div></div><div style="position:relative"><div class="ct2 ctr" id="a_mz" style="top:0px"><div><span class="pav ">MZ</span></div><div class="nm">Marta Z.</div><div>Ogłoszenie</div><div>Ewa K.</div><div class="stc"><span class="tg wc">W trakcie kontaktu</span></div><div class="mono2">16.12.2026</div><div class="mono2">2</div></div><div class="ct2 ctr" id="a_tl" style="top:74px"><div><span class="pav b">TL</span></div><div class="nm">Tomasz L.</div><div>Polecenie</div><div>Ewa K.</div><div class="stc"><span class="tg nw">Nowy</span></div><div class="mono2">—</div><div class="mono2">0</div></div><div class="ct2 ctr" id="a_ob" style="top:148px"><div><span class="pav g">OB</span></div><div class="nm">Oliwia B.</div><div>Formularz</div><div>Paweł R.</div><div class="stc"><span class="tg vf">Weryfikacja</span></div><div class="mono2">15.12.2026</div><div class="mono2">1</div></div><div class="ct2 ctr" id="a_pm" style="top:222px"><div><span class="pav a">PM</span></div><div class="nm">Piotr M.</div><div>Targi pracy</div><div>Ewa K.</div><div class="stc"><span class="tg ob">Onboarding</span></div><div class="mono2">14.12.2026</div><div class="mono2">3</div></div><div class="ct2 ctr" id="a_jn" style="top:296px"><div><span class="pav b">JN</span></div><div class="nm">Julia N.</div><div>Ogłoszenie</div><div>Paweł R.</div><div class="stc"><span class="tg hr">Zatrudniony</span></div><div class="mono2">11.12.2026</div><div class="mono2">4</div></div><div class="ct2 ctr" id="a_nk" style="top:370px"><div><span class="pav g">NK</span></div><div class="nm">Natalia K.</div><div>Polecenie</div><div>Ewa K.</div><div class="stc"><span class="tg rj">Odrzucony</span></div><div class="mono2">09.12.2026</div><div class="mono2">2</div></div></div></div><div class="call" style="left:1256px;top:262px;width:368px;height:444px"><div class="abs" style="left:24px;top:24px;display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;color:#c4b5fd"><svg width="26" height="26" style="flex:none"><use href="#phone"/></svg>Twoje telefony dzisiaj</div><div class="pc" style="left:24px;top:78px"><span class="pav ">MZ</span><div><div class="nm" style="font-size:22px">Marta Z.</div><div style="font-size:17px;color:#8b93ad;margin-top:3px">W trakcie kontaktu</div></div></div><div class="pc" style="left:24px;top:158px"><span class="pav b">TL</span><div><div class="nm" style="font-size:22px">Tomasz L.</div><div style="font-size:17px;color:#8b93ad;margin-top:3px">Nowy</div></div></div></div></div></div>
+<div class="sc" id="s2"><div class="glass pgl"><div class="abs" style="left:36px;top:30px;font-size:38px;font-weight:800;letter-spacing:-.03em">Proces rekrutacyjny #104</div><div class="abs" style="left:40px;top:112px;display:flex;align-items:center;gap:24px"><span class="pav big ">MZ</span><div><div class="nm" style="font-size:36px">Marta Z.</div><div style="margin-top:8px" id="k_tag"><span class="tg wc">W trakcie kontaktu</span></div></div></div><div class="abs" style="left:560px;top:124px"><div class="fl">Prowadzi</div><div style="font-size:26px;font-weight:700">Ewa K.</div></div><div class="abs" style="left:40px;top:214px"><span class="lbl" style="color:#a78bfa">Etapy rekrutacji</span></div><div id="k_steps"><div class="steps" style="left:40px;top:250px"><div class="st done" id="k_st0" style="position:absolute;left:0px;top:0"><div class="dot">✓</div><div class="sl">Nowy</div></div><div class="ln done" style="left:117px;width:142px"></div><div class="st cur" id="k_st1" style="position:absolute;left:200px;top:0"><div class="dot">2</div><div class="sl">W trakcie kontaktu</div></div><div class="ln " style="left:317px;width:142px"></div><div class="st " id="k_st2" style="position:absolute;left:400px;top:0"><div class="dot">3</div><div class="sl">Weryfikacja</div></div><div class="ln " style="left:517px;width:142px"></div><div class="st " id="k_st3" style="position:absolute;left:600px;top:0"><div class="dot">4</div><div class="sl">Onboarding</div></div><div class="ln " style="left:717px;width:142px"></div><div class="st " id="k_st4" style="position:absolute;left:800px;top:0"><div class="dot">5</div><div class="sl">Zatrudniony</div></div></div><div class="sside" style="left:1040px;top:236px"><span class="rj">Odrzucony</span><span>Były pracownik</span></div></div><div class="abs" style="left:40px;top:440px;display:flex;gap:18px"><span class="btn" id="k_next">Dalej: Weryfikacja <svg width="24" height="24" style="flex:none"><use href="#arr"/></svg></span><span class="btn rd" id="k_rej">Odrzuć proces</span></div><div class="glass in" style="left:1240px;top:112px;width:384px;height:300px"><div class="abs" style="left:26px;top:24px;font-size:26px;font-weight:800">Zadania</div><span class="btn gh sm" style="position:absolute;right:22px;top:18px;height:46px;font-size:19px;padding:0 18px">Dodaj</span><div class="abs" style="left:26px;top:130px;font-size:21px;color:#8b93ad">Brak zaplanowanych zadań.</div></div><div class="glass in" style="left:1240px;top:436px;width:384px;height:280px"><div class="abs" style="left:26px;top:22px"><span class="lbl" style="color:#a78bfa">Rekrutacja</span></div><div class="abs" style="left:26px;top:56px;font-size:24px;font-weight:800">Kandydaci i proces</div><div class="abs" style="left:26px;top:120px;font-size:21px;color:#8b93ad">Następny krok:</div><div class="abs" style="left:26px;top:156px;font-size:24px;font-weight:700;color:#c4b5fd" id="k_nk">Weryfikacja</div><div class="abs mono" style="left:26px;bottom:18px;font-size:14px;color:#59617c;letter-spacing:.06em">PRZEGLĄD SYSTEMU</div></div><div class="scrim" id="k_scrim"></div></div><div class="tip" id="tip"><span style="display:inline-flex;vertical-align:-5px;margin-right:10px"><svg width="24" height="24" style="flex:none"><use href="#eye"/></svg></span>Podejrzyj etap „Weryfikacja” — status pozostaje bez zmian</div><div class="modal" id="cfm" style="left:560px;top:330px;width:800px;height:300px;padding:40px 44px"><div style="font-size:34px;font-weight:800;letter-spacing:-.02em">Zmienić status na „Weryfikacja”?</div><div class="abs" style="right:44px;bottom:40px;display:flex;gap:16px"><span class="btn" id="cfm_ok" style="height:60px;width:76px;padding:0"><svg width="30" height="30" style="flex:none"><use href="#chk"/></svg></span></div></div></div>
+<div class="sc" id="s3"><div class="glass pgl"><div class="abs" style="left:36px;top:30px;font-size:38px;font-weight:800;letter-spacing:-.03em">Proces rekrutacyjny #107</div><div class="abs" style="left:40px;top:112px;display:flex;align-items:center;gap:24px"><span class="pav big b">TL</span><div><div class="nm" style="font-size:36px">Tomasz L.</div><div style="margin-top:8px" id="m_tag"><span class="tg nw">Nowy</span></div></div></div><div class="abs" style="left:560px;top:124px"><div class="fl">Prowadzi</div><div style="font-size:26px;font-weight:700">— Nieprzypisany —</div></div><div class="abs" style="left:40px;top:214px"><span class="lbl" style="color:#a78bfa">Etapy rekrutacji</span></div><div id="m_steps"><div class="steps" style="left:40px;top:250px"><div class="st cur" id="m_st0" style="position:absolute;left:0px;top:0"><div class="dot">1</div><div class="sl">Nowy</div></div><div class="ln " style="left:117px;width:142px"></div><div class="st " id="m_st1" style="position:absolute;left:200px;top:0"><div class="dot">2</div><div class="sl">W trakcie kontaktu</div></div><div class="ln " style="left:317px;width:142px"></div><div class="st " id="m_st2" style="position:absolute;left:400px;top:0"><div class="dot">3</div><div class="sl">Weryfikacja</div></div><div class="ln " style="left:517px;width:142px"></div><div class="st " id="m_st3" style="position:absolute;left:600px;top:0"><div class="dot">4</div><div class="sl">Onboarding</div></div><div class="ln " style="left:717px;width:142px"></div><div class="st " id="m_st4" style="position:absolute;left:800px;top:0"><div class="dot">5</div><div class="sl">Zatrudniony</div></div></div><div class="sside" style="left:1040px;top:236px"><span class="rj">Odrzucony</span><span>Były pracownik</span></div></div><div class="abs" style="left:40px;top:440px;display:flex;gap:18px"><span class="btn" id="m_next">Dalej: W trakcie kontaktu <svg width="24" height="24" style="flex:none"><use href="#arr"/></svg></span><span class="btn rd" id="m_rej">Odrzuć proces</span></div><div class="glass in" style="left:1240px;top:112px;width:384px;height:300px"><div class="abs" style="left:26px;top:24px;font-size:26px;font-weight:800">Zadania</div><span class="btn gh sm" style="position:absolute;right:22px;top:18px;height:46px;font-size:19px;padding:0 18px">Dodaj</span><div class="abs" style="left:26px;top:130px;font-size:21px;color:#8b93ad">Brak zaplanowanych zadań.</div></div><div class="glass in" style="left:1240px;top:436px;width:384px;height:280px"><div class="abs" style="left:26px;top:22px"><span class="lbl" style="color:#a78bfa">Rekrutacja</span></div><div class="abs" style="left:26px;top:56px;font-size:24px;font-weight:800">Kandydaci i proces</div><div class="abs" style="left:26px;top:120px;font-size:21px;color:#8b93ad">Następny krok:</div><div class="abs" style="left:26px;top:156px;font-size:24px;font-weight:700;color:#c4b5fd" id="m_nk">W trakcie kontaktu</div><div class="abs mono" style="left:26px;bottom:18px;font-size:14px;color:#59617c;letter-spacing:.06em">PRZEGLĄD SYSTEMU</div></div><div class="scrim" id="m_scrim"></div></div><div class="modal" id="rej" style="left:520px;top:250px;width:880px;height:520px;padding:40px 44px"><div style="font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:28px">Odrzuć proces</div><span class="fl">Powód odrzucenia</span><div class="inp" id="rsel" style="justify-content:space-between"><span id="rselv" class="ph">— Wybierz powód —</span><span style="display:flex;color:#8b93ad"><svg width="22" height="22" style="flex:none"><use href="#chev"/></svg></span></div><div class="inp ph" style="margin-top:22px;height:96px;align-items:flex-start;padding-top:16px">Komentarz (opcjonalnie)…</div><div class="abs" style="right:44px;bottom:40px;display:flex;gap:16px"><span class="btn rd" id="rej_ok">Potwierdź odrzucenie</span></div><div class="menu" id="rmenu" style="left:44px;top:214px;width:792px;background:#161d3a"><div class="mi" id="ropt">Powód przykładowy (przykład)</div></div></div></div>
+<div class="sc" id="s4">
+<div class="abs lbl" data-a="35.5,10" style="left:130px;top:296px;font-size:20px">Dla rekrutera i HR</div>
+<div class="bc" id="bc1" style="left:130px"><span class="lbl" style="color:#a78bfa">Etap</span><b>Widać, na którym etapie jest kandydat</b><i>Pasek „Etapy rekrutacji” na karcie „Proces rekrutacyjny” i liczniki przy etapach na liście.</i></div>
+<div class="bc" id="bc2" style="left:700px"><span class="lbl" style="color:#a78bfa">Podgląd</span><b>Etap bez zmiany statusu</b><i>Najechanie na etap pokazuje podgląd: „status pozostaje bez zmian”.</i></div>
+<div class="bc" id="bc3" style="left:1270px"><span class="lbl" style="color:#a78bfa">Decyzja</span><b>Zmiana i odrzucenie z potwierdzeniem</b><i>„Dalej: {etap}” pyta „Zmienić status na „…”?”, a „Odrzuć proces” wymaga pola „Powód odrzucenia”.</i></div>
+<div class="abs" id="g2" style="left:0;right:0;top:300px;display:flex;justify-content:center;opacity:0"><div class="logo"><svg width="24" height="24" style="flex:none"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:530px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em;opacity:0">Kandydat na swoim etapie. <span class="gradp">Rekruter wie, co dalej.</span></div>
+<div class="abs mono" id="g4" style="left:0;right:0;top:650px;text-align:center;font-size:22px;letter-spacing:.06em;color:#8b93ad;opacity:0">Chrono · w systemie · wdrożenie produkcyjne niepotwierdzone</div>
+</div>
+</div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" style="flex:none"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Rekrutacja · Proces rekrutacyjny</span></div>
+<div class="h2" style="top:114px;font-size:48px;color:#eef1fb">Rekrutacja — <span class="gradp">karta procesu z etapami.</span></div>
+<div class="glass" style="left:130px;top:220px;width:1660px;height:736px;color:#eef1fb">
+<div class="abs" style="left:36px;top:26px;font-size:36px;font-weight:800">Rekrutacja</div>
+<div class="abs" style="left:36px;top:176px;display:flex;align-items:center;gap:12px"><span class="sb" data-st="Nowy">Nowy<span class="n">1</span></span><span class="sb" data-st="W trakcie kontaktu">W trakcie kontaktu<span class="n">1</span></span><span class="sb" data-st="Weryfikacja">Weryfikacja<span class="n">1</span></span><span class="sb" data-st="Onboarding">Onboarding<span class="n">1</span></span><span class="sb" data-st="Zatrudniony">Zatrudniony<span class="n">1</span></span><span class="sep"></span><span class="sb side rej">Odrzucony<span class="n">1</span></span><span class="sb side">Były pracownik<span class="n">0</span></span></div>
+<div class="abs" style="left:36px;top:262px;width:1588px">
+<div class="ct2 cth"><div></div><div>Kandydat</div><div>Źródło</div><div>Rekruter</div><div>Status</div><div>Ost. kontakt</div><div>Próby</div></div>
+<div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav ">MZ</span></div><div class="nm">Marta Z.</div><div>Ogłoszenie</div><div>Ewa K.</div><div><span class="tg wc">W trakcie kontaktu</span></div><div class="mono2">16.12.2026</div><div class="mono2">2</div></div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav b">TL</span></div><div class="nm">Tomasz L.</div><div>Polecenie</div><div>Ewa K.</div><div><span class="tg nw">Nowy</span></div><div class="mono2">—</div><div class="mono2">0</div></div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav g">OB</span></div><div class="nm">Oliwia B.</div><div>Formularz</div><div>Paweł R.</div><div><span class="tg vf">Weryfikacja</span></div><div class="mono2">15.12.2026</div><div class="mono2">1</div></div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav a">PM</span></div><div class="nm">Piotr M.</div><div>Targi pracy</div><div>Ewa K.</div><div><span class="tg ob">Onboarding</span></div><div class="mono2">14.12.2026</div><div class="mono2">3</div></div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav b">JN</span></div><div class="nm">Julia N.</div><div>Ogłoszenie</div><div>Paweł R.</div><div><span class="tg hr">Zatrudniony</span></div><div class="mono2">11.12.2026</div><div class="mono2">4</div></div><div class="ct2 ctr" style="position:relative;top:0;height:68px"><div><span class="pav g">NK</span></div><div class="nm">Natalia K.</div><div>Polecenie</div><div>Ewa K.</div><div><span class="tg rj">Odrzucony</span></div><div class="mono2">09.12.2026</div><div class="mono2">2</div></div></div></div>
+</div>
+<div class="msg">Otwórz w Chrome lub Safari<br><span style="font-size:17px;color:#8b93ad">aby odtworzyć animację</span></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),lin=x=>x,eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const TOTAL=42;
+const SCN=[['#s0',0,3.4],['#s1',3.1,11.5],['#s2',11.2,27.5],['#s3',27.2,35.3],['#s4',35.0,TOTAL]];
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const GC=$$('[data-c]').map(e=>({e,v:e.dataset.c.split(',').map(Number)}));
+const IDS=['mz','tl','ob','pm','jn','nk'];
+
+/* kursor: [czas, cel] lub [czas, cel, 1=klik] */
+const CS=[
+ [[3.7,[1560,880]],[5.4,'#a_mz'],[8.6,'#a_mz'],[9.5,'#a_mz',1],[10.9,'#a_mz']],
+ [[12.0,[1640,860]],[14.2,'#k_st2'],[17.2,'#k_st2'],[18.4,[1500,840]]],
+ [[18.4,[1500,840]],[19.4,'#k_next'],[19.9,'#k_next',1],[21.4,'#cfm_ok'],[22.0,'#cfm_ok',1],[23.4,[1560,880]],[26.9,[1560,880]]],
+ [[27.8,[1640,880]],[29.0,'#m_rej'],[29.5,'#m_rej',1],[30.6,'#rsel'],[31.0,'#rsel',1],[31.9,'#ropt'],[32.2,'#ropt',1],[33.2,'#rej_ok'],[33.6,'#rej_ok',1],[34.8,[1600,900]]],
+];
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const pos=x=>Array.isArray(x)?x:bpos($(x));
+function menuAnim(id,a,b,t){const e=$(id);const p=k(t,a,a+.25,eo),q=k(t,b,b+.2,lin);e.style.opacity=clamp((t-a)/.15)*(1-q);e.style.transform='translateY('+((1-p)*-10)+'px) scale('+lerp(.97,1,p)+')'}
+function modal(id,scrim,a,b,t){const e=$(id);const p=k(t,a,a+.4,eback);const o=clamp((t-a)/.2)*(b==null?1:1-k(t,b,b+.25,lin));e.style.opacity=o;e.style.transform='translateY('+((1-p)*30)+'px) scale('+lerp(.94,1,p)+')';const s=$(scrim);s.style.opacity=o}
+
+function render(t){
+ t=Math.max(0,Math.min(TOTAL,t));
+ $('#b1').style.transform='translate('+(1100+Math.sin(t*.35)*180)+'px,'+(-150+Math.cos(t*.28)*120)+'px)';
+ $('#b2').style.transform='translate('+(-200+Math.cos(t*.3)*160)+'px,'+(450+Math.sin(t*.25)*120)+'px)';
+ $('#b3').style.transform='translate('+(700+Math.sin(t*.5+1)*260)+'px,'+(350+Math.cos(t*.4)*160)+'px)';
+ $('#grid').style.transform='translate('+((t*12)%80)+'px,'+((t*6)%80)+'px)';
+ SCN.forEach(([id,a,b])=>{const e=$(id);const on=t>=a&&t<b;e.style.display=on?'':'none';if(on){const fi=a===0?1:k(t,a,a+.3,lin);e.style.opacity=fi*(b===TOTAL?1:1-k(t,b-.3,b,lin))}});
+ GA.forEach(({e,v})=>{const p=k(t,v[0],v[0]+.7,eback);e.style.opacity=clamp((t-v[0])/.3);e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.97,1,p)+')'});
+ GC.forEach(({e,v})=>{const o=k(t,v[0],v[0]+.4,lin)*(1-k(t,v[1]-.3,v[1],lin));e.style.opacity=o;e.style.transform='translateY('+((1-k(t,v[0],v[0]+.5))*14)+'px)'});
+ $('#hud').style.opacity=k(t,3.0,3.6)*(1-k(t,35.0,35.4));
+ /* hook */
+ {const a=k(t,.2,.9,eback),b=k(t,.9,1.6,eback),o=1-k(t,2.9,3.3,lin);
+  const h1=$('#h1a'),h2=$('#h1b');
+  h1.style.opacity=clamp((t-.2)/.4)*o;h1.style.transform='translateY('+((1-a)*30)+'px)';
+  h2.style.opacity=clamp((t-.9)/.4)*o;h2.style.transform='translateY('+((1-b)*30)+'px)'}
+ /* s1 lista */
+ {IDS.forEach((id,i)=>{const r=$('#a_'+id);const p=k(t,3.7+i*.18,4.4+i*.18,eback);r.style.opacity=clamp((t-3.7-i*.18)/.3);r.style.transform='translateY('+((1-p)*26)+'px)';r.style.top=(i*74)+'px'});
+  $('#a_mz').classList.toggle('hl',t>=5.6)}
+ /* s2 karta Marty */
+ {
+  const tip=$('#tip');const to=k(t,14.4,14.8,lin)*(1-k(t,17.3,17.6,lin));
+  const st2=$('#k_st2');st2.classList.toggle('prev',t>=14.4&&t<17.6);
+  const sp=st2.getBoundingClientRect(),sg=$('#stage').getBoundingClientRect(),f=sg.width/1920;
+  tip.style.left=((sp.left-sg.left)/f+sp.width/f/2-tip.offsetWidth/2)+'px';
+  tip.style.top=((sp.bottom-sg.top)/f+18-(1-to)*10)+'px';
+  tip.style.opacity=to;
+  const open=t>=19.9&&t<22.0;
+  modal('#cfm','#k_scrim',19.95,22.0,t);
+  const adv=t>=22.3;
+  if(adv){
+   $('#k_st1').className='st done';$('#k_st1 .dot').textContent='✓';
+   $('#k_st2').className='st cur'+(t>=14.4&&t<17.6?' prev':'');
+   $('#k_tag').innerHTML='<span class="tg vf">Weryfikacja</span>';
+   $('#k_nk').textContent='Onboarding';
+   const nx=$('#k_next');if(nx)nx.childNodes[0].nodeValue='Dalej: Onboarding ';
+  }else{
+   $('#k_st1').className='st cur';$('#k_st1 .dot').textContent='2';
+   $('#k_st2').className='st'+(t>=14.4&&t<17.6?' prev':'');
+   $('#k_tag').innerHTML='<span class="tg wc">W trakcie kontaktu</span>';
+   $('#k_nk').textContent='Weryfikacja';
+   const nx=$('#k_next');if(nx)nx.childNodes[0].nodeValue='Dalej: Weryfikacja ';
+  }
+  const lns=$$('#k_steps .ln');lns.forEach((l,i)=>l.classList.toggle('done',adv?i<=1:i===0));
+ }
+ /* s3 odrzucenie Tomasza */
+ {
+  modal('#rej','#m_scrim',29.55,34.2,t);
+  menuAnim('#rmenu',31.05,32.2,t);
+  $('#ropt').classList.toggle('hl',t>=31.9);
+  const chosen=t>=32.2;
+  $('#rselv').textContent=chosen?'Powód przykładowy (przykład)':'— Wybierz powód —';
+  $('#rselv').classList.toggle('ph',!chosen);
+  $('#rsel').style.borderColor=(t>=31.0&&t<32.2)?'#a78bfa':'';
+  const rej=t>=33.9;
+  const nx=$('#m_next');if(nx){nx.style.opacity=rej?.35:1}
+  $('#m_nk').textContent=rej?'—':'W trakcie kontaktu';
+  $('#m_tag').innerHTML=rej?'<span class="tg rj">Odrzucony</span>':'<span class="tg nw">Nowy</span>';
+  const s0=$('#m_st0')||$('#s3 .st');
+  if(rej){s0.className='st';s0.querySelector('.dot').style.borderColor='rgba(248,113,113,.6)';s0.querySelector('.dot').style.color='#fca5a5'}
+  else{s0.className='st cur';s0.querySelector('.dot').style.borderColor='';s0.querySelector('.dot').style.color=''}
+ }
+ /* s4 */
+ {[['#bc1',35.5],['#bc2',35.9],['#bc3',36.3]].forEach(([id,a])=>{const p=k(t,a,a+.6,eback);const e=$(id);const o=clamp((t-a)/.3)*(1-k(t,38.6,38.9,lin));e.style.opacity=o;e.style.transform='translateY('+((1-p)*30)+'px)'});
+  $('.sc#s4 .lbl[data-a]').style.opacity=clamp((t-35.5)/.3)*(1-k(t,38.6,38.9,lin));
+  const l=k(t,38.9,39.5,eback);$('#g2').style.opacity=clamp((t-38.9)/.3);$('#g2').style.transform='scale('+lerp(.8,1,l)+')';
+  const q=k(t,39.3,39.9,lin);$('#g3').style.opacity=q;$('#g3').style.transform='translateY('+((1-q)*30)+'px)';
+  $('#g4').style.opacity=k(t,39.8,40.3,lin)}
+ /* kursor */
+ let cp=null,clicks=[];
+ CS.forEach(seq=>{const a=seq[0][0],b=seq[seq.length-1][0];
+  seq.forEach(s=>{if(s[2])clicks.push([s[0],s[1]])});
+  if(t>=a&&t<=b+.4){let i=0;while(i<seq.length-1&&t>=seq[i+1][0])i++;
+   const s0=seq[i],s1=seq[Math.min(i+1,seq.length-1)];
+   const p0=pos(s0[1]),p1=pos(s1[1]);
+   const m=s1===s0?1:k(t,s0[0],s1[0],eio);
+   cp={x:lerp(p0[0],p1[0],m),y:lerp(p0[1],p1[1],m),o:clamp((t-a)/.25)*(1-k(t,b+.05,b+.4,lin))}}});
+ const cu=$('#cursor');cu.style.display=cp?'':'none';
+ if(cp){const pr=clicks.some(c=>t>=c[0]&&t<c[0]+.18)?.85:1;cu.style.opacity=cp.o;cu.style.transform='translate('+(cp.x-6)+'px,'+(cp.y-4)+'px) scale('+pr+')'}
+ {const rp=$('#ripple');let on=false;for(const c of clicks){if(t>=c[0]&&t<=c[0]+.7){const p=pos(c[1]),q=(t-c[0])/.7;rp.style.left=p[0]+'px';rp.style.top=p[1]+'px';rp.style.opacity=1-q;rp.style.transform='scale('+(.3+q*1.4)+')';on=true;break}}rp.style.display=on?'':'none'}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));
+ $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(55-f*55)+'%,rgba(0,0,0,'+Math.min(1,.6+.4*f)+') 100%)';
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform='scale('+s+')';e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px "JetBrains Mono",monospace;color:#cfd5ea;z-index:50;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}';
+document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(){const now=performance.now();if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}}last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+</script></body></html>

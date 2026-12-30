@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Książka serwisowa · auto w warsztacie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.04em;color:#cfd5ea}
+#poster .msg b{color:#fff}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.7),rgba(14,19,36,.64));border:1px solid rgba(160,170,230,.16);border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass.in{background:linear-gradient(160deg,rgba(40,48,80,.55),rgba(22,28,50,.5));border-radius:20px;box-shadow:none}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:56px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gra{background:linear-gradient(100deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.45)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}.p{background:rgba(124,92,255,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.bd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap}
+.bd.a{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}.bd.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.nt{font-size:15px;color:#8b93ad;margin-top:6px}
+.plate{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:700;font-size:20px;padding:5px 12px 5px 8px;border-radius:8px;background:#e9ecf3;color:#10131c;border-left:10px solid #2b5cd6;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.ct{position:absolute;left:36px;top:26px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.sec{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa}
+.fr{display:flex;align-items:center;height:60px;border-bottom:1px solid rgba(255,255,255,.07)}
+.fr:last-child{border-bottom:0}
+.fr .k{width:330px;color:#8b93ad;font-size:21px;flex:none}
+.fr .v{font-size:24px;font-weight:600;color:#eef1fb;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.fl{font-size:17px;color:#8b93ad;margin-bottom:8px}
+.inp{height:62px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:24px;font-weight:600;white-space:nowrap}
+.inp.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.ph{color:#59617c;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:64px;padding:0 30px;border-radius:18px;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 12px 40px rgba(124,92,255,.5),inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.btn.gh{background:rgba(255,255,255,.05);box-shadow:none;border:1px solid rgba(160,170,230,.28);color:#cfd5ea}
+table.pt{border-collapse:collapse;width:100%}
+table.pt th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#59617c;font-weight:500;text-align:left;height:44px;padding:0 12px}
+table.pt td{padding:0 12px;height:92px;font-size:22px;font-weight:600;border-top:1px solid rgba(255,255,255,.07);vertical-align:middle;white-space:nowrap}
+table.pt td.m{color:#8b93ad;font-weight:500}
+.cb{width:40px;height:40px;border-radius:11px;border:2px solid #59617c;display:flex;align-items:center;justify-content:center;flex:none}
+.bar{position:absolute;height:38px;border-radius:10px;font-size:15px;font-weight:700;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;color:#fff}
+.bar.pu{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.bar.bl{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.bar.gn{background:linear-gradient(135deg,#10b981,#0b7a5c)}
+.bar.wk{background:repeating-linear-gradient(45deg,rgba(251,191,36,.34) 0 10px,rgba(251,191,36,.12) 10px 20px);border:1px solid rgba(251,191,36,.7);color:#fde68a}
+.bar.gh{background:rgba(248,113,113,.06);border:2px dashed rgba(248,113,113,.7);color:#fca5a5;font-size:13px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.06)}
+.ok{display:flex;gap:18px;align-items:center;height:76px}
+.ok .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ok b{font-size:24px;font-weight:700}
+.ok i{font-style:normal;color:#8b93ad;font-size:19px;display:block;margin-top:2px}
+#cursor{position:absolute;left:0;top:0;width:36px;height:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:30}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:29}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+</style></head><body>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3fa"/><stop offset="1" stop-color="#aab2cc"/></linearGradient>
+<symbol id="van" viewBox="0 0 300 130">
+<path d="M8 102V24c0-9 7-14 16-14h172c14 0 24 5 32 15l32 32c10 4 32 8 32 26v19c0 5-3 8-8 8H16c-5 0-8-3-8-8z" fill="url(#vg)"/>
+<rect x="24" y="24" width="52" height="32" rx="5" fill="#16203d"/><rect x="84" y="24" width="52" height="32" rx="5" fill="#16203d"/><rect x="144" y="24" width="52" height="32" rx="5" fill="#16203d"/>
+<path d="M208 24h-2c8 2 14 6 20 14l18 18h-36z" fill="#16203d"/>
+<rect x="8" y="70" width="284" height="9" fill="#7c5cff" opacity=".9"/>
+<rect x="272" y="84" width="22" height="10" rx="4" fill="#fde68a"/><rect x="8" y="84" width="12" height="10" rx="3" fill="#f87171"/>
+<circle cx="64" cy="106" r="23" fill="#0b0f1c"/><circle cx="64" cy="106" r="11" fill="#8b93ad"/><circle cx="64" cy="106" r="4" fill="#0b0f1c"/>
+<circle cx="228" cy="106" r="23" fill="#0b0f1c"/><circle cx="228" cy="106" r="11" fill="#8b93ad"/><circle cx="228" cy="106" r="4" fill="#0b0f1c"/>
+</symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="cut" viewBox="0 0 24 24"><path d="M4 12h9M13 6v12M17 8l3 4-3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;opacity:0">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Flota · Książka serwisowa</span>
+ <span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">pn 14.12.2026</span></div>
+<div id="root"></div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Flota · Książka serwisowa</span></div>
+<div class="h2" style="top:114px;font-size:48px;color:#eef1fb">Auto w warsztacie — <span class="gradp">plan wie, kogo to dotknie.</span></div>
+<div class="glass" style="left:130px;top:230px;width:1660px;height:520px;color:#eef1fb">
+<div class="ct">Przypisania, które zostaną skrócone lub usunięte</div>
+<div style="position:absolute;left:36px;right:36px;top:92px"><table class="pt"><tr><th>Pracownik</th><th>Rola w pojeździe</th><th>Data rozpoczęcia</th><th>Obecna data końcowa</th><th>Co się stanie</th><th>Nowa data końcowa</th></tr>
+<tr><td>Piotr Wrona</td><td class="m">Kierowca</td><td class="m">03.12.2026</td><td class="m">19.12.2026</td><td><span class="bd a">Skrócenie</span><div class="nt">Koniec ustawiony na dzień przed oddaniem</div></td><td>15.12.2026</td></tr>
+<tr><td>Marta Lipiec</td><td class="m">Pasażer</td><td class="m">07.12.2026</td><td class="m">bezterminowe</td><td><span class="bd a">Skrócenie</span><div class="nt">Koniec ustawiony na dzień przed oddaniem</div></td><td>15.12.2026</td></tr>
+<tr><td>Tomasz Kruk</td><td class="m">Pasażer</td><td class="m">17.12.2026</td><td class="m">23.12.2026</td><td><span class="bd r">Usunięcie przypisania</span><div class="nt">Zaczyna się w dniu oddania lub później</div></td><td class="m">—</td></tr></table></div></div>
+<div class="msg">Otwórz w Chrome lub Safari<br><span style="font-size:17px;color:#8b93ad">aby odtworzyć animację</span></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+document.documentElement.classList.add('js-on');document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,lin=x=>x,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const A=(i,dy)=>'data-a="'+i+','+(dy==null?26:dy)+'"';
+const TY=(a,b,tx)=>'data-ty="'+a+','+b+'" data-tx="'+tx+'"';
+const S=(id,h)=>'<div class="sc" id="'+id+'">'+h+'</div>';
+const IC=(id,sz,st)=>'<svg width="'+sz+'" height="'+sz+'" style="'+(st||'')+'"><use href="#'+id+'"/></svg>';
+const PLATE='<span class="plate">PRZYKŁ 407</span>';
+const kick=(n,tx,i)=>'<div class="lbl kick" '+A(i,10)+'>'+n+' · '+tx+'</div>';
+const h2=(h,i)=>'<div class="h2" '+A(i+.1)+'>'+h+'</div>';
+/* ---------- plan tygodnia (koncepcja układu) ---------- */
+const BW=790,BGX=196,BCW=(BW-BGX-24)/7,bx=c=>BGX+c*BCW;
+const DAYS=['Pn 14','Wt 15','Śr 16','Czw 17','Pt 18','Sb 19','Nd 20'];
+function boardHTML(p,warn){
+ let h='<div class="ct" style="font-size:26px">Plan tygodnia · 14–20.12</div><span class="chip p" style="position:absolute;right:24px;top:28px;height:28px;font-size:13px">koncepcja układu</span>';
+ DAYS.forEach((d,i)=>{h+='<div class="abs mono" style="left:'+bx(i)+'px;top:84px;width:'+BCW+'px;text-align:center;font-size:14px;color:#8b93ad">'+d+'</div><div class="gl" style="left:'+bx(i)+'px;top:112px;height:310px"></div>'});
+ h+='<div class="gl" style="left:'+bx(7)+'px;top:112px;height:310px"></div>';
+ h+='<div class="abs" style="left:24px;top:128px;width:170px">'+PLATE.replace('class="plate"','class="plate" style="font-size:15px;padding:4px 8px 4px 6px;border-left-width:7px"')+'<div class="nt" style="margin-top:4px">Bus 9-osobowy</div></div>';
+ [['PW','E','Piotr Wrona','Kierowca',214],['ML','F','Marta Lipiec','Pasażer',282],['TK','P','Tomasz Kruk','Pasażer',350]].forEach(r=>{
+  h+='<div class="abs" style="left:24px;top:'+r[4]+'px;display:flex;gap:10px;align-items:center"><div class="av '+r[1]+'" style="width:34px;height:34px;font-size:12px">'+r[0]+'</div><div style="font-size:16px;font-weight:700;line-height:1.15">'+r[2]+'<div class="nt" style="margin:0;font-size:13px">'+r[3]+'</div></div></div>'});
+ h+='<div class="abs" id="'+p+'cl" style="left:0;top:104px;width:3px;height:322px;background:linear-gradient(#fbbf24,rgba(251,191,36,.2));box-shadow:0 0 18px rgba(251,191,36,.7);opacity:0"></div><div class="abs mono" id="'+p+'clt" style="top:430px;font-size:13px;color:#fcd34d;white-space:nowrap;opacity:0">oddanie 16.12</div>';
+ const bars=[['vA','pu',130,'Projekt Hala Alfa'],['vW','wk',130,'Warsztat · Serwis #14'],['pk','pu',214,'Kierowca'],['ml','gn',282,'Pasażer'],['tk','bl',350,'Pasażer']];
+ bars.forEach(b=>{h+='<div class="bar '+b[1]+'" id="'+p+b[0]+'" style="top:'+b[2]+'px;opacity:0">'+b[3]+'</div>'});
+ [['pk',214,'skrócone'],['ml',282,'skrócone'],['tk',350,'usunięte']].forEach(b=>{h+='<div class="bar gh" id="'+p+b[0]+'g" style="top:'+b[1]+'px;opacity:0">'+b[2]+'</div>'});
+ if(warn)h+='<span class="chip r" id="'+p+'wc" style="position:absolute;left:24px;top:446px;opacity:0;z-index:3">'+IC('warn',16,'margin-right:8px')+'Auto w warsztacie, a w planie jedzie</span>';
+ return h}
+function setBar(id,c0,c1,o){const e=document.getElementById(id);if(!e)return;e.style.left=(bx(c0)+3)+'px';e.style.width=Math.max(0,bx(c1)-bx(c0)-6)+'px';e.style.opacity=o}
+function setBoard(p,q,warnI,t){
+ setBar(p+'vA',0,lerp(7,2,q),1);setBar(p+'vW',2,6,k(q,.35,.75,lin));
+ setBar(p+'pk',0,lerp(6,2,q),1);setBar(p+'pkg',2,6,.9*k(q,.15,.4,lin)*(1-.45*k(q,.75,1,lin)));
+ setBar(p+'ml',0,lerp(7,2,q),1);setBar(p+'mlg',2,7,.9*k(q,.15,.4,lin)*(1-.45*k(q,.75,1,lin)));
+ setBar(p+'tk',3,7,1-k(q,.3,.6,lin));setBar(p+'tkg',3,7,.9*k(q,.3,.6,lin)*(1-.45*k(q,.8,1,lin)));
+ const cl=$('#'+p+'cl'),clt=$('#'+p+'clt');cl.style.left=bx(2)-1+'px';clt.style.left=bx(2)+8+'px';cl.style.opacity=clt.style.opacity=k(q,0,.25,lin);
+ if(warnI!=null){const pu=.5+.5*Math.sin(t*5);['vA','pk','ml','tk'].forEach(s=>{$('#'+p+s).style.boxShadow='0 0 0 2px rgba(248,113,113,'+(warnI*(.45+.45*pu))+'),0 0 '+(18*warnI)+'px rgba(248,113,113,'+(.5*warnI*pu)+')'});$('#'+p+'wc').style.opacity=warnI}}
+/* ---------- oś przypisań (przy tabeli) ---------- */
+const TX0=330,TDW=(1660-TX0-44)/21,tx=d=>TX0+d*TDW;
+function tlHTML(){
+ let h='<div class="ct" style="font-size:24px">Oś przypisań · skutki daty oddania</div><span class="chip p" style="position:absolute;right:30px;top:24px;height:28px;font-size:13px">koncepcja układu</span>';
+ [[0,'03.12'],[4,'07.12'],[7,'10.12'],[11,'14.12'],[13,'16.12'],[16,'19.12'],[20,'23.12']].forEach(a=>{h+='<div class="abs mono" style="left:'+tx(a[0])+'px;top:72px;width:'+TDW+'px;font-size:13px;color:#8b93ad;white-space:nowrap">'+a[1]+'</div>'});
+ [['Piotr Wrona','pk',108],['Marta Lipiec','ml',160],['Tomasz Kruk','tk',212]].forEach(r=>{h+='<div class="abs" style="left:36px;top:'+(r[2]+8)+'px;font-size:18px;font-weight:700">'+r[0]+'</div><div class="bar" id="tl'+r[1]+'" style="top:'+r[2]+'px;height:34px;opacity:0"></div><div class="bar gh" id="tl'+r[1]+'g" style="top:'+r[2]+'px;height:34px;opacity:0"></div>'});
+ h+='<div class="abs" id="tlcl" style="top:96px;width:3px;height:160px;background:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.8);opacity:0"></div><div class="abs mono" id="tlclt" style="top:262px;font-size:13px;color:#fcd34d;white-space:nowrap;opacity:0">Data oddania · 16.12.2026</div>';
+ return h}
+function tlBar(id,d0,d1,o,cls){const e=$('#'+id);e.style.left=tx(d0)+'px';e.style.width=Math.max(0,tx(d1)-tx(d0)-3)+'px';e.style.opacity=o;if(cls)e.className='bar '+cls}
+function setTL(q){
+ tlBar('tlpk',0,lerp(17,13,q),1,'pu');tlBar('tlpkg',13,17,.9*k(q,.1,.35,lin)*(1-.4*k(q,.8,1,lin)));
+ tlBar('tlml',4,lerp(21,13,q),1,'gn');tlBar('tlmlg',13,21,.9*k(q,.1,.35,lin)*(1-.4*k(q,.8,1,lin)));
+ tlBar('tltk',14,21,1-k(q,.3,.6,lin),'bl');tlBar('tltkg',14,21,.9*k(q,.3,.6,lin)*(1-.4*k(q,.8,1,lin)));
+ const c=$('#tlcl');c.style.left=tx(13)-1+'px';c.style.opacity=k(q,0,.2,lin);const t2=$('#tlclt');t2.style.left=tx(13)-70+'px';t2.style.opacity=k(q,0,.2,lin)}
+/* ---------- sceny ---------- */
+let H='';
+H+=S('s0','<div class="abs" id="h1a" style="left:0;right:0;top:400px;text-align:center;font-size:104px;font-weight:800;letter-spacing:-.05em">Auto stoi w warsztacie.</div><div class="abs" id="h1b" style="left:0;right:0;top:540px;text-align:center;font-size:84px;font-weight:800;letter-spacing:-.045em"><span class="gradp">W planie — nadal jeździ.</span></div>');
+/* s1 */
+H+=S('s1',kick('01','Problem',3.0)+h2('Plan <span class="gradp">nie wie</span>, że auto zjechało z drogi.',3.0)+
+'<div class="glass" '+A(3.2,30)+' style="left:130px;top:250px;width:830px;height:500px;overflow:hidden"><div class="ct">Warsztat</div><span class="chip a" id="wk1" style="position:absolute;right:30px;top:26px;opacity:0">'+IC('wrench',16,'margin-right:8px')+'W warsztacie</span>'+
+'<svg width="830" height="500" viewBox="0 0 830 500" style="position:absolute;left:0;top:0"><rect x="60" y="150" width="710" height="280" rx="10" fill="#141b35" stroke="rgba(160,170,230,.22)"/><rect x="290" y="108" width="250" height="52" rx="10" fill="#1c2547" stroke="#fbbf24"/><text x="415" y="143" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="26" fill="#fcd34d" letter-spacing="3">WARSZTAT</text><rect x="110" y="210" width="610" height="220" fill="#080c1a"/><rect x="40" y="430" width="750" height="10" rx="5" fill="#242c4b"/><g id="lift" opacity="0"><rect x="300" y="404" width="26" height="26" fill="#8b93ad"/><rect x="505" y="404" width="26" height="26" fill="#8b93ad"/></g><g id="vanG"><use href="#van" x="250" y="283" width="330" height="143"/></g><g id="spk" opacity="0" stroke="#fde68a" stroke-width="4" stroke-linecap="round"><path d="M600 300l22-10M608 324l28 0M598 346l22 12"/></g></svg></div>'+
+'<div class="glass" '+A(3.4,30)+' style="left:1000px;top:250px;width:790px;height:500px">'+boardHTML('b1',true)+'</div>'+
+'<div class="abs" '+A(6.0,20)+' style="left:130px;top:790px;width:1660px;height:104px;border-radius:22px;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.4);display:flex;align-items:center;gap:26px;padding:0 36px"><span style="color:#fca5a5;display:flex">'+IC('warn',44)+'</span><div style="font-size:34px;font-weight:700;letter-spacing:-.02em">Trzy osoby planują dzień wokół auta, którego <span style="color:#fca5a5">nie ma</span>.</div></div>');
+/* s2 */
+H+=S('s2',kick('02','Rejestracja serwisu',7.4)+h2('Rejestrujesz serwis — <span class="gradp">na jednym ekranie.</span>',7.4)+
+'<div class="glass" '+A(7.6,30)+' style="left:130px;top:250px;width:1130px;height:730px"><div class="sec" style="position:absolute;left:36px;top:22px">Przygotowanie rejestracji serwisu</div><div class="ct" style="top:48px;font-size:34px">Podsumowanie rejestracji serwisu</div><div class="abs" style="left:36px;right:36px;top:128px"><div class="sec" style="margin-bottom:6px;color:#8b93ad">Dane serwisu</div>'+
+'<div class="fr" '+A(8.2,14)+'><span class="k">Pojazd:</span><span class="v"><span '+A(8.4,6)+'>'+PLATE+'</span><span '+TY(8.5,9.1,'Bus 9-osobowy')+'></span></span></div>'+
+'<div class="fr" '+A(8.5,14)+'><span class="k">Typ akcji serwisowej:</span><span class="v" '+TY(8.9,9.8,'Naprawa mechaniczna')+'></span></div>'+
+'<div class="fr" '+A(8.8,14)+'><span class="k">Data oddania do warsztatu:</span><span class="v" '+TY(9.7,10.3,'16.12.2026')+'></span></div>'+
+'<div class="fr" '+A(9.1,14)+'><span class="k">Planowana data odbioru:</span><span class="v" '+TY(10.2,10.8,'19.12.2026')+'></span></div>'+
+'<div class="fr" '+A(9.4,14)+'><span class="k">Koszt (wstępny):</span><span class="v" '+TY(10.7,11.3,'2 400,00 PLN')+'></span></div>'+
+'<div class="fr" '+A(9.7,14)+'><span class="k">Warsztat:</span><span class="v" '+TY(11.2,12.0,'Warsztat Przykładowy')+'></span></div>'+
+'<div class="fr" '+A(10.0,14)+'><span class="k">Notatki:</span><span class="v" '+TY(11.9,12.9,'Wymiana sprzęgła, bez auta zastępczego')+'></span></div></div></div>'+
+'<div class="glass" '+A(8.0,30)+' style="left:1300px;top:250px;width:490px;height:420px"><div class="abs" style="left:0;top:50px;width:490px;text-align:center">'+IC('van',1,'')+'</div><svg width="430" height="186" viewBox="0 0 300 130" style="position:absolute;left:30px;top:70px"><use href="#van"/></svg><div class="abs" style="left:0;right:0;top:288px;text-align:center">'+PLATE+'</div><div class="abs" style="left:0;right:0;top:336px;text-align:center"><span class="chip g" id="st2">Stan techniczny: Sprawny</span></div></div>'+
+'<div class="abs" '+A(12.1,20)+' style="left:1300px;top:700px;width:490px;height:150px;border-radius:22px;border:1px dashed rgba(167,139,250,.5);background:rgba(124,92,255,.1);padding:24px 28px"><div class="sec" style="margin-bottom:10px">Zanim zapiszesz</div><div style="font-size:26px;font-weight:700;line-height:1.25">System policzy, czyje przypisania to dotknie.</div></div>');
+/* s3 */
+const trow=(i,n,r,s,e,bad,note,ne,m)=>'<tr '+A(i,16)+'><td>'+n+'</td><td class="m">'+r+'</td><td class="m">'+s+'</td><td class="m">'+e+'</td><td><span class="bd '+bad[0]+'" id="'+bad[2]+'" style="opacity:0">'+bad[1]+'</span><div class="nt" id="'+bad[2]+'n" style="opacity:0">'+note+'</div></td><td id="'+bad[2]+'d" style="'+(m?'color:#8b93ad':'')+';opacity:0">'+ne+'</td></tr>';
+H+=S('s3',kick('03','Podgląd skutków',13.7)+h2('Zanim zapiszesz, widzisz <span class="gradp">kogo to dotknie.</span>',13.7)+
+'<div class="glass" '+A(13.9,30)+' style="left:130px;top:240px;width:1660px;height:430px"><div class="ct">Przypisania, które zostaną skrócone lub usunięte</div><div class="abs" style="left:30px;right:30px;top:82px"><table class="pt"><tr><th style="width:230px">Pracownik</th><th style="width:190px">Rola w pojeździe</th><th style="width:200px">Data rozpoczęcia</th><th style="width:230px">Obecna data końcowa</th><th>Co się stanie</th><th style="width:230px">Nowa data końcowa</th></tr>'+
+trow(14.4,'Piotr Wrona','Kierowca','03.12.2026','19.12.2026',['a','Skrócenie','r1'],'Koniec ustawiony na dzień przed oddaniem','15.12.2026')+
+trow(14.8,'Marta Lipiec','Pasażer','07.12.2026','bezterminowe',['a','Skrócenie','r2'],'Koniec ustawiony na dzień przed oddaniem','15.12.2026')+
+trow(15.2,'Tomasz Kruk','Pasażer','17.12.2026','23.12.2026',['r','Usunięcie przypisania','r3'],'Zaczyna się w dniu oddania lub później','—',1)+'</table></div></div>'+
+'<div class="glass" '+A(15.0,30)+' style="left:130px;top:700px;width:1660px;height:290px">'+tlHTML()+'</div>');
+/* s4 */
+H+=S('s4',kick('04','Akceptacja i skutki',22.3)+h2('Jedno potwierdzenie — <span class="gradp">auto trafia do warsztatu.</span>',22.3)+
+'<div class="glass" '+A(22.5,30)+' style="left:130px;top:250px;width:850px;height:390px"><div class="ct">Konsekwencje rejestracji serwisu</div><div class="abs" style="left:36px;right:36px;top:92px">'+
+'<div class="ok" '+A(23.0,14)+'><span class="ic" style="background:rgba(251,191,36,.14);color:#fcd34d">'+IC('wrench',26)+'</span><b>Stan techniczny pojazdu zmieni się na „Warsztat”</b></div>'+
+'<div class="ok" '+A(23.4,14)+'><span class="ic" style="background:rgba(124,92,255,.18);color:#c4b5fd">'+IC('cut',26)+'</span><b>Przypisania zostaną skrócone do dnia przed oddaniem</b></div>'+
+'<div class="ok" '+A(23.8,14)+'><span class="ic" style="background:rgba(52,211,153,.14);color:#6ee7b7">'+IC('book',26)+'</span><b>W książce serwisowej pojawi się nowy wpis</b></div></div></div>'+
+'<div class="abs" '+A(24.0,16)+' style="left:130px;top:670px;width:850px;display:flex;align-items:center;gap:20px"><div class="cb" id="cb"><span id="cbi" style="color:#06251b;opacity:0;display:flex">'+IC('chk',30)+'</span></div><div style="font-size:26px;font-weight:700">Akceptuję konsekwencje serwisu</div></div>'+
+'<div class="abs" '+A(24.2,16)+' style="left:130px;top:760px;display:flex;gap:20px"><span class="btn" id="btnok">Zatwierdź rejestrację serwisu</span><span class="btn gh">Wróć do formularza</span></div>'+
+'<div class="glass" '+A(22.7,30)+' style="left:1010px;top:250px;width:790px;height:500px">'+boardHTML('b4',false)+'</div>'+
+'<div class="glass" '+A(23.0,30)+' style="left:1010px;top:780px;width:790px;height:200px"><div class="abs" style="left:30px;top:26px;display:flex;align-items:center;gap:16px">'+PLATE+'<span class="chip g" id="st4">Sprawny</span></div><div class="abs" id="entry4" style="left:30px;right:30px;top:88px;height:86px;border-radius:16px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.09);padding:14px 20px;opacity:0"><div class="sec" style="color:#6ee7b7">Książka serwisowa · nowy wpis</div><div style="font-size:22px;font-weight:700;margin-top:6px">Serwis #14 · Naprawa mechaniczna · 16.12.2026</div></div></div>');
+/* s5 */
+H+=S('s5',kick('05','Odbiór z warsztatu',29.6)+h2('Auto wraca. <span class="gradp">Koszt księguje się sam.</span>',29.6)+
+'<div class="glass" '+A(29.8,30)+' style="left:130px;top:240px;width:1080px;height:760px"><div class="ct" style="top:22px">Zakończ naprawę #14</div>'+
+'<div class="abs" '+A(30.1,12)+' style="left:36px;right:36px;top:84px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:18px"><div><div class="fl">Pojazd</div>'+PLATE.replace('font-size:20px','')+'</div><div><div class="fl">Typ serwisu</div><b style="font-size:21px">Naprawa mechaniczna</b></div><div><div class="fl">Data oddania</div><b style="font-size:21px">16.12.2026</b></div><div><div class="fl">Warsztat</div><b style="font-size:21px">Warsztat Przykładowy</b></div></div>'+
+'<div class="abs" '+A(30.5,12)+' style="left:36px;right:36px;top:168px;height:68px;border-radius:16px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.4);display:flex;align-items:center;gap:16px;padding:0 22px;font-size:21px;font-weight:600;color:#bfdbfe">'+IC('info',30,'flex:none')+'Po zakończeniu koszt naprawy zostanie automatycznie zaksięgowany jako Serwis #14</div>'+
+'<div class="glass in" '+A(30.9,16)+' style="left:36px;right:36px;top:256px;height:380px"><div class="abs" style="left:26px;top:18px;font-size:25px;font-weight:800">Wypełnij dane zakończenia</div>'+
+'<div class="abs" style="left:26px;right:26px;top:70px;display:grid;grid-template-columns:1fr 1fr;gap:22px 24px">'+
+'<div><div class="fl">Data odbioru pojazdu z warsztatu</div><div class="inp"><span '+TY(31.5,32.1,'18.12.2026')+'></span></div></div>'+
+'<div><div class="fl">Całkowity koszt naprawy</div><div class="inp" id="costin"><span id="costph" class="ph">np. 2800.00</span><span id="costv" '+TY(32.4,33.2,'2850.00')+'></span></div></div>'+
+'<div><div class="fl">Waluta</div><div class="inp">PLN</div></div>'+
+'<div><div class="fl">Nowy stan techniczny pojazdu po naprawie</div><div class="inp">Sprawny</div><div class="nt">Poprzedni stan: Sprawny</div></div></div></div>'+
+'<div class="abs" '+A(31.2,12)+' style="left:36px;top:664px;display:flex;gap:20px"><span class="btn" id="btn5">Zatwierdź zakończenie</span><span class="btn gh">Anuluj</span></div></div>'+
+'<div class="glass" '+A(30.2,30)+' style="left:1240px;top:240px;width:550px;height:760px"><div class="abs" style="left:0;right:0;top:36px;text-align:center">'+PLATE+'</div>'+
+'<div class="abs" id="van5" style="left:50px;top:110px;width:450px;height:195px"><svg width="450" height="195" viewBox="0 0 300 130"><use href="#van"/></svg></div>'+
+'<div class="abs" style="left:0;right:0;top:340px;text-align:center"><span class="chip a" id="st5" style="font-size:20px;height:42px;padding:0 20px">Stan: Warsztat</span></div>'+
+'<div class="abs" id="led5" style="left:36px;right:36px;top:430px;height:200px;border-radius:20px;border:1px dashed rgba(160,170,230,.35);padding:24px 26px"><div class="sec" id="led5h" style="color:#8b93ad">Księgowanie</div><div id="led5t" style="font-size:24px;font-weight:700;margin-top:14px;color:#59617c">Po zatwierdzeniu zakończenia</div><div id="led5v" class="mono" style="font-size:44px;font-weight:700;margin-top:14px;letter-spacing:-.03em;opacity:0">2 850,00 PLN</div></div></div>');
+/* s6 */
+const bc=(i,ti,tx2,col)=>'<div class="glass" '+A(i,36)+' style="position:relative;left:auto;top:auto;width:520px;height:330px;padding:34px 34px"><div style="width:62px;height:6px;border-radius:3px;background:'+col+';margin-bottom:26px"></div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:18px">'+ti+'</div><div style="font-size:24px;color:#aab2cc;line-height:1.35">'+tx2+'</div></div>';
+H+=S('s6','<div class="abs" id="bn" style="left:130px;right:130px;top:290px;display:flex;gap:50px">'+bc(36.7,'Plan bez „aut-widm”','Przypisania kierowcy i pasażerów kończą się dzień przed oddaniem do warsztatu.','#fbbf24')+bc(37.1,'Skutki widać przed zapisem','Tabela pokazuje, czyje przypisania się skrócą lub znikną.','#a78bfa')+bc(37.5,'Koszt księguje się sam','Po odbiorze auta jako Serwis #N — z nowym stanem technicznym.','#34d399')+'</div>'+
+'<div class="abs mono" id="aud" style="left:0;right:0;top:690px;text-align:center;font-size:26px;letter-spacing:.06em;color:#cfd5ea;opacity:0">Dla osoby od floty i koordynatora obsady</div>'+
+'<div class="abs" id="g2" style="left:0;right:0;top:330px;display:flex;justify-content:center;opacity:0"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>'+
+'<div class="abs" id="g3" style="left:0;right:0;top:560px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em;opacity:0">Warsztat w planie. <span class="gradp">Bez niespodzianek.</span></div>'+
+'<div class="abs mono" id="g4" style="left:0;right:0;top:680px;text-align:center;font-size:22px;letter-spacing:.06em;color:#8b93ad;opacity:0">Funkcja w systemie · wdrożenie produkcyjne niepotwierdzone</div>');
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)})),GT=$$('[data-ty]').map(e=>({e,v:e.dataset.ty.split(',').map(Number),s:e.dataset.tx}));
+const TOTAL=42;
+const SCN=[['#s0',0,3.3],['#s1',3.0,7.7],['#s2',7.4,14.0],['#s3',13.7,22.6],['#s4',22.3,29.9],['#s5',29.6,36.9],['#s6',36.6,TOTAL]];
+const CUR=[[23.3,24.5,25.2,'#cb',1180,900],[25.5,27.0,27.6,'#btnok',1150,820],[33.1,34.5,35.0,'#btn5',900,820]];
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>el.style.display=v?'':'none';
+function render(t){
+ t=Math.max(0,Math.min(TOTAL,t));
+ $('#b1').style.transform='translate('+(1100+Math.sin(t*.35)*180)+'px,'+(-150+Math.cos(t*.28)*120)+'px)';$('#b2').style.transform='translate('+(-200+Math.cos(t*.3)*160)+'px,'+(450+Math.sin(t*.25)*120)+'px)';$('#b3').style.transform='translate('+(700+Math.sin(t*.5+1)*260)+'px,'+(350+Math.cos(t*.4)*160)+'px)';
+ $('#grid').style.transform='translate('+((t*12)%80)+'px,'+((t*6)%80)+'px)';
+ SCN.forEach(([id,a,b])=>{const e=$(id);const on=t>=a&&t<b;e.style.display=on?'':'none';if(on){const first=a===0?1:k(t,a,a+.3,lin);e.style.opacity=first*(b===TOTAL?1:1-k(t,b-.3,b,lin))}});
+ GA.forEach(({e,v})=>{const p=k(t,v[0],v[0]+.7,eback);e.style.opacity=clamp((t-v[0])/.3);e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.97,1,p)+')'});
+ GT.forEach(({e,v,s})=>{const p=k(t,v[0],v[1],lin);const n=Math.floor(s.length*p);e.textContent=s.slice(0,n)+((p>0&&p<1)?'▏':'')});
+ const hud=k(t,3.0,3.6)*(1-k(t,36.4,36.8));$('#hud').style.opacity=hud;$('#hud').style.transform='translateY('+((1-hud)*-14)+'px)';
+ /* s0 */
+ {const a=k(t,.3,1.1,eback),b=k(t,1.4,2.2,eback);const A1=$('#h1a'),B1=$('#h1b');A1.style.opacity=clamp((t-.3)/.4);A1.style.transform='scale('+lerp(.9,1,a)+')';B1.style.opacity=clamp((t-1.4)/.4);B1.style.transform='translateY('+((1-b)*30)+'px)'}
+ /* s1 */
+ {const dr=k(t,3.2,4.7,eio),lf=k(t,4.8,5.4);$('#vanG').setAttribute('transform','translate('+(-520*(1-dr))+','+(-26*lf)+')');$('#lift').setAttribute('opacity',lf);$('#spk').setAttribute('opacity',lf>0.9?(.5+.5*Math.sin(t*14)):0);$('#wk1').style.opacity=k(t,5.3,5.8);
+  setBoard('b1',0,k(t,5.2,5.8,lin)*(t<7.7?1:0),t);}
+ /* s2 */
+ {const s=$('#st2');s.style.opacity=1}
+ /* s3 */
+ {const q=k(t,19.0,20.8,eio);['r1','r2','r3'].forEach((id,i)=>{const p=k(t,16.0+i*.5,16.6+i*.5,eback);const e=$('#'+id);e.style.opacity=clamp(p);e.style.transform='scale('+lerp(.7,1,p)+')';const n=k(t,16.6+i*.5,17.0+i*.5,lin);$('#'+id+'n').style.opacity=n;const d=k(t,17.6+i*.4,18.0+i*.4,lin);$('#'+id+'d').style.opacity=d;});
+  setTL(q)}
+ /* s4 */
+ {const cb=k(t,24.5,24.8,eback);$('#cbi').style.opacity=clamp(cb);$('#cbi').style.transform='scale('+cb+')';const c=$('#cb');c.style.background=cb>0?'linear-gradient(135deg,#34d399,#10b981)':'transparent';c.style.borderColor=cb>0?'#34d399':'#59617c';
+  const bn=$('#btnok');const en=k(t,24.6,25.0,lin);bn.style.opacity=lerp(.4,1,en);bn.style.filter='saturate('+lerp(.2,1,en)+')';
+  const q=k(t,27.0,28.8,eio);setBoard('b4',q,null,t);
+  const sw=t>=27.1;const s4=$('#st4');s4.textContent=sw?'Warsztat':'Sprawny';s4.className='chip '+(sw?'a':'g');const pop=k(t,27.1,27.6,eback);s4.style.transform=sw?'scale('+lerp(.6,1,pop)+')':'';
+  const en4=k(t,28.2,28.8,eback);$('#entry4').style.opacity=clamp(en4*1.4);$('#entry4').style.transform='translateY('+((1-en4)*24)+'px)'}
+ /* s5 */
+ {const typed=t>=32.4;$('#costph').style.display=typed?'none':'';$('#costin').style.borderColor=t>=32.3&&t<33.6?'#a78bfa':'';
+  const done=t>=34.6,pr=k(t,34.6,35.4,eio);const st=$('#st5');st.textContent=done&&pr>.55?'Stan: Sprawny':'Stan: Warsztat';st.className='chip '+(done&&pr>.55?'g':'a');
+  $('#van5').style.transform='translateX('+(pr<1?0:0)+'px)';const led=$('#led5');led.style.borderStyle=done?'solid':'dashed';led.style.borderColor=done?'rgba(52,211,153,.55)':'rgba(160,170,230,.35)';led.style.background=done?'rgba(52,211,153,.08)':'transparent';
+  $('#led5h').textContent=done?'Zaksięgowano automatycznie':'Księgowanie';$('#led5h').style.color=done?'#6ee7b7':'#8b93ad';
+  const lt=$('#led5t');lt.textContent=done?'Serwis #14 · Naprawa mechaniczna':'Po zatwierdzeniu zakończenia';lt.style.color=done?'#eef1fb':'#59617c';$('#led5v').style.opacity=k(t,34.8,35.4,lin);
+  $('#van5').style.opacity=1;$('#van5').style.transform=done?'translateX('+(Math.sin(pr*Math.PI)*30)+'px)':'none'}
+ /* kursor */
+ const seg=CUR.find(c=>t>c[0]&&t<c[2]);show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+ if(seg){const [a,cl,e,sel,fx,fy]=seg;const p=bpos($(sel));const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+  $('#cursor').style.transform='translate('+(x-6)+'px,'+(y-4)+'px) scale('+(1-pr*.15)+')';$('#cursor').style.opacity=1-k(t,e-.4,e);
+  const rp=k(t,cl+.05,cl+.7);$('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform='scale('+(.3+rp*1.4)+')'}
+ /* outro */
+ {const bn=1-k(t,39.4,39.9,lin);$('#bn').style.opacity=bn;$('#bn').style.display=bn<=0?'none':'flex';
+  const l=k(t,39.9,40.5,eback);$('#g2').style.opacity=clamp((t-39.9)/.3);$('#g2').style.transform='scale('+lerp(.8,1,l)+')';
+  const q=k(t,40.3,40.9);$('#g3').style.opacity=q;$('#g3').style.transform='translateY('+((1-q)*30)+'px)';$('#g4').style.opacity=k(t,40.9,41.4);
+  const au=k(t,38.3,38.8,lin)*bn;$('#aud').style.opacity=au}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(55-f*55)+'%,rgba(0,0,0,'+Math.min(1,.6+.4*f)+') 100%)';
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform='scale('+s+')';e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+/* sterowanie: play/pauza, od nowa, pasek postępu, spacja */
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px "JetBrains Mono",monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}';document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(){const now=performance.now();if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}}last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+</script></body></html>

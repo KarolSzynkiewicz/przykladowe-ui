@@ -1,0 +1,739 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Chrono — Karta pracownika. Jedno dossier 360°</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><style>
+:root{--bg:#0b0c17;--panel:#141526;--panel2:#1c1e35;--line:#303351;--txt:#f5f4ff;--mut:#b5b6cf;--in:#9694ff;--deep:#5148d8;--mint:#72efc5;
+--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#05050b;overflow:hidden}
+button{font-family:inherit}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(min(100vw / 1920px,100vh / 1080px));transform-origin:center;overflow:hidden;font-family:var(--sans);color:var(--txt);background:radial-gradient(ellipse 1100px 800px at 85% 0%,#292568 0%,transparent 68%),radial-gradient(ellipse 900px 650px at 0% 100%,#103b39 0%,transparent 70%),var(--bg)}
+#decor{position:absolute;inset:-100px;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:64px 64px;pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+#hud{position:absolute;left:64px;right:64px;top:20px;height:42px;display:flex;align-items:center;justify-content:space-between;z-index:60}
+.brandrow,.hright{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-size:29px;font-weight:800;letter-spacing:-.04em}
+.module{color:var(--mut);font-size:19px;margin-left:6px;padding-left:18px;border-left:1px solid var(--line)}
+.tag{font-size:16px;line-height:1;padding:8px 12px;border:1px solid #3b3d60;border-radius:6px;color:#dcdcf0;white-space:nowrap;background:#111220b0}
+.sys{color:var(--mint);border-color:#2e7062;background:#12312e}
+#tl{position:absolute;left:64px;right:64px;top:73px;height:44px;display:grid;grid-template-columns:7fr 9fr 10fr 10fr 6fr;gap:10px;z-index:60}
+.ch{cursor:pointer;border:0;background:none;padding:0;text-align:left;color:#a2a3c0;font-size:16px;font-weight:600}
+.ch .bar{height:4px;background:#2c2e49;border-radius:3px;overflow:hidden;margin-bottom:9px}
+.ch .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--in),var(--mint))}
+.ch.active{color:var(--txt)}
+#caps{position:absolute;left:64px;right:64px;top:124px;height:62px;z-index:40}
+.cap{position:absolute;inset:0;display:flex;align-items:center;font-size:38px;line-height:1.15;font-weight:650;letter-spacing:-.025em;opacity:0;white-space:nowrap}
+.cap em{font-style:normal;color:var(--mint)}
+.scene{position:absolute;inset:0;pointer-events:none}
+.abs{position:absolute}
+.kicker{font:600 18px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--in)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(140deg,#a5a1ff,#5750cf);color:#fff;font-weight:750;flex:none;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border:1px solid #414465;border-radius:9px;background:#20223a;color:var(--txt);font-size:19px;font-weight:600;white-space:nowrap}
+.primary{background:var(--deep);border-color:#7770f5;color:#fff}
+.mint{color:var(--mint)}
+.pill{display:inline-flex;align-items:center;gap:9px;border-radius:8px;padding:8px 14px;font-size:20px;font-weight:600;white-space:nowrap;background:#242642;color:#dedeff;border:1px solid #3c3e60}
+.pill.good{background:#143b34;color:var(--mint);border-color:#286558}
+.pill.unknown{border:1px dashed #77799d;background:transparent;color:#d0d0e5}
+
+/* 1: problem */
+#s1Left{left:88px;top:238px;width:850px}
+#s1Left h1{font-size:94px;line-height:.99;letter-spacing:-.055em;font-weight:780;margin:25px 0 36px}
+#s1Left h1 span{color:var(--in)}
+.persona{display:flex;align-items:center;gap:16px;font-size:24px;font-weight:650}
+.persona .avatar{width:58px;height:58px;font-size:20px;background:#72efc5;color:#102a25}
+.persona small{display:block;font-size:19px;color:var(--mut);font-weight:400;margin-top:3px}
+.questions{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px;width:810px}
+.q{height:104px;border:1px solid #34365a;background:#151629dd;border-radius:14px;padding:0 26px;display:flex;align-items:center;gap:20px;font-size:32px;font-weight:650;letter-spacing:-.025em}
+.q b{font:500 20px var(--mono);color:var(--in)}
+.frag{position:absolute;box-shadow:0 30px 70px #0008}
+.sheet{background:#eeedf7;color:#222239;border-radius:12px;overflow:hidden}
+.sheetTop{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:#deddf0;font:600 19px var(--mono)}
+.sheet table{width:100%;border-collapse:collapse;font-size:21px}
+.sheet th,.sheet td{padding:15px 20px;text-align:left;border-bottom:1px solid #d2d1e3;border-right:1px solid #deddea}
+.sheet th{font-size:16px;color:#555570;background:#f7f6fc;font-weight:600}
+.sheet td:last-child,.sheet th:last-child{border-right:0}
+.sheet .unknownCell{color:#a04455;font-weight:700}
+#sheetA{left:950px;top:222px;width:548px}
+#sheetB{left:930px;top:610px;width:540px}
+#phone{left:1507px;top:238px;width:333px;height:700px;background:#1c1d31;border:9px solid #3b3d5b;border-radius:42px;padding:22px 18px;z-index:3}
+.phoneTop{height:8px;width:86px;background:#454767;border-radius:8px;margin:0 auto 28px}
+.phoneName{text-align:center;font-size:23px;font-weight:700;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.msg{margin-top:22px;background:#2d2f4d;padding:15px 17px;border-radius:17px 17px 17px 4px;font-size:21px;line-height:1.35}
+.msg.me{background:#4b43bd;border-radius:17px 17px 4px 17px;margin-left:32px}
+#call{left:1130px;top:510px;width:450px;background:#24243e;border:1px solid #505078;border-radius:18px;padding:20px 23px;display:flex;align-items:center;gap:17px;z-index:5}
+.callIcon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#493044;color:#ffb5c3;flex:none}
+#call strong{display:block;font-size:24px}
+#call small{display:block;font-size:19px;color:var(--mut);margin-top:4px}
+
+/* employee card */
+.win{position:absolute;left:64px;top:204px;width:1792px;height:782px;background:#131423f7;border:1px solid #393b5e;border-radius:22px;box-shadow:0 35px 100px #0007;overflow:hidden}
+.appbar{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid var(--line);background:#17182b}
+.appbar .left{display:flex;align-items:center;gap:25px;font-size:20px}
+.back{color:var(--mut)}
+.appbar strong{font-size:22px}
+.appbar .btn{height:38px;font-size:18px}
+#hero2{position:absolute;left:0;right:0;top:58px;height:326px;padding:40px 48px;display:flex;align-items:center;gap:42px;overflow:hidden;background:linear-gradient(110deg,#292663 0%,#1c1b40 54%,#142b31 120%)}
+.avatarWrap{position:relative;width:220px;height:220px;flex:none;display:flex;align-items:center;justify-content:center}
+.avatarWrap:before,.avatarWrap:after{content:"";position:absolute;inset:-12px;border:1px solid #a5a1ff55;border-radius:50%}
+.avatarWrap:after{inset:-32px;border-color:#a5a1ff25}
+#hero2 .avatar{width:190px;height:190px;font-size:76px}
+#hero2 h1{font-size:86px;line-height:1;letter-spacing:-.05em;margin:18px 0 22px}
+.heroLine{display:flex;align-items:center;gap:14px}
+#hero2 .pill{font-size:24px;padding:10px 17px}
+.employed{display:flex;align-items:center;gap:12px;font-size:23px;color:#d6d6eb}
+#location2{margin-left:auto;width:330px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding-left:40px;border-left:1px solid #ffffff25}
+#location2 .kicker{color:var(--mint)}
+#location2 .bigloc{font-size:52px;font-weight:700;letter-spacing:-.035em;white-space:nowrap}
+#groups2{position:absolute;left:30px;right:30px;top:408px;bottom:28px;display:grid;grid-template-columns:.8fr 1.7fr 1fr;gap:20px}
+.group2{background:#191a2e;border:1px solid var(--line);border-radius:15px;padding:22px 24px}
+.glabel{font:600 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--in);margin-bottom:14px}
+.gitems{display:flex;flex-direction:column;gap:8px}
+#groups2 .work .gitems{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:8px 12px}
+.gitem{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 15px;border-radius:8px;font-size:22px;color:#e3e3f3;background:#202138;white-space:nowrap}
+.gitem.active{background:#343078;color:#fff;box-shadow:inset 3px 0 0 var(--mint)}
+.gitem .arrow{color:var(--mint)}
+
+#heroMini{position:absolute;left:0;right:0;top:58px;height:112px;padding:0 30px;display:flex;align-items:center;gap:20px;background:linear-gradient(100deg,#242252,#181a30 65%);border-bottom:1px solid var(--line)}
+#heroMini .avatar{width:70px;height:70px;font-size:26px}
+#heroMini h2{font-size:35px;letter-spacing:-.035em;line-height:1.05;margin-bottom:9px}
+#heroMini .miniRoles{display:flex;gap:20px;font-size:19px;color:#d5d5ec}
+#heroMini .spacer{flex:1}
+#heroMini .pill{font-size:19px;padding:8px 13px}
+#rail{position:absolute;left:0;top:170px;bottom:0;width:300px;border-right:1px solid var(--line);padding:18px 16px;background:#111220}
+.rgroup+.rgroup{margin-top:13px}
+.rgroup .glabel{font-size:14px;margin:0 0 5px 12px}
+.ritem{height:40px;display:flex;align-items:center;padding:0 12px;border-radius:7px;font-size:18px;color:#c3c4dc;white-space:nowrap}
+.ritem.active{background:#343078;color:#fff;font-weight:650;box-shadow:inset 3px 0 0 var(--mint)}
+.panel{position:absolute;left:300px;right:0;top:170px;bottom:0;padding:28px 34px}
+.ptitle{display:flex;align-items:center;justify-content:space-between;height:48px}
+.ptitle h3{font-size:32px;letter-spacing:-.025em}
+.quote{margin-top:14px;padding:17px 22px;border-left:4px solid var(--in);background:#222144;border-radius:0 10px 10px 0;font-size:22px;line-height:1.4;color:#e5e4ff;white-space:nowrap}
+.role{position:absolute;left:34px;right:34px;height:126px;border:1px solid var(--line);background:#191a2e;border-radius:14px;padding:17px 22px}
+.roleName{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:700;margin-bottom:12px}
+.roleName small{font-size:18px;font-weight:500;color:var(--mut)}
+.roleFields{display:grid;grid-template-columns:440px 1fr 140px;gap:16px}
+.field{height:49px;border:1px solid #454765;border-radius:9px;background:#111220;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:21px;white-space:nowrap}
+.field.placeholder{color:#a6a7c2}
+.field.focus{border-color:var(--in);box-shadow:0 0 0 3px #9694ff30}
+.role .btn{height:49px;font-size:21px}
+#dropdown{position:absolute;left:56px;top:232px;width:440px;z-index:20;background:#20213b;border:1px solid #7773dc;border-radius:11px;padding:7px;box-shadow:0 25px 60px #000b}
+.option{height:45px;display:flex;align-items:center;padding:0 15px;border-radius:7px;font-size:21px}
+.option.hover{background:#4b43bd;color:white}
+#lower{position:absolute;left:34px;right:34px;top:420px;bottom:24px;display:grid;grid-template-columns:1.65fr 1fr;gap:18px}
+.lowerBox{border:1px solid var(--line);border-radius:14px;background:#17182a;padding:20px 22px;position:relative}
+.lowerBox h4{font-size:22px;margin-bottom:17px}
+.hist{font-size:20px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center}
+.hist .sub{width:100%;color:var(--mut);font-size:19px}
+.mono{font-family:var(--mono)}
+#candidate{position:absolute;right:22px;bottom:18px;color:#bcbaff;font-size:20px;text-decoration:underline;text-underline-offset:4px}
+#life{display:flex;gap:14px;align-items:center;font-size:20px}
+
+/* timeline */
+.axisTools{display:flex;gap:12px;align-items:center}
+#axisRange{font:500 20px var(--mono);color:var(--mut);margin-right:14px}
+#axis{position:absolute;left:34px;right:34px;top:106px;height:478px;border:1px solid var(--line);border-radius:14px;background:#17182a;overflow:hidden}
+#axisDates{position:absolute;left:142px;right:0;top:0;height:48px;overflow:hidden;border-bottom:1px solid var(--line)}
+#axisMarkers{position:absolute;left:142px;right:0;top:48px;height:54px;overflow:hidden;border-bottom:1px solid var(--line)}
+.tick{position:absolute;top:0;height:48px;padding:13px 0 0 10px;font:500 17px var(--mono);color:var(--mut);border-left:1px solid #383a58}
+.marker{position:absolute;top:0;width:0;height:100%}
+.marker span{position:absolute;top:10px;left:0;transform:translateX(-50%);font-size:17px;font-weight:650;white-space:nowrap;padding:5px 9px;border-radius:6px;background:#262744;color:#dddcfb}
+.lane{position:absolute;left:0;right:0;height:93px;border-bottom:1px solid #292b45}
+.lane:last-child{border-bottom:0}
+.laneName{position:absolute;left:22px;top:0;height:93px;display:flex;align-items:center;font-size:22px;font-weight:650}
+.track{position:absolute;left:142px;right:0;top:0;bottom:0;overflow:hidden}
+.seg{position:absolute;top:15px;height:62px;border-radius:9px;overflow:hidden;border:1px solid;font-size:21px;font-weight:650}
+.seg span{position:absolute;top:0;height:60px;display:flex;align-items:center;white-space:nowrap}
+.rot{background:#37327f;border-color:#7770e8;color:#fff}
+.proj{background:#174b43;border-color:#3d9d83;color:#d7ffef}
+.home{background:#293c61;border-color:#5b79b2;color:#e0ebff}
+.car{background:#3b3150;border-color:#9b7dba;color:#f2e6ff}
+.todayLine{position:absolute;top:0;bottom:0;width:2px;background:var(--mint);z-index:3}
+#axisToday{position:absolute;top:48px;width:2px;background:#72efc5aa;z-index:4}
+#todayTag{position:absolute;top:8px;font:600 15px var(--mono);color:#09271f;background:var(--mint);border-radius:5px;padding:4px 7px;z-index:5;transform:translateX(-50%)}
+
+/* evaluations */
+table.eval{width:100%;border-collapse:separate;border-spacing:0;margin-top:28px;table-layout:fixed}
+.eval th{font-size:20px;color:var(--mut);font-weight:600;text-align:center;padding:18px 5px;background:#202138;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eval th:first-child,.eval td:first-child{text-align:left;padding-left:20px}
+.eval th:last-child,.eval td:last-child{text-align:left;padding-left:24px}
+.eval td{height:119px;text-align:center;font-size:25px;border-bottom:1px solid var(--line);background:#18192b;white-space:nowrap}
+.eval td:first-child{font:500 21px var(--mono)}
+.score{display:inline-block;min-width:84px;padding:10px 10px;border-radius:9px;background:#183d35;color:#a2f5d8;font-size:25px;font-weight:650}
+.avg{color:#fff;font-weight:750;font-size:28px}
+#evalNote{position:absolute;left:34px;right:34px;bottom:28px;height:78px;border-left:4px solid var(--in);background:#222144;border-radius:0 10px 10px 0;padding:0 24px;display:flex;align-items:center;font-size:23px;color:#e5e4ff}
+
+/* final */
+#s5Left{left:100px;top:270px;width:790px}
+#s5Left h1{font-size:104px;line-height:1;letter-spacing:-.055em;font-weight:780;margin:28px 0 30px}
+#s5Left h1 span{color:var(--mint)}
+#s5Left p{font-size:29px;line-height:1.4;color:#c9c9df;max-width:690px}
+#finalMeta{position:absolute;left:100px;bottom:132px;display:flex;align-items:center;gap:16px;font-size:24px;color:#d8d8eb}
+#finalMeta strong{font-size:38px;letter-spacing:-.04em;color:white}
+#summary{left:940px;top:226px;width:880px;height:724px;background:linear-gradient(145deg,#24215a,#151629 45%);border:1px solid #55518f;border-radius:26px;padding:32px 36px;box-shadow:0 40px 100px #0008}
+.sumHead{display:flex;align-items:center;gap:22px;padding-bottom:25px;border-bottom:1px solid #414066;margin-bottom:10px}
+.sumHead .avatar{width:82px;height:82px;font-size:30px}
+.sumHead h2{font-size:43px;letter-spacing:-.035em}
+.sumHead small{display:block;color:var(--mut);font-size:20px;margin-top:4px}
+.sumRow{height:108px;display:grid;grid-template-columns:210px 1fr;align-items:center;border-bottom:1px solid #30304f;gap:18px}
+.sumRow:last-child{border-bottom:0}
+.sumRow .sl{font-size:21px;color:var(--mut);display:flex;align-items:center;gap:12px}
+.sumRow .sl i{width:9px;height:9px;border-radius:50%;background:var(--mint);display:inline-block}
+.sumRow .sv{font-size:27px;font-weight:650;letter-spacing:-.015em;line-height:1.25}
+.sumRow .sv small{display:block;font-size:20px;color:#c4c4df;font-weight:400;margin-top:5px}
+
+#cursor{position:absolute;left:0;top:0;width:39px;height:44px;z-index:100;filter:drop-shadow(0 4px 6px #0009);pointer-events:none;transform-origin:3px 2px}
+#ripple{position:absolute;width:64px;height:64px;border:3px solid var(--mint);border-radius:50%;z-index:99;pointer-events:none;margin:-32px 0 0 -32px}
+
+#ctl{position:fixed;z-index:100;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#141526f5;border:1px solid #3d3e65;border-radius:12px;color:var(--txt);font:500 15px var(--sans);transform-origin:top left;box-shadow:0 8px 30px #0005}
+#ctl button{height:36px;border:0;border-radius:7px;padding:0 13px;background:#292a48;color:var(--txt);font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap}
+#ctl #bp{background:var(--mint);color:#09271f;min-width:88px}
+#pg{position:relative;flex:1;height:36px;display:flex;align-items:center;cursor:pointer;touch-action:none;min-width:40px}
+#pg:before{content:"";position:absolute;left:0;right:0;height:6px;background:#383a59;border-radius:5px}
+#pgf{position:absolute;left:0;height:6px;width:0;background:linear-gradient(90deg,var(--in),var(--mint));border-radius:5px;pointer-events:none}
+#thumb{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;transform:translateX(-50%);pointer-events:none}
+#tc{font:500 14px var(--mono);white-space:nowrap;min-width:100px;text-align:right}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#poster{position:absolute;inset:0;z-index:200;background:#101120;padding:100px 120px}
+#poster h1{font-size:100px;line-height:1.03;letter-spacing:-.05em;margin:40px 0 30px}
+#poster h1 span{color:var(--mint)}
+#poster .sub{font-size:32px;color:var(--mut);margin-bottom:60px}
+#poster .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+#poster .pgrid div{background:#1c1d35;border:1px solid var(--line);border-radius:16px;padding:30px;font-size:28px;line-height:1.4}
+#poster .pgrid b{display:block;color:var(--in);font-size:23px;margin-bottom:18px}
+#poster .msg{margin-top:70px;font-size:36px;font-weight:700}
+#poster .labels{display:flex;gap:12px;margin-top:30px}
+@media(max-width:699px){
+#ctl{display:grid;grid-template-columns:1fr 1fr auto;gap:4px 8px;padding:8px 10px}
+#ctl #pg{grid-column:1/-1;grid-row:1;width:100%}
+#ctl #tc{min-width:0;font-size:12px}
+#ctl button{padding:0 8px}
+}
+
+/* Layout adjustments */
+.role{height:116px;padding:13px 22px}
+.roleName{font-size:24px;line-height:29px;margin-bottom:9px}
+.field,.role .btn{height:46px}
+#role1{top:160px}
+#role2{top:288px}
+.eval th{padding:14px 5px}
+.eval td{height:105px}
+#evalNote{font-size:21px}
+
+#phone{left:1490px;width:350px}
+.msg{margin-top:17px;font-size:21px}
+#phone #call{position:absolute;left:12px;right:12px;bottom:22px;width:auto;padding:16px 13px;gap:12px;background:#302b48;box-shadow:none}
+#phone #call strong{font-size:20px}
+#phone #call small{font-size:16px}
+#historyOld{position:absolute;left:22px;top:58px}
+#historyNew{position:absolute;left:22px;right:22px;top:58px}
+#sheetA{left:925px;top:225px;width:525px}
+#sheetB{left:935px;top:595px;width:515px}
+
+#phone #call{bottom:24px}
+#phone #call .callIcon{width:42px;height:42px}
+#todayTag{white-space:nowrap}
+
+#poster .msg{margin:70px 0 0;padding:0;background:none;border-radius:0}
+</style></head>
+
+<body>
+<div id="stage">
+<div id="decor"></div>
+<div id="hud">
+ <div class="brandrow"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#9694ff"/><path d="M17 8v9l6 4" fill="none" stroke="#111024" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Chrono</div><span class="module">Karta pracownika</span></div>
+ <div class="hright"><span class="tag sys">W systemie</span><span class="tag">Dane przykładowe</span><span class="tag">Układ ekranu: koncepcja</span></div>
+</div>
+<div id="tl" aria-label="Rozdziały filmu"></div>
+<div id="caps"></div>
+
+<section class="scene" id="s1">
+ <div class="abs" id="s1Left">
+  <div class="kicker">Nowy projekt · Hala Północ</div>
+  <h1>Kogo wysłać<br><span>do nowej ekipy?</span></h1>
+  <div class="persona"><span class="avatar">AL</span><div>Anna L. i dział kadr<small>Przed przypisaniem pracownika do projektu</small></div></div>
+  <div class="questions">
+   <div class="q"><b>01</b>Kim on jest?</div>
+   <div class="q"><b>02</b>Gdzie teraz jest?</div>
+   <div class="q"><b>03</b>Co umie?</div>
+   <div class="q"><b>04</b>Jak pracuje?</div>
+  </div>
+ </div>
+ <div class="frag sheet" id="sheetA">
+  <div class="sheetTop"><span>obsada_grudzień.xlsx</span><span>Arkusz 1</span></div>
+  <table><tr><th>Pracownik</th><th>Lokalizacja</th><th>Zawód</th></tr>
+  <tr><td>Tomasz Wrona</td><td class="unknownCell">?</td><td>Spawacz</td></tr>
+  <tr><td>Paweł N.</td><td>Baza</td><td>Monter</td></tr>
+  <tr><td>Jan K.</td><td>—</td><td class="unknownCell">?</td></tr></table>
+ </div>
+ <div class="frag" id="phone">
+  <div class="phoneTop"></div><div class="phoneName">Wiadomości</div>
+  <div class="msg me" id="msg1">Tomasz jest teraz w bazie?</div>
+  <div class="msg" id="msg2">Chyba tak. Zapytaj kadry.</div>
+  <div class="msg me" id="msg3">A w czym pracuje samodzielnie?</div>
+  <div class="msg" id="msg4">Oceny są w innym arkuszu…</div>
+ <div class="frag" id="call">
+  <div class="callIcon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.4-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+  <div><strong>Nieodebrane połączenie</strong><small>Trzeba jeszcze raz zadzwonić</small></div>
+ </div>
+
+ </div>
+ <div class="frag sheet" id="sheetB">
+  <div class="sheetTop"><span>oceny_kopia.xlsx</span><span>Arkusz 3</span></div>
+  <table><tr><th>Pracownik</th><th>Ostatni wpis</th></tr>
+  <tr><td>Tomasz Wrona</td><td class="unknownCell">Sprawdź plik…</td></tr>
+  <tr><td>Paweł N.</td><td>—</td></tr>
+  <tr><td>Jan K.</td><td>—</td></tr></table>
+ </div>
+</section>
+
+<section class="scene" id="s2">
+ <div class="win" id="win2">
+ <div class="appbar"><div class="left"><span class="back">← Wróć do listy</span><strong>Pracownik</strong></div><span class="btn">Edytuj</span></div>
+ <div id="hero2">
+   <div class="avatarWrap"><div class="avatar">TW</div></div>
+   <div id="identity2">
+     <div class="employed" id="status2"><span class="pill good">Zatrudniony</span><span>od 2023-03-13</span></div>
+     <h1>Tomasz Wrona</h1>
+     <div class="heroLine" id="roles2"><span class="pill unknown">Spawacz · Nieustalone</span><span class="pill">Monter · 2 — Podstawowa samodzielność</span></div>
+   </div>
+   <div id="location2"><div class="kicker">Bieżąca lokalizacja</div><div class="bigloc">🏠 Baza</div></div>
+ </div>
+ <div id="groups2"></div>
+ </div>
+</section>
+
+<section class="scene" id="s3">
+ <div class="win" id="win3">
+ <div class="appbar"><div class="left"><span class="back">← Wróć do listy</span><strong>Pracownik</strong></div><span class="btn">Edytuj</span></div>
+ <div id="heroMini">
+   <div class="avatar">TW</div>
+   <div><h2>Tomasz Wrona</h2><div class="miniRoles"><span id="miniRole" class="mint">Spawacz · Nieustalone</span><span>Monter · 2 — Podstawowa samodzielność</span></div></div>
+   <div class="spacer"></div>
+   <span class="pill good">Zatrudniony</span><span style="font-size:20px;color:#d6d6eb;margin-right:22px">od 2023-03-13</span>
+   <span class="pill">🏠 Baza</span>
+ </div>
+ <nav id="rail"></nav>
+
+ <div class="panel" id="pSkills">
+   <div class="ptitle"><h3>Zawody i seniority</h3></div>
+   <div class="quote" id="quote">Poziom należy do zawodu, nie do człowieka. Puste = nieustalone, nie poziom 1. Ocena okresowa i staż to osobne informacje.</div>
+   <div class="role" id="role1" style="top:164px">
+     <div class="roleName">Spawacz <small id="roleState">· Nieustalone</small></div>
+     <div class="roleFields"><div class="field" id="select1"><span id="selectText">Nieustalone</span><span>⌄</span></div><div class="field placeholder" id="comment1"><span id="commentText">Komentarz (opcjonalnie)</span></div><span class="btn primary" id="save1">Zapisz</span></div>
+   </div>
+   <div class="role" id="role2" style="top:288px">
+     <div class="roleName">Monter <small>· 2 — Podstawowa samodzielność</small></div>
+     <div class="roleFields"><div class="field"><span>2 — Podstawowa samodzielność</span><span>⌄</span></div><div class="field placeholder"><span>Komentarz (opcjonalnie)</span></div><span class="btn primary">Zapisz</span></div>
+   </div>
+   <div id="lower">
+     <div class="lowerBox" id="historyBox"><h4>Historia zmian</h4>
+       <div id="historyOld" class="hist"><strong>Monter</strong><span class="mono">? → 2</span><span class="mono" style="color:var(--mut)">2025-06-10</span><span style="color:var(--mut)">Anna L.</span></div>
+       <div id="historyNew" class="hist"><strong>Spawacz</strong><span class="mono mint">? → 3</span><span class="mono" style="color:var(--mut)">2026-12-30</span><span style="color:var(--mut)">Anna L.</span><div class="sub">Samodzielnie spawa konstrukcje stalowe.</div></div>
+     </div>
+     <div class="lowerBox"><h4>Cykl życia</h4><div id="life"><span class="pill good">Zatrudnienie</span><span class="mono">2023-03-13</span></div><div id="candidate">Karta kandydata ↗</div></div>
+   </div>
+   <div id="dropdown">
+    <div class="option">Nieustalone</div>
+    <div class="option">1 — Przyuczenie</div>
+    <div class="option">2 — Podstawowa samodzielność</div>
+    <div class="option" id="opt3">3 — Samodzielny fachowiec</div>
+    <div class="option">4 — Ekspert</div>
+   </div>
+ </div>
+
+ <div class="panel" id="pAxis">
+   <div class="ptitle"><h3>Oś przypisań</h3><div class="axisTools"><span id="axisRange"></span><span class="btn" id="earlier">Wcześniej</span><span class="btn" id="later">Później</span></div></div>
+   <div id="axis"></div>
+ </div>
+
+ <div class="panel" id="pEval">
+   <div class="ptitle"><h3>Oceny Pracownika</h3><span class="btn primary">Dodaj Ocenę</span></div>
+   <table class="eval">
+    <colgroup><col style="width:160px"><col><col><col><col><col><col style="width:155px"></colgroup>
+    <thead><tr><th>Data</th><th>Zaangażowanie</th><th>Umiejętności</th><th>Porządek</th><th>Zachowanie</th><th>Średnia</th><th>Ocenił</th></tr></thead>
+    <tbody id="evalBody"></tbody>
+   </table>
+   <div id="evalNote">Poziom należy do zawodu, nie do człowieka. Puste = nieustalone, nie poziom 1. Ocena okresowa i staż to osobne informacje.</div>
+ </div>
+ </div>
+</section>
+
+<section class="scene" id="s5">
+ <div class="abs" id="s5Left">
+   <div class="kicker">Karta pracownika</div>
+   <h1>Jedno dossier.<br><span>Pełny obraz<br>pracownika.</span></h1>
+   <p>Wszystkie odpowiedzi przed<br>przypisaniem do nowego projektu.</p>
+ </div>
+ <div class="abs" id="summary">
+   <div class="sumHead"><div class="avatar">TW</div><div><h2>Tomasz Wrona</h2><small>Pracownik</small></div></div>
+   <div class="sumRow"><div class="sl"><i></i>Status</div><div class="sv mint">Zatrudniony <span style="font-size:22px;color:#d5d5ec;font-weight:400">od 2023-03-13</span></div></div>
+   <div class="sumRow"><div class="sl"><i></i>Lokalizacja</div><div class="sv">🏠 Baza</div></div>
+   <div class="sumRow"><div class="sl"><i></i>Kompetencje</div><div class="sv">Spawacz · 3 — Samodzielny fachowiec<small>Monter · 2 — Podstawowa samodzielność</small></div></div>
+   <div class="sumRow"><div class="sl"><i></i>Przypisania</div><div class="sv">Rotacja · Projekt · Dom · Auto</div></div>
+   <div class="sumRow"><div class="sl"><i></i>Oceny</div><div class="sv">Średnia 8,75/10<small>2026-12-11 · Ocenił: Anna L.</small></div></div>
+ </div>
+ <div id="finalMeta"><strong>Chrono</strong><span>·</span><span class="mint">W systemie</span><span>·</span><span>Dane przykładowe</span></div>
+</section>
+
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 32 36" aria-hidden="true"><path d="M3 2L28 19L17 21L12 33Z" fill="#ffffff" stroke="#111124" stroke-width="2.5" stroke-linejoin="round"/></svg>
+
+<noscript>
+<style>.scene,#caps,#cursor,#ripple,#tl{display:none!important}</style>
+<div id="poster">
+ <div class="kicker">Chrono · Karta pracownika</div>
+ <h1>Jedno dossier.<br><span>Pełny obraz pracownika.</span></h1>
+ <div class="sub">Tomasz Wrona · Zatrudniony od 2023-03-13 · 🏠 Baza</div>
+ <div class="pgrid">
+  <div><b>Profil</b>Informacje<br>Dokumenty</div>
+  <div><b>Praca</b>Oś przypisań<br>Rotacje</div>
+  <div><b>Kadry</b>Oceny<br>Przypisania do spółek</div>
+  <div><b>Zawody i seniority</b>Spawacz<br>3 — Samodzielny fachowiec</div>
+ </div>
+ <div class="msg">Otwórz w Chrome lub Safari</div>
+ <div class="labels"><span class="tag sys">W systemie</span><span class="tag">Dane przykładowe</span><span class="tag">Układ ekranu: koncepcja</span></div>
+</div>
+</noscript>
+</div>
+<script>
+(() => {
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TOTAL=42;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const out=p=>1-Math.pow(1-p,3);
+const k=(t,a,b,e=ease)=>e(clamp((t-a)/(b-a)));
+function el(x){return typeof x==='string'?$(x):x;}
+function show(x,o=1){const e=el(x);e.style.opacity=String(o);e.style.visibility=o<=.001?'hidden':'visible';}
+function enter(x,t,a,dy=24,dur=.65){const e=el(x),p=k(t,a,a+dur,out);show(e,p);e.style.transform='translateY('+((1-p)*dy)+'px)';}
+function txt(x,s){const e=el(x);if(e.textContent!==s)e.textContent=s;}
+
+const chapters=[[0,7,'Przed nowym projektem'],[7,16,'Karta pracownika'],[16,26,'Zawody i seniority'],[26,36,'Przypisania i oceny'],[36,42,'Jedno dossier']];
+$('#tl').innerHTML=chapters.map((c,i)=>'<button class="ch" data-i="'+i+'"><div class="bar"><i></i></div>0'+(i+1)+' · '+c[2]+'</button>').join('');
+const captions=[
+ [0,3.4,'Nowy projekt czeka na obsadę. <em>Kierownik i kadry rozważają Tomasza Wronę.</em>'],
+ [3.4,7,'Odpowiedzi są rozsiane <em>po arkuszach, wiadomościach i rozmowach.</em>'],
+ [7,11.6,'Kim jest Tomasz i gdzie teraz jest? <em>Status, zawody i lokalizacja na jednej karcie.</em>'],
+ [11.6,16,'Profil, Praca i Kadry — <em>wszystkie sekcje w zasięgu jednego kliknięcia.</em>'],
+ [16,20.6,'Co umie Tomasz? <em>Każdy zawód ma własny poziom seniority.</em>'],
+ [20.6,26,'Kadry ustalają poziom spawacza, <em>dodają komentarz i zapisują zmianę.</em>'],
+ [26,31.5,'Oś przypisań pokazuje <em>rotacje, projekty, zakwaterowanie i transport.</em>'],
+ [31.5,36,'Jak pracuje Tomasz? <em>Sprawdźmy jego oceny okresowe.</em>'],
+ [36,42,'Przed przypisaniem do projektu <em>kierownik i kadry zaglądają w jedno miejsce.</em>']
+];
+$('#caps').innerHTML=captions.map(c=>'<div class="cap"><span>'+c[2]+'</span></div>').join('');
+
+const groups=[
+ ['Profil',[['info','Informacje'],['docs','Dokumenty']]],
+ ['Praca',[['axis','Oś przypisań'],['rot','Rotacje'],['proj','Przypisania do projektów'],['car','Przypisania do aut'],['home','Przypisania do domów'],['eq','Asortyment'],['hours','Godziny']]],
+ ['Kadry',[['company','Przypisania do spółek'],['eval','Oceny']]]
+];
+$('#groups2').innerHTML=groups.map((g,i)=>'<div class="group2 '+(i===1?'work':'')+'"><div class="glabel">'+g[0]+'</div><div class="gitems">'+g[1].map(x=>'<div class="gitem '+(x[0]==='info'?'active':'')+'" id="over-'+x[0]+'">'+x[1]+(x[0]==='info'?'<span class="arrow">→</span>':'')+'</div>').join('')+'</div></div>').join('');
+$('#rail').innerHTML=groups.map(g=>'<div class="rgroup"><div class="glabel">'+g[0]+'</div>'+g[1].map(x=>'<div class="ritem" id="tab-'+x[0]+'">'+x[1]+'</div>').join('')+'</div>').join('');
+
+const evaluations=[
+ ['2026-12-11',9,9,8,9,'8,75','Anna L.'],
+ ['2026-09-18',8,8,8,9,'8,25','Piotr M.'],
+ ['2026-06-19',8,7,7,9,'7,75','Anna L.']
+];
+$('#evalBody').innerHTML=evaluations.map(r=>'<tr><td>'+r[0]+'</td>'+r.slice(1,5).map(v=>'<td><span class="score">'+v+'/10</span></td>').join('')+'<td><strong class="avg">'+r[5]+'/10</strong></td><td>'+r[6]+'</td></tr>').join('');
+
+// Timeline starts Monday 2026-11-23. Later moves by four weeks.
+const DAY=86400000;
+const base=Date.UTC(2026,10,23);
+const d=(m,day,y=2026)=>Math.round((Date.UTC(y,m-1,day)-base)/DAY);
+const TRACK=1424-2-142;
+const SPAN=56;
+const lanes=[
+ ['Rotacja','rot',[[d(11,23),d(12,12),'Rotacja · listopad–grudzień'],[d(1,4,2027),d(1,23,2027),'Rotacja · styczeń'],[d(2,1,2027),d(2,13,2027),'Rotacja · luty']]],
+ ['Projekt','proj',[[d(11,23),d(12,2),'Hala Południe'],[d(12,2),d(12,12),'Magazyn Wschód'],[d(1,4,2027),d(1,23,2027),'Magazyn Wschód'],[d(2,1,2027),d(2,13,2027),'Hala Południe']]],
+ ['Dom','home',[[d(11,23),d(12,12),'Dom Lipowa'],[d(1,4,2027),d(1,23,2027),'Dom Polna'],[d(2,1,2027),d(2,13,2027),'Dom Lipowa']]],
+ ['Auto','car',[[d(11,23),d(12,12),'Bus 04 · Kierowca'],[d(1,4,2027),d(1,23,2027),'Bus 04 · Kierowca'],[d(2,1,2027),d(2,13,2027),'Bus 02 · Pasażer']]]
+];
+const markers=[
+ [d(11,23),'Przyjazd'],[d(12,2),'Transfer'],[d(12,11),'Zjazd'],
+ [d(1,4,2027),'Przyjazd'],[d(1,22,2027),'Zjazd'],[d(2,1,2027),'Przyjazd'],[d(2,12,2027),'Zjazd']
+];
+let axis='<div id="axisDates"></div><div id="axisMarkers"></div>';
+lanes.forEach((l,i)=>{
+ axis+='<div class="lane" style="top:'+(102+i*93)+'px"><div class="laneName">'+l[0]+'</div><div class="track">'+
+ Array.from({length:16},(_,j)=>'<i class="gridline" data-day="'+(j*7)+'" style="position:absolute;top:0;bottom:0;width:1px;background:#ffffff0c"></i>').join('')+
+ l[2].map(b=>'<div class="seg '+l[1]+'" data-a="'+b[0]+'" data-b="'+b[1]+'"><span>'+b[2]+'</span></div>').join('')+'</div></div>';
+});
+$('#axis').innerHTML=axis;
+const dateLabel=(day,long=false)=>{const dt=new Date(base+day*DAY);return String(dt.getUTCDate()).padStart(2,'0')+'.'+String(dt.getUTCMonth()+1).padStart(2,'0')+(long?'.'+dt.getUTCFullYear():'');};
+$('#axisDates').innerHTML=Array.from({length:16},(_,j)=>'<div class="tick" data-day="'+(j*7)+'">'+dateLabel(j*7)+'</div>').join('')+'<div id="todayTag">Dziś · 30.12</div>';
+$('#axisMarkers').innerHTML=markers.map(m=>'<div class="marker" data-day="'+m[0]+'"><span style="'+
+ (m[1]==='Zjazd'?'background:#3b3150;color:#efdcff':m[1]==='Transfer'?'background:#403627;color:#f5dca9':'background:#173f39;color:#a2f5d8')+'">'+m[1]+'</span></div>').join('');
+$$('.track').forEach(tr=>{const a=document.createElement('i');a.className='todayLine';tr.appendChild(a);});
+
+const comment='Samodzielnie spawa konstrukcje stalowe.';
+
+function center(target){
+ if(Array.isArray(target))return target;
+ const e=$(target),s=$('#stage').getBoundingClientRect(),r=e.getBoundingClientRect(),sc=s.width/1920;
+ return [(r.left+r.width/2-s.left)/sc,(r.top+r.height/2-s.top)/sc];
+}
+const path=[
+ [0,[1780,950]],[1.0,[1740,900]],
+ [2.4,[1230,355]],[3.1,[1230,355]],
+ [4.2,[1370,550]],[4.8,[1370,550]],
+ [5.8,[1190,770]],[6.7,[1250,850]],
+ [7.5,[1100,910]],[8.5,'#status2'],[9.5,'#status2'],
+ [10.4,'#location2'],[11.4,'#location2'],
+ [12.5,[1250,700]],[13.5,[1650,735]],
+ [15.4,'#over-info'],[16.05,'#over-info'],
+ [16.8,[1200,900]],[18.0,'#select1'],[19.1,'#select1'],
+ [20.2,'#opt3'],[20.7,'#opt3'],
+ [21.15,'#comment1'],[23.1,'#comment1'],
+ [23.8,'#save1'],[24.3,'#save1'],
+ [25.0,[1100,890]],[25.8,'#tab-axis'],[26.3,'#tab-axis'],
+ [27.0,[250,950]],[27.2,[250,950]],
+ [28.6,'#later'],[29.3,'#later'],
+ [30.2,[1810,410]],[30.3,[1810,410]],
+ [31.0,[600,405]],[31.4,'#tab-eval'],[31.8,'#tab-eval'],
+ [33.0,[1450,520]],[34.6,[1450,520]],
+ [35.6,[1750,950]],[36.5,[1750,950]]
+];
+const clicks=[15.85,18.9,20.5,21.2,24.0,25.95,28.8,31.5];
+
+function cursorAt(t){
+ if(t<=path[0][0])return center(path[0][1]);
+ for(let i=1;i<path.length;i++){
+  if(t<=path[i][0]){
+   const a=path[i-1],b=path[i],p=k(t,a[0],b[0]);
+   const A=center(a[1]),B=center(b[1]);
+   const arc=Math.sin(Math.PI*p)*Math.min(18,Math.hypot(B[0]-A[0],B[1]-A[1])*.04);
+   return [lerp(A[0],B[0],p),lerp(A[1],B[1],p)-arc];
+  }
+ }
+ return center(path[path.length-1][1]);
+}
+
+function scene(id,t,a,b){
+ const inn=a===0?1:k(t,a-.2,a+.25);
+ const outgoing=b===42?0:k(t,b-.2,b+.25);
+ const o=Math.min(inn,1-outgoing);
+ show(id,o);
+ return o;
+}
+
+function render(t){
+ $$('.ch').forEach((e,i)=>{
+  const c=chapters[i];e.classList.toggle('active',t>=c[0]&&(t<c[1]||(i===4&&t===42)));
+  e.querySelector('i').style.width=(clamp((t-c[0])/(c[1]-c[0]))*100)+'%';
+ });
+ $$('.cap').forEach((e,i)=>{
+  const c=captions[i];
+  const a=i===0?1:k(t,c[0],c[0]+.3);
+  const b=i===captions.length-1?0:k(t,c[1]-.25,c[1]);
+  const o=t>=c[0]&&t<=c[1]?Math.min(a,1-b):0;
+  show(e,o);e.style.transform='translateY('+((1-a)*10-b*6)+'px)';
+ });
+ $('#decor').style.transform='translate('+(-t*.7)+'px,'+(t*.25)+'px)';
+
+ scene('#s1',t,0,7);scene('#s2',t,7,16);scene('#s3',t,16,36);scene('#s5',t,36,42);
+
+ if(t<7.4){
+  const gather=k(t,6.25,6.95);
+  enter('#s1Left',t,-1,0);
+  $$('.q').forEach((e,i)=>enter(e,t,.5+i*.65,22,.55));
+  const frags=[['#sheetA',.1,-4],['#phone',.45,3],['#sheetB',1.0,3]];
+  frags.forEach(([id,a,r],i)=>{
+   const p=k(t,a-.15,a+.7,out),e=$(id);
+   const initial=i<2?.0:0;
+   const o=Math.max(initial,p)*(1-gather*.85);
+   show(e,o);
+   const float=Math.sin(t*1.2+i*1.7)*5;
+   e.style.transform='translate('+((1-p)*90-gather*(i===1?300:120))+'px,'+((1-p)*35+float+gather*(i===2?-100:80))+'px) rotate('+(r*(1-gather))+'deg) scale('+(1-gather*.12)+')';
+  });
+  // Make the opening frame readable even at exactly zero.
+  if(t<.4){show('#sheetA',1);$('#sheetA').style.transform='translateY('+(Math.sin(t*1.2)*5)+'px) rotate(-4deg)';}
+  enter('#msg1',t,.5,12,.4);
+  enter('#msg2',t,1.6,12,.4);
+  enter('#msg3',t,3.2,12,.4);
+  enter('#call',t,2.6,10,.4);
+  enter('#msg4',t,4.2,12,.4);
+ }
+
+ if(t>=6.6&&t<16.5){
+  const p=k(t,7,7.75,out);
+  $('#win2').style.transform='translateY('+((1-p)*35)+'px) scale('+(.975+.025*p)+')';
+  enter('#identity2',t,7.15,25,.7);
+  enter('#location2',t,9.6,20,.7);
+  $$('.group2').forEach((e,i)=>enter(e,t,8.0+i*.3,28,.65));
+  $('#location2').style.opacity=String(Math.max(.0,k(t,9.6,10.3,out)));
+ }
+
+ const saved=t>=24.0;
+ txt('#miniRole',saved?'Spawacz · 3 — Samodzielny fachowiec':'Spawacz · Nieustalone');
+ if(t>=15.6&&t<36.5){
+  const p=k(t,16,16.55,out);
+  $('#win3').style.transform='translateY('+((1-p)*22)+'px)';
+  const active=t<26?'info':t<31.5?'axis':'eval';
+  $$('.ritem').forEach(e=>e.classList.toggle('active',e.id==='tab-'+active));
+  show('#pSkills',t<26?1-k(t,25.75,26):0);
+  const ax=t>=26&&t<31.5?Math.min(k(t,26,26.4),1-k(t,31.3,31.5)):0;
+  show('#pAxis',ax);
+  show('#pEval',t>=31.5?k(t,31.5,31.9):0);
+
+  enter('#role1',t,16.2,20,.6);
+  enter('#role2',t,16.4,20,.6);
+  enter('#lower',t,16.6,20,.6);
+  const chosen=t>=20.5;
+  txt('#selectText',chosen?'3 — Samodzielny fachowiec':'Nieustalone');
+  const open=t>=18.9&&t<20.5;
+  const dp=k(t,18.9,19.1,out);
+  show('#dropdown',open?dp:0);
+  $('#dropdown').style.transform='translateY('+((1-dp)*-8)+'px)';
+  $('#opt3').classList.toggle('hover',t>=19.9);
+  $('#select1').classList.toggle('focus',open);
+  const typing=t>=21.2;
+  const n=Math.floor(clamp((t-21.35)/1.65)*comment.length);
+  txt('#commentText',typing&&n>0?comment.slice(0,n)+(t<23.2?'|':''):'Komentarz (opcjonalnie)');
+  $('#comment1').classList.toggle('placeholder',!(typing&&n>0));
+  $('#comment1').classList.toggle('focus',t>=21.2&&t<23.6);
+  $('#role1').style.borderColor=t>=24? '#3d9d83' : '#303351';
+  txt('#roleState',saved?'· 3 — Samodzielny fachowiec':'· Nieustalone');
+  show('#historyOld',saved?0:1);
+  enter('#historyNew',t,24.05,12,.5);
+  show('#historyNew',saved?k(t,24.05,24.5):0);
+
+  ['#save1','#later','#tab-axis','#tab-eval'].forEach(id=>{
+   const times={ '#save1':24,'#later':28.8,'#tab-axis':25.95,'#tab-eval':31.5};
+   const dt=t-times[id];
+   el(id).style.filter=dt>=0&&dt<.35?'brightness(1.35)':'';
+  });
+
+  const shift=k(t,28.9,30.0);
+  const start=28*shift, ppd=TRACK/SPAN;
+  const rangeStart=shift<.5?0:28;
+  txt('#axisRange',dateLabel(rangeStart,true)+' – '+dateLabel(rangeStart+SPAN-1,true));
+  $$('#axis [data-day]').forEach(e=>{
+   const day=Number(e.dataset.day),x=(day-start)*ppd;
+   if(e.classList.contains('marker')){
+     e.style.left=x+'px';
+     const lab=e.firstElementChild,half=lab.offsetWidth/2;
+     const cx=clamp(x,half+5,TRACK-half-5);
+     lab.style.left=(cx-x)+'px';
+     e.style.opacity=String(x>=-.5&&x<=TRACK+.5?1:0);
+   }else e.style.left=x+'px';
+  });
+  $$('.lane').forEach((lane,li)=>{
+   const lp=k(t,26.15+li*.15,26.8+li*.15,out);
+   lane.style.opacity=String(lp);
+   lane.style.transform='translateX('+((1-lp)*24)+'px)';
+  });
+  $$('.seg').forEach(e=>{
+   const a=(Number(e.dataset.a)-start)*ppd,b=(Number(e.dataset.b)-start)*ppd;
+   const left=Math.max(0,a),right=Math.min(TRACK,b),w=right-left;
+   if(w<=1){e.style.visibility='hidden';return;}
+   e.style.visibility='visible';
+   e.style.left=(left+2)+'px';e.style.width=Math.max(0,w-4)+'px';
+   const label=e.firstElementChild;
+   label.style.left='15px';
+   const lw=label.scrollWidth;
+   label.style.opacity=String(clamp((w-24)/Math.max(1,lw)));
+  });
+  const today=(d(12,30)-start)*ppd;
+  $$('#axisDates .tick').forEach(e=>{
+    const x=(Number(e.dataset.day)-start)*ppd;
+    const dist=Math.abs((x+27)-today);
+    e.style.color='';
+    e.style.opacity=String(Math.min(clamp((64-dist>=0?0:1)*.0+clamp((dist-68)/16)), clamp((TRACK-x)/65), clamp((x+20)/20)));
+  });
+
+  $$('.todayLine').forEach(e=>{e.style.left=today+'px';e.style.visibility=today>=0&&today<=TRACK?'visible':'hidden';});
+  $('#todayTag').style.left=today+'px';
+  $('#todayTag').style.visibility=today>=0&&today<=TRACK?'visible':'hidden';
+
+  $$('#evalBody tr').forEach((e,i)=>{
+   const p=k(t,31.65+i*.3,32.25+i*.3,out);
+   e.style.opacity=String(p);
+   e.style.transform='translateY('+((1-p)*18)+'px)';
+  });
+  enter('#evalNote',t,32.7,15,.6);
+ }
+
+ if(t>=35.6){
+  enter('#s5Left',t,36.05,30,.8);
+  const p=k(t,36.15,37,out);
+  show('#summary',p);
+  $('#summary').style.transform='translateX('+((1-p)*60)+'px)';
+  $$('.sumRow').forEach((e,i)=>enter(e,t,36.6+i*.27,16,.55));
+  enter('#finalMeta',t,37.4,15,.6);
+ }
+
+ // Position dropdown directly beneath its select.
+ if(t>=16&&t<26){
+   const sel=$('#select1');
+   let x=0,y=0,e=sel;
+   while(e&&e.id!=='pSkills'){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}
+   $('#dropdown').style.left=x+'px';
+   $('#dropdown').style.top=(y+sel.offsetHeight+6)+'px';
+ }
+
+ const c=cursorAt(t);
+ let press=0;
+ clicks.forEach(ct=>{const dt=t-ct;if(dt>=-.08&&dt<.18)press=Math.max(press,1-Math.abs(dt-.03)/.18);});
+ $('#cursor').style.transform='translate('+c[0]+'px,'+c[1]+'px) scale('+(1-.13*press)+')';
+ const co=t<.4?t/.4+.3:t>35.7?1-k(t,35.7,36.2):1;
+ show('#cursor',clamp(co));
+ let ro=0;
+ clicks.forEach(ct=>{const dt=t-ct;if(dt>=0&&dt<.55){ro=1-dt/.55;$('#ripple').style.transform='scale('+(.35+(dt/.55)*1.1)+')';}});
+ show('#ripple',ro);
+ $('#ripple').style.left=c[0]+'px';$('#ripple').style.top=c[1]+'px';
+}
+
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">Pauza</button><button id="br" aria-label="Od początku">Od początku</button><div id="pg" role="slider" tabindex="0" aria-label="Postęp filmu" aria-valuemin="0" aria-valuemax="42" aria-valuenow="0"><div id="pgf"></div><div id="thumb"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+let T=0,playing=true,last=performance.now();
+window.__ended=false;
+function fit(){
+ const vw=innerWidth,vh=innerHeight,s=Math.min(vw/1920,vh/1080);
+ const sw=1920*s,sh=1080*s,left=(vw-sw)/2,top=(vh-sh)/2;
+ if(vw<700){
+   ctl.style.width=(vw-20)+'px';ctl.style.transform='none';
+   ctl.style.left='10px';ctl.style.top=Math.min(vh-100,top+sh+14)+'px';
+ }else{
+   const width=1100;
+   ctl.style.width=width+'px';
+   ctl.style.left=(left+(1920-width)/2*s)+'px';
+   ctl.style.top=(top+1012*s)+'px';
+   ctl.style.transform='scale('+s+')';
+ }
+}
+function ui(){
+ const p=T/TOTAL*100;
+ $('#pgf').style.width=p+'%';$('#thumb').style.left=p+'%';
+ $('#tc').textContent='0:'+String(Math.floor(T)).padStart(2,'0')+' / 0:42';
+ $('#pg').setAttribute('aria-valuenow',T.toFixed(1));
+}
+function setPlaying(p){
+ playing=p;last=performance.now();
+ $('#bp').textContent=p?'Pauza':'Odtwórz';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');
+}
+function seek(t){T=clamp(t,0,TOTAL);window.__ended=T>=TOTAL;render(T);ui();}
+function toggle(){if(T>=TOTAL){seek(0);setPlaying(true);}else setPlaying(!playing);}
+$('#bp').onclick=toggle;
+$('#br').onclick=()=>{seek(0);setPlaying(true);};
+function seekPointer(e){const r=$('#pg').getBoundingClientRect();seek((e.clientX-r.left)/r.width*TOTAL);if(T>=TOTAL)setPlaying(false);}
+$('#pg').addEventListener('pointerdown',e=>{$('#pg').setPointerCapture(e.pointerId);seekPointer(e);});
+$('#pg').addEventListener('pointermove',e=>{if($('#pg').hasPointerCapture(e.pointerId))seekPointer(e);});
+$('#pg').addEventListener('click',seekPointer);
+$$('.ch').forEach((e,i)=>e.onclick=()=>seek(chapters[i][0]));
+addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();}
+ else if(e.target.id==='pg'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();seek(T+(e.key==='ArrowRight'?1:-1));}
+});
+addEventListener('keyup',e=>{if(e.code==='Space')e.preventDefault();});
+addEventListener('resize',fit);
+window.__T=()=>T;window.__setT=seek;window.__pause=()=>setPlaying(false);
+fit();seek(0);
+if(location.hash==='#capture')setPlaying(false);
+else requestAnimationFrame(function loop(now){
+ const dt=Math.max(0,(now-last)/1000);last=now;
+ if(playing){T=Math.min(TOTAL,T+dt);if(T>=TOTAL){window.__ended=true;setPlaying(false);}}
+ render(T);ui();requestAnimationFrame(loop);
+});
+})();
+</script></body></html>

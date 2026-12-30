@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Transfery między projektami</title>
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:64px;font-weight:800;letter-spacing:-.04em}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#c9cfe3}
+.nm{display:flex;align-items:center;gap:12px;height:52px;font-size:20px;font-weight:700}
+.nm.hit{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:0 12px}
+.tag{font-family:var(--mono);font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.tag.pln{color:#ddd6fe;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.4)}
+.tag.run{color:#bfdbfe;background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.4)}
+.tag.ok{color:#86efac;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.tag.off{color:#fca5a5;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4)}
+.kcol{background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14);border-radius:18px;padding:16px 16px 18px;min-height:520px}
+.kcard{display:flex;align-items:center;gap:12px;height:64px;padding:0 14px;border-radius:14px;background:rgba(20,26,48,.8);border:1px solid rgba(160,170,230,.16);margin-top:10px;font-weight:700;font-size:18px}
+.runbox{position:relative;margin-top:12px;padding:16px 20px 16px 26px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(96,165,250,.28)}
+.runbox:before{content:"";position:absolute;left:10px;top:18px;bottom:18px;width:3px;border-radius:2px;background:rgba(96,165,250,.55)}
+
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:52px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Transfery</span>
+ <span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">wt 17.11.2026</span></div>
+<div id="root"></div><div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:5">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Transfery</span><span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">wt 17.11.2026</span></div>
+<div class="lbl" style="position:absolute;left:130px;top:118px">01 · Plan transferu</div>
+<div class="h2" style="top:140px;font-size:56px">Jeden plan transferu. <span class="gradp">Kursy osobno.</span></div>
+<div class="glass" style="left:130px;top:236px;width:1120px;height:700px;padding:26px 32px">
+  <div class="row" style="margin-bottom:8px"><span style="font-size:26px;font-weight:800">Hala Hamburg → Stocznia Kiel</span><span class="tag pln">plan transferu · 23.11</span></div>
+  <div style="color:#8b93ad;font-size:16px;margin-bottom:16px">tydzień 48 · 23–29.11.2026 · 4 osoby</div>
+  <div style="display:flex;gap:10px;margin-bottom:18px">
+    <span class="nm" style="height:44px;padding-right:8px"><span class="av E" style="width:36px;height:36px">TK</span>Tomasz K.</span>
+    <span class="nm" style="height:44px;padding-right:8px"><span class="av F" style="width:36px;height:36px">AK</span>Andrii K.</span>
+    <span class="nm" style="height:44px;padding-right:8px"><span class="av P" style="width:36px;height:36px">PT</span>Pavlo T.</span>
+    <span class="nm" style="height:44px;padding-right:8px"><span class="av F" style="width:36px;height:36px">KB</span>Kateryna B.</span>
+  </div>
+  <div style="padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);margin-bottom:8px">
+    <div class="lbl" style="margin-bottom:8px;letter-spacing:.08em">Tomasz K. · przydział</div>
+    <div style="font-size:20px;font-weight:700;line-height:1.55">Hala Hamburg <span style="color:#fcd34d">do 22.11</span> · Stocznia Kiel <span style="color:#86efac">od 23.11</span></div>
+    <div style="font-size:18px;color:#cfd5ea;margin-top:4px">kwatera Hamburg do 22.11 · kwatera Kiel od 23.11</div>
+  </div>
+  <div class="runbox"><div class="row"><span style="font-weight:800;font-size:20px">Kurs 1 · Hamburg → Kiel · 23.11, 6:00</span><span class="tag run">kurs</span></div><div style="margin-top:10px;color:#cfd5ea">Tomasz K. · Andrii K.</div></div>
+  <div class="runbox"><div class="row"><span style="font-weight:800;font-size:20px">Kurs 2 · Hamburg → Kiel · 23.11, 6:30</span><span class="tag run">kurs</span></div><div style="margin-top:10px;color:#cfd5ea">Pavlo T. · Kateryna B.</div></div>
+</div>
+<div class="glass" style="left:1280px;top:236px;width:510px;height:700px;padding:36px 32px;text-align:center">
+  <div class="lbl">Kafelek tygodnia 48</div>
+  <div style="margin-top:28px;font-size:22px;font-weight:700;color:#cfd5ea">Osoby w transferze</div>
+  <div class="n" style="font-size:180px;line-height:1;color:#a7f3d0;margin:20px 0 8px">4</div>
+  <div style="font-size:20px;color:#8b93ad;line-height:1.45">każdą osobę raz,<br>nie każdy wiersz przydziału</div>
+</div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const A=(i,o,dy=30)=>`data-a="${i},${o},${dy}"`;
+const S=(id,html)=>`<div class="sc" id="${id}">${html}</div>`;
+const av=(ini,cls,sz=36)=>`<span class="av ${cls}" style="width:${sz}px;height:${sz}px;font-size:${sz>40?16:13}px">${ini}</span>`;
+let H='';
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=$('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+// S1 BEFORE
+H+=S('s1',`
+<div class="glass nt" data-i="0" style="left:130px;top:110px;width:720px;height:340px;padding:24px 30px">
+  <div class="row"><span style="font-size:26px;font-weight:800">Hala Hamburg</span><span class="lbl">projekt</span></div>
+  <div class="nm hit" style="margin-top:18px">${av('TK','E',40)}Tomasz K. <span class="lbl" style="margin-left:auto;letter-spacing:.06em">wciąż na liście</span></div>
+  <div class="nm" style="opacity:.7">${av('JK','P',40)}Jan K.</div>
+  <div class="nm" style="opacity:.7">${av('BK','F',40)}Bohdan K.</div>
+</div>
+<div class="glass nt" data-i="1" style="left:1070px;top:110px;width:720px;height:340px;padding:24px 30px">
+  <div class="row"><span style="font-size:26px;font-weight:800">Stocznia Kiel</span><span class="lbl">projekt</span></div>
+  <div class="nm hit" style="margin-top:18px">${av('TK','E',40)}Tomasz K. <span class="lbl" style="margin-left:auto;letter-spacing:.06em">już na liście</span></div>
+  <div class="nm" style="opacity:.7">${av('AK','F',40)}Andrii K.</div>
+  <div class="nm" style="opacity:.7">${av('PT','P',40)}Pavlo T.</div>
+  <div class="nm" style="opacity:.7">${av('KB','F',40)}Kateryna B.</div>
+</div>
+<div class="glass nt" data-i="2" style="left:130px;top:470px;width:1660px;height:180px;padding:20px 36px;display:flex;align-items:center;gap:36px">
+  <div>
+    <div class="lbl" style="letter-spacing:.08em">Kafelek tygodnia · osoby w transferze</div>
+    <div style="font-size:22px;color:#cfd5ea;margin-top:8px">4 osoby, ale 5 wierszy przydziału — Tomasz K. dwa razy</div>
+  </div>
+  <div class="n" id="c5" style="font-size:120px;line-height:.9;color:#fcd34d;margin-left:auto">5</div>
+</div>
+<div class="abs" id="hk" style="left:0;right:0;top:0;height:1080px;background:radial-gradient(50% 60% at 50% 70%,rgba(5,7,14,.0),rgba(5,7,14,0));pointer-events:none"></div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:700px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.15;opacity:0">Ta sama osoba w <span class="gradp">dwóch projektach.</span></div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:790px;text-align:center;font-size:28px;font-weight:600;color:#fcd34d;opacity:0">Policzona dwa razy. Przydział i kurs w jednym worku.</div>`);
+
+// S2 plan + runs + dates + count
+H+=S('s2',`<div class="lbl kick" ${A(5.1,16.6,10)}>01 · Plan transferu</div>
+<div class="h2" ${A(5.2,16.6)} style="font-size:56px">Jeden plan transferu. <span class="gradp">Osobno — kursy.</span></div>
+<div class="glass" id="planbox" ${A(5.4,16.6,24)} style="left:130px;top:236px;width:1120px;height:720px;padding:26px 32px">
+  <div class="row"><span style="font-size:28px;font-weight:800">Hala Hamburg → Stocznia Kiel</span><span class="tag pln">plan transferu · 23.11</span></div>
+  <div class="lbl" style="margin-top:8px;letter-spacing:.08em">tydzień 48 · 23–29.11.2026</div>
+  <div id="avatars" style="display:flex;gap:14px;margin:18px 0 16px;opacity:0">
+    ${[['TK','Tomasz K.','E'],['AK','Andrii K.','F'],['PT','Pavlo T.','P'],['KB','Kateryna B.','F']].map(p=>`<span class="nm" style="height:48px;padding-right:10px">${av(p[0],p[2],38)}${p[1]}</span>`).join('')}
+  </div>
+  <div id="dates" style="padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);opacity:0">
+    <div class="lbl" style="margin-bottom:8px;letter-spacing:.08em">Tomasz K. · przydział po zapisie planu</div>
+    <div style="font-size:22px;font-weight:700;line-height:1.5">Hala Hamburg <span style="color:#fcd34d">do 22.11</span> · Stocznia Kiel <span style="color:#86efac">od 23.11</span></div>
+    <div style="font-size:18px;color:#cfd5ea;margin-top:4px">kwatera Hamburg do 22.11 · kwatera Kiel od 23.11</div>
+  </div>
+  <div class="runbox rrun" data-i="0" style="opacity:0"><div class="row"><span style="font-weight:800;font-size:22px">Kurs 1 · Hamburg → Kiel · 23.11, 6:00</span><span class="tag run">kurs · tylko przejazd</span></div><div style="margin-top:12px;display:flex;gap:16px">${av('TK','E',36)} Tomasz K.  ${av('AK','F',36)} Andrii K.</div></div>
+  <div class="runbox rrun" data-i="1" style="opacity:0"><div class="row"><span style="font-weight:800;font-size:22px">Kurs 2 · Hamburg → Kiel · 23.11, 6:30</span><span class="tag run">kurs · tylko przejazd</span></div><div style="margin-top:12px;display:flex;gap:16px">${av('PT','P',36)} Pavlo T.  ${av('KB','F',36)} Kateryna B.</div></div>
+</div>
+<div class="glass" id="tile" ${A(5.6,16.6,24)} style="left:1280px;top:236px;width:510px;height:720px;padding:36px 32px;text-align:center">
+  <div class="lbl">Kafelek tygodnia 48</div>
+  <div style="margin-top:24px;font-size:22px;font-weight:700;color:#cfd5ea">Osoby w transferze</div>
+  <div class="n" id="tn" style="font-size:180px;line-height:1;color:#fcd34d;margin:24px 0 8px">5</div>
+  <div id="tcapt" style="font-size:20px;color:#fcd34d;line-height:1.45">5 wierszy przydziału</div>
+  <div id="tcapt2" style="font-size:18px;color:#8b93ad;margin-top:16px;opacity:0;line-height:1.45">każdą osobę raz,<br>nie każdy wiersz przydziału</div>
+</div>`);
+
+// S3 kanban
+H+=S('s3',`<div class="lbl kick" ${A(16.4,22.2,10)}>02 · Tablica kursu</div>
+<div class="h2" ${A(16.5,22.2)} style="font-size:54px">Uczestników kursu <span class="gradp">bierze się z tablicy.</span></div>
+<div class="glass" ${A(16.6,22.2,24)} style="left:130px;top:236px;width:1660px;height:720px;padding:26px 28px">
+  <div class="row" style="margin-bottom:56px"><span style="font-size:24px;font-weight:800">Plan: Hala Hamburg → Stocznia Kiel · 23.11</span><span class="lbl">4 osoby w planie</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px">
+    <div class="kcol" id="col-plan"><div class="lbl" style="letter-spacing:.08em">W planie</div>
+      <div class="kcard" id="card-src">${av('KB','F',40)}Kateryna B.</div>
+    </div>
+    <div class="kcol"><div class="lbl" style="letter-spacing:.08em">Kurs 1 · 6:00</div>
+      <div class="kcard">${av('TK','E',40)}Tomasz K.</div>
+      <div class="kcard">${av('AK','F',40)}Andrii K.</div>
+    </div>
+    <div class="kcol" id="col-k2"><div class="lbl" style="letter-spacing:.08em">Kurs 2 · 6:30</div>
+      <div class="kcard">${av('PT','P',40)}Pavlo T.</div>
+      <div class="kcard" id="card-dst" style="opacity:0;height:0;margin-top:0;padding:0;border:none;overflow:hidden">${av('KB','F',40)}Kateryna B.</div>
+      <div id="slot-k2" style="height:64px;margin-top:10px;border:2px dashed rgba(167,139,250,.35);border-radius:14px;opacity:.7"></div>
+    </div>
+  </div>
+</div>
+<div class="kcard" id="card-ghost" style="position:absolute;left:0;top:0;width:480px;opacity:0;z-index:6;pointer-events:none;box-shadow:0 16px 40px rgba(0,0,0,.45)">${av('KB','F',40)}Kateryna B.</div>`);
+
+// S4 run + parent plan
+H+=S('s4',`<div class="lbl kick" ${A(22.0,26.8,10)}>03 · Kurs i plan nadrzędny</div>
+<div class="h2" ${A(22.1,26.8)} style="font-size:54px">Kurs zna swój plan. <span class="gradp">Tylko do podglądu.</span></div>
+<div class="glass" ${A(22.3,26.8,24)} style="left:130px;top:236px;width:900px;height:720px;padding:32px 36px">
+  <div class="row"><span style="font-size:28px;font-weight:800">Kurs 2 · Hamburg → Kiel</span><span class="tag run">kurs · tylko przejazd</span></div>
+  <div style="margin-top:10px;font-size:22px;color:#cfd5ea">23.11.2026, 6:30</div>
+  <div class="lbl" style="margin:28px 0 12px;letter-spacing:.08em">Uczestnicy</div>
+  <div class="kcard" style="margin-top:0">${av('PT','P',40)}Pavlo T.</div>
+  <div class="kcard">${av('KB','F',40)}Kateryna B.</div>
+</div>
+<div class="glass" id="parent" ${A(23.2,26.8,24)} style="left:1060px;top:236px;width:730px;height:720px;padding:32px 34px">
+  <div class="row"><span class="lbl" style="letter-spacing:.08em">Plan nadrzędny</span><span class="tag pln">tylko podgląd</span></div>
+  <div style="font-size:28px;font-weight:800;margin-top:22px;line-height:1.3">Hala Hamburg → Stocznia Kiel</div>
+  <div style="margin-top:10px;font-size:20px;color:#cfd5ea">przeprowadzka 23.11.2026 · 4 osoby</div>
+  <div style="margin-top:28px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);font-size:18px;line-height:1.6;color:#cfd5ea">
+    Hala Hamburg <span style="color:#fcd34d">do 22.11</span><br>Stocznia Kiel <span style="color:#86efac">od 23.11</span>
+  </div>
+  <div style="margin-top:22px;font-size:18px;color:#8b93ad;line-height:1.5">W kursie widać plan, z którego pochodzi. Stąd się go nie zmienia.</div>
+</div>`);
+
+// S5 cancel cascade
+H+=S('s5',`<div class="lbl kick" ${A(26.8,31.4,10)}>04 · Co jeśli</div>
+<div class="h2" ${A(26.9,31.4)} style="font-size:54px">Anulować plan? <span class="gradp">Kursy idą razem z nim.</span></div>
+<div class="glass" ${A(27.0,31.4,24)} style="left:130px;top:236px;width:1660px;height:540px;padding:32px 40px">
+  <div class="row" style="margin-bottom:8px">
+    <span style="display:flex;align-items:center;gap:16px"><span style="font-size:28px;font-weight:800">Hala Hamburg → Stocznia Kiel</span><span class="tag pln" id="st-plan">plan transferu</span></span>
+    <span id="btn-an" class="chip" style="height:48px;padding:0 22px;background:rgba(248,113,113,.16);border:1px solid rgba(248,113,113,.45);color:#fca5a5;font-size:16px;cursor:default">Anuluj plan</span>
+  </div>
+  <div style="color:#8b93ad;font-size:18px;margin-bottom:22px">23.11.2026 · 4 osoby · 2 kursy</div>
+  <div class="runbox" id="runA"><div class="row"><span style="font-weight:800;font-size:22px">Kurs 1 · Hamburg → Kiel · 23.11, 6:00</span><span class="tag run" id="st-r1">kurs</span></div><div style="margin-top:10px;color:#cfd5ea">Tomasz K. · Andrii K.</div></div>
+  <div class="runbox" id="runB"><div class="row"><span style="font-weight:800;font-size:22px">Kurs 2 · Hamburg → Kiel · 23.11, 6:30</span><span class="tag run" id="st-r2">kurs</span></div><div style="margin-top:10px;color:#cfd5ea">Pavlo T. · Kateryna B.</div></div>
+  <div id="canote" style="margin-top:28px;font-size:26px;font-weight:700;color:#fca5a5;opacity:0">Plan anulowany. Oba kursy anulowane razem z nim.</div>
+</div>`);
+
+// S6 przed/po
+H+=S('s6',`<div class="lbl kick" ${A(31.2,35.4,10)}>05 · Przed i po</div>
+<div class="h2" ${A(31.3,35.4)} style="font-size:54px">Jeden przydział. <span class="gradp">Jedna osoba w liczeniu.</span></div>
+${[[['Ta sama osoba w dwóch projektach naraz','Kafelek liczył wiersze przydziału, nie osoby','Anulowany plan zostawiał kursy bez planu'],'Przed','r',130,'✕'],
+[['Jeden plan transferu, pod nim osobne kursy','Stary przydział — projekt i kwatera — kończy się dzień przed','Kafelek liczy osobę raz; anulowanie planu anuluje kursy'],'Po','g',975,'✓']].map(([L,t,c,x,m],j)=>`<div class="glass" ${A(31.4+j*.3,35.4,30)} style="left:${x}px;top:236px;width:815px;height:500px;padding:28px 32px;${j?'border-color:rgba(52,211,153,.45)':''}"><span class="chip ${c}" style="font-size:16px">${t}</span>${L.map((l,i)=>`<div ${A(31.55+j*.3+i*.16,35.4,14)} style="display:flex;gap:14px;align-items:flex-start;margin-top:26px;font-size:23px;line-height:1.35;${j?'color:#fff;font-weight:700':'color:#aeb5cc'}"><span style="width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0f1c;background:${j?'#34d399':'#f87171'};margin-top:2px">${m}</span>${l}</div>`).join('')}</div>`).join('')}
+<div class="abs" ${A(33.3,35.4,16)} style="left:80px;right:80px;top:780px;text-align:center;font-size:28px;font-weight:800">Planista — przydziały. Logistyka — kursy. <span class="gradp">Ten sam plan.</span></div>`);
+
+// S7
+H+=S('s7',`<div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:70px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Plan oddzielnie. Kursy osobno.<br><span class="gradp">Jedna osoba — jeden przydział.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div>`);
+
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').filter(e=>e.dataset.a&&e.dataset.a.includes(',')).map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=40;const OUT=35.4;
+const SCN=[['#s1',0,5.5],['#s2',5.1,16.8],['#s3',16.4,22.4],['#s4',22.0,27.0],['#s5',26.8,31.6],['#s6',31.2,35.6],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+const CUR=[[27.4,28.35,29.8,'#btn-an',1500,320]];
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.1,5.7)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<5.5){
+  const f=k(t,4.7,5.4,eio);
+  $$('.nt').forEach((e,i)=>{const t0=.2+i*.22,p=k(t,t0,t0+.5,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`translateY(${(1-p)*28}px)`});
+  // hook sits lower — hide lists a bit when hook comes so no overlap: hook at 820, lists end 810. Tight. Fade lists more and raise hook earlier by dimming the bottom card less...
+  const h=k(t,2.6,3.3,eback);st($('#hook'),{o:clamp((t-2.6)/.4)*(1-f),s:lerp(.92,1,h),y:-k(t,2.6,3.2)*20});
+  st($('#hook2'),{o:k(t,3.4,4.0)*(1-f),y:(1-k(t,3.4,4.0))*16});
+ }
+
+ if(t>=5.1&&t<16.8){
+  st($('#avatars'),{o:k(t,6.0,6.6),y:(1-k(t,6.0,6.7,eback))*16});
+  $$('.rrun').forEach((e,i)=>{const t0=7.0+i*.55;st(e,{o:k(t,t0,t0+.45),y:(1-k(t,t0,t0+.55,eback))*18})});
+  st($('#dates'),{o:k(t,8.6,9.3),y:(1-k(t,8.6,9.4,eback))*16});
+  const flip=k(t,11.0,12.4,eio);
+  const tn=$('#tn'),cap=$('#tcapt'),cap2=$('#tcapt2');
+  if(tn){
+    tn.textContent=flip<.5?'5':'4';
+    tn.style.color=flip<.5?'#fcd34d':'#a7f3d0';
+    tn.style.transform=`scale(${1+(.08*Math.sin(flip*Math.PI))})`;
+  }
+  if(cap){cap.style.opacity=1-flip;cap.textContent='5 wierszy przydziału'}
+  if(cap2)cap2.style.opacity=flip;
+ }
+
+ // kanban drag
+ const ghost=$('#card-ghost'), src=$('#card-src'), dst=$('#card-dst'), slot=$('#slot-k2');
+ if(ghost){ghost.style.opacity=0}
+ if(src)src.style.opacity=1;
+ if(dst)dst.style.opacity=0;
+ if(slot)slot.style.opacity=.7;
+ if(t>=16.4&&t<22.4 && src && dst && slot && ghost){
+  const t0=18.15,t1=19.85;
+  if(t>=t0&&t<t1){
+    const p=k(t,t0,t1,eio);
+    const a=bpos(src),b=bpos(slot);
+    const x=a[0]+(b[0]-a[0])*p, y=a[1]+(b[1]-a[1])*p-170*Math.sin(p*Math.PI);
+    ghost.style.opacity=1;
+    ghost.style.left=(x-240)+'px';
+    ghost.style.top=(y-32)+'px';
+    src.style.opacity=.2;
+    slot.style.opacity=.35+p*.4;
+  } else if(t>=t1){
+    src.style.opacity=0;
+    dst.style.opacity=1;dst.style.height='64px';dst.style.marginTop='10px';dst.style.padding='0 14px';dst.style.border='1px solid rgba(160,170,230,.16)';
+    slot.style.opacity=0;slot.style.height='0';slot.style.marginTop='0';slot.style.border='none';
+    ghost.style.opacity=0;
+  } else {
+    dst.style.height='0';dst.style.marginTop='0';dst.style.padding='0';dst.style.border='none';
+    slot.style.height='64px';slot.style.marginTop='10px';slot.style.border='2px dashed rgba(167,139,250,.35)';
+  }
+ }
+
+ if(t>=26.8&&t<31.6){
+  const cancel=t>=28.4;
+  const p1=k(t,28.4,28.85),p2=k(t,28.9,29.25),p3=k(t,29.3,29.65);
+  const setSt=(el,on)=>{if(!el)return;el.textContent=on?'anulowany':el.dataset.orig||el.textContent;el.className='tag '+(on?'off':(el.id==='st-plan'?'pln':'run'))};
+  if($('#st-plan') && !$('#st-plan').dataset.orig)$('#st-plan').dataset.orig='plan transferu';
+  if($('#st-r1') && !$('#st-r1').dataset.orig)$('#st-r1').dataset.orig='kurs';
+  if($('#st-r2') && !$('#st-r2').dataset.orig)$('#st-r2').dataset.orig='kurs';
+  if($('#st-plan')){const on=p1>0.5;$('#st-plan').textContent=on?'anulowany':'plan transferu';$('#st-plan').className='tag '+(on?'off':'pln')}
+  if($('#st-r1')){const on=p2>0.5;$('#st-r1').textContent=on?'anulowany':'kurs';$('#st-r1').className='tag '+(on?'off':'run')}
+  if($('#st-r2')){const on=p3>0.5;$('#st-r2').textContent=on?'anulowany':'kurs';$('#st-r2').className='tag '+(on?'off':'run')}
+  const dim=k(t,28.5,29.8);
+  ['#runA','#runB'].forEach(id=>{const e=$(id);if(e)e.style.opacity=1-.28*dim});
+  st($('#canote'),{o:k(t,29.6,30.15),y:(1-k(t,29.6,30.2,eback))*14});
+ }
+
+ // cursor: clicks + drag follow
+ let seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ // drag cursor on kanban
+ let dragCur=false;
+ if(t>=17.9&&t<20.6){
+  dragCur=true;
+  const srcEl=$('#card-src'), slotEl=$('#slot-k2');
+  if(srcEl&&slotEl){
+    const a=bpos(srcEl),b=bpos(slotEl);
+    const grab=k(t,17.9,18.15,eio), move=k(t,18.15,19.85,eio), fade=k(t,20.2,20.6);
+    const mx=lerp(a[0],b[0],move), my=lerp(a[1],b[1],move)-170*Math.sin(move*Math.PI);
+    const x=lerp(a[0]-80, mx, grab);
+    const y=lerp(a[1]+80, my, grab);
+    show($('#cursor'),true);show($('#ripple'),t>=19.85&&t<20.5);
+    $('#cursor').style.transform=`translate(${x-6}px,${y-4}px)`;
+    $('#cursor').style.opacity=1-fade;
+    if(t>=19.85){const rp=k(t,19.85,20.4);$('#ripple').style.left=b[0]+'px';$('#ripple').style.top=b[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;}
+  }
+ }
+ if(!dragCur){
+  show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+  if(seg){const [a,cl,e,sel,fx,fy]=seg;const el=$(sel);
+   if(el){const p=bpos(el);const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+    $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;$('#cursor').style.opacity=1-k(t,e-.4,e);
+    const rp=k(t,cl+.05,cl+.7);$('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;}}
+ }
+
+ if(t>=OUT){const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+</script></body></html>

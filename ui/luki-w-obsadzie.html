@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Luki w obsadzie</title>
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:64px;font-weight:800;letter-spacing:-.04em}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+
+.lk-win{position:absolute;border-radius:22px;background:linear-gradient(160deg,rgba(30,38,66,.92),rgba(14,19,36,.92));border:1px solid rgba(160,170,230,.2);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.lk-wbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(160,170,230,.12);font-family:var(--mono);font-size:14px;color:#8b93ad}
+.lk-wbar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.15)}
+.lk-wbar i:first-child{background:#f87171}.lk-wbar i:nth-child(2){background:#fbbf24}.lk-wbar i:nth-child(3){background:#34d399}
+.lk-wb{padding:18px 20px}
+.lk-note{position:absolute;width:280px;padding:18px 20px;border-radius:8px;background:linear-gradient(160deg,#3d3a1a,#2a2714);border:1px solid rgba(251,191,36,.25);box-shadow:0 20px 50px rgba(0,0,0,.45);color:#fde68a;font-weight:700;font-size:22px;line-height:1.35;transform:rotate(-4deg)}
+.lk-srow{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;align-items:center;height:36px;font-size:16px;color:#c9cfe3;border-top:1px solid rgba(255,255,255,.06)}
+.lk-srow b{font-family:var(--mono);font-size:15px;color:#fca5a5}
+
+.lk-ht{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.lk-hs{margin-top:6px;font-size:16px;font-weight:500;color:#8b93ad;line-height:1.4}
+ .lk-tbl{margin-top:14px;display:grid;grid-template-columns:340px repeat(5,1fr);align-items:stretch;column-gap:8px;row-gap:6px}
+.lk-th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;height:36px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(160,170,230,.16);border-radius:8px}
+.lk-th:not(:first-child),.lk-td:not(.lk-name){justify-content:center;text-align:center}
+ .lk-td{height:48px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.03em;color:#e8ecf8}
+.lk-name{font-family:var(--sans);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.lk-ln{color:#d4c8ff;text-decoration:underline;text-decoration-color:rgba(167,139,250,.7);text-underline-offset:4px;cursor:pointer}
+.lk-prev{background:rgba(255,255,255,.035)}
+.lk-now{background:rgba(124,92,255,.12)}
+.lk-th.lk-now{color:#c4b5fd}
+.lk-ok{color:#86efac;background:rgba(52,211,153,.10);border-radius:10px;justify-content:center}
+.lk-gap{color:#fca5a5;background:rgba(248,113,113,.14);border-radius:10px;justify-content:center}
+.lk-soft{color:#fcd34d;background:rgba(251,191,36,.12);border-radius:10px;justify-content:center}
+.lk-td.lk-sum{border-top:1px solid rgba(160,170,230,.22);border-bottom:none;height:50px;font-size:20px;font-weight:800}
+.lk-td.lk-sum.lk-name{font-family:var(--sans);letter-spacing:-.02em;color:#fff}
+.lk-ch{margin-top:12px;padding-top:10px;border-top:1px solid rgba(160,170,230,.12)}
+.lk-leg{display:flex;align-items:center;gap:18px;margin-top:10px;font-family:var(--mono);font-size:13px;font-weight:600;color:#c9cfe3;flex-wrap:wrap}
+.lk-sw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.lk-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.lk-dot.ln{height:3px;width:22px;border-radius:2px}
+.lk-dot.sq{border-radius:3px;width:14px;height:10px}
+.lk-mix{width:36px;height:12px;border-radius:3px;background:linear-gradient(90deg,#818cf8 0 25%,#22d3ee 25% 50%,#60a5fa 50% 75%,#a78bfa 75% 100%)}
+.lk-svg{display:block;width:100%;height:240px;margin-top:4px;overflow:visible}
+.lk-lab{font-family:var(--mono);font-size:13px;font-weight:700;fill:#eef1fb}
+.lk-x{font-family:var(--mono);font-size:14px;font-weight:600;fill:#8b93ad}
+.lk-x.on{fill:#c4b5fd}
+.lk-prj{position:absolute;inset:26px 32px;opacity:0;pointer-events:none}
+.lk-prj .lk-tbl{grid-template-columns:340px repeat(5,1fr)}
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<linearGradient id="lk-gapg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(248,113,113,.7)"/><stop offset="1" stop-color="rgba(248,113,113,.18)"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Luki w obsadzie · przegląd tygodnia</span></div>
+<div id="root"></div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · PROJEKTY I LICZBY FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Luki w obsadzie · przegląd tygodnia</span></div>
+<div class="h2" style="top:114px;font-size:44px;color:#eef1fb">Luka w obsadzie — <span class="gradp">widać ją tygodnie wcześniej.</span></div>
+<div class="glass" style="left:130px;top:186px;width:1660px;height:730px;padding:16px 32px 12px;color:#eef1fb;overflow:hidden">
+ <div class="lk-ht">Zapotrzebowanie na ludzi</div>
+ <div class="lk-hs">Osoby przypisane / osoby potrzebne, projekt po projekcie i tydzień po tygodniu</div>
+ <div class="lk-tbl" style="margin-top:12px">
+  <div class="lk-th">Projekt</div>
+  <div class="lk-th lk-prev">Tydzień 48</div>
+  <div class="lk-th lk-now">Tydzień 49</div>
+  <div class="lk-th">Tydzień 50</div>
+  <div class="lk-th">Tydzień 51</div>
+  <div class="lk-th">Tydzień 52</div>
+  <div class="lk-td lk-name"><span class="lk-ln">Nordport Gdańsk</span></div>
+  <div class="lk-td lk-prev lk-ok">18/18</div><div class="lk-td lk-now lk-ok">18/18</div><div class="lk-td lk-soft">16/18</div><div class="lk-td lk-gap">12/18</div><div class="lk-td lk-gap">11/18</div>
+  <div class="lk-td lk-name"><span class="lk-ln">Linia Brno</span></div>
+  <div class="lk-td lk-prev lk-ok">12/12</div><div class="lk-td lk-now lk-soft">12/14</div><div class="lk-td lk-soft">12/14</div><div class="lk-td lk-soft">12/14</div><div class="lk-td lk-soft">12/14</div>
+  <div class="lk-td lk-name"><span class="lk-ln">Elektrownia Odra</span></div>
+  <div class="lk-td lk-prev lk-ok">22/22</div><div class="lk-td lk-now lk-ok">22/22</div><div class="lk-td lk-ok">22/22</div><div class="lk-td lk-ok">22/22</div><div class="lk-td lk-soft">21/22</div>
+  <div class="lk-td lk-name"><span class="lk-ln">Terminal Baltic</span></div>
+  <div class="lk-td lk-prev lk-ok">9/9</div><div class="lk-td lk-now lk-ok">9/9</div><div class="lk-td lk-soft">8/9</div><div class="lk-td lk-gap">6/9</div><div class="lk-td lk-soft">8/9</div>
+  <div class="lk-td lk-name lk-sum" style="display:flex">Razem</div>
+  <div class="lk-td lk-prev lk-sum lk-ok">61/61</div><div class="lk-td lk-now lk-sum lk-soft">61/63</div><div class="lk-td lk-sum lk-soft">58/63</div><div class="lk-td lk-sum lk-gap">52/63</div><div class="lk-td lk-sum lk-gap">52/63</div>
+ </div>
+ <div class="lk-ch" style="margin-top:10px;padding-top:10px">
+  <div class="lk-ht" style="font-size:22px">Popyt w czasie</div>
+  <div class="lk-hs">Zapotrzebowanie vs przypisani w tygodniu, z podziałem na projekty</div>
+  <div class="lk-leg">
+   <span class="lk-sw"><span class="lk-dot ln" style="background:#eef1fb"></span>Popyt razem</span>
+   <span class="lk-sw"><span class="lk-dot ln" style="background:#34d399"></span>Przypisani</span>
+   <span class="lk-sw"><span class="lk-dot sq" style="background:rgba(248,113,113,.7)"></span>Luka</span>
+   <span class="lk-sw"><span class="lk-mix"></span>Popyt projektu</span>
+  </div>
+  <svg class="lk-svg" viewBox="0 0 1596 240" aria-label="Wykres popytu i przypisań w kolejnych tygodniach" style="height:184px">
+   <path d="M466,181.4 L717,181.4 L968,181.4 L1219,181.4 L1470,181.4 L1470,204.0 L1219,204.0 L968,204.0 L717,204.0 L466,204.0 Z" fill="rgba(129,140,248,.5)"/>
+   <path d="M466,126.1 L717,126.1 L968,126.1 L1219,126.1 L1470,126.1 L1470,181.4 L1219,181.4 L968,181.4 L717,181.4 L466,181.4 Z" fill="rgba(34,211,238,.42)"/>
+   <path d="M466,95.9 L717,90.9 L968,90.9 L1219,90.9 L1470,90.9 L1470,126.1 L1219,126.1 L968,126.1 L717,126.1 L466,126.1 Z" fill="rgba(96,165,250,.48)"/>
+   <path d="M466,50.6 L717,45.6 L968,45.6 L1219,45.6 L1470,45.6 L1470,90.9 L1219,90.9 L968,90.9 L717,90.9 L466,95.9 Z" fill="rgba(167,139,250,.52)"/>
+   <path d="M466,50.6 L717,45.6 L968,45.6 L1219,45.6 L1470,45.6 L1470,73.3 L1219,73.3 L968,58.2 L717,50.6 L466,50.6 Z" fill="url(#lk-gapg)"/>
+   <polyline fill="none" stroke="#eef1fb" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="466,50.6 717,45.6 968,45.6 1219,45.6 1470,45.6"/>
+   <polyline fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="466,50.6 717,50.6 968,58.2 1219,73.3 1470,73.3"/>
+   <g fill="#eef1fb" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">
+    <text x="466" y="36.6">61</text><text x="717" y="31.6">63</text><text x="968" y="31.6">63</text><text x="1219" y="31.6">63</text><text x="1470" y="31.6">63</text>
+    <text x="968" y="80.2" fill="#86efac">58</text><text x="1219" y="95.3" fill="#86efac">52</text><text x="1470" y="95.3" fill="#86efac">52</text>
+   </g>
+   <g font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" text-anchor="middle">
+    <text class="lk-x" x="466" y="230">T48 · poprz.</text>
+    <text class="lk-x on" x="717" y="230">T49 · teraz</text>
+    <text class="lk-x" x="968" y="230">T50</text>
+    <text class="lk-x" x="1219" y="230">T51</text>
+    <text class="lk-x" x="1470" y="230">T52</text>
+   </g>
+  </svg>
+ </div>
+</div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · PROJEKTY I LICZBY FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const A=(i,o,dy=30)=>`data-a="${i},${o},${dy}"`;
+const S=(id,html)=>`<div class="sc" id="${id}">${html}</div>`;
+const HDR=(a,o,kk,h)=>`<div class="lbl kick" ${A(a,o,10)}>${kk}</div><div class="h2" ${A(a+.1,o)} style="font-size:54px">${h}</div>`;
+let H='';
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=$('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+const WEEKS=['Tydzień 48','Tydzień 49','Tydzień 50','Tydzień 51','Tydzień 52'];
+const WCLS=['lk-prev','lk-now','','',''];
+const PROJ=[
+ {id:'nord',name:'Nordport Gdańsk',cells:[['18/18','ok'],['18/18','ok'],['16/18','soft'],['12/18','gap'],['11/18','gap']]},
+ {id:'brno',name:'Linia Brno',cells:[['12/12','ok'],['12/14','soft'],['12/14','soft'],['12/14','soft'],['12/14','soft']]},
+ {id:'odra',name:'Elektrownia Odra',cells:[['22/22','ok'],['22/22','ok'],['22/22','ok'],['22/22','ok'],['21/22','soft']]},
+ {id:'balt',name:'Terminal Baltic',cells:[['9/9','ok'],['9/9','ok'],['8/9','soft'],['6/9','gap'],['8/9','soft']]}
+];
+const SUM=[['61/61','ok'],['61/63','soft'],['58/63','soft'],['52/63','gap'],['52/63','gap']];
+const cellCls=k=>k==='gap'?' lk-gap':k==='soft'?' lk-soft':k==='ok'?' lk-ok':'';
+function headRow(){
+ return `<div class="lk-th">Projekt</div>`+WEEKS.map((w,i)=>`<div class="lk-th ${WCLS[i]}">${w}</div>`).join('');
+}
+function projRow(p,pref){
+ return `<div class="lk-td lk-name" id="${pref}${p.id}"><span class="lk-ln" id="${pref}${p.id}ln">${p.name}</span></div>`+
+  p.cells.map((c,i)=>`<div class="lk-td ${WCLS[i]}${cellCls(c[1])}" id="${pref}${p.id}c${i}" data-lkc="${i}" data-lkg="${c[1]}">${c[0]}</div>`).join('');
+}
+function sumRow(pref){
+ return `<div class="lk-td lk-name lk-sum" id="${pref}sumname" style="display:flex">Razem</div>`+
+  SUM.map((c,i)=>`<div class="lk-td lk-sum ${WCLS[i]}${cellCls(c[1])}" id="${pref}sum${i}" data-lkc="${i}">${c[0]}</div>`).join('');
+}
+
+// Chart geometry — y = 168 - v * (152/80)
+const Y=v=>+(204-v*(176/70)).toFixed(1);
+const XS=[466,717,968,1219,1470];
+const DEM=[61,63,63,63,63], ASN=[61,61,58,52,52];
+const STK=[ // bottom to top: Terminal 9, Odra 22, Brno 12/14, Nordport 18
+ [9,9,9,9,9],
+ [31,31,31,31,31],
+ [43,45,45,45,45],
+ [61,63,63,63,63]
+];
+const pt=(arr)=>arr.map((v,i)=>`${XS[i]},${Y(v)}`).join(' ');
+function area(lo,hi){
+ const up=hi.map((v,i)=>`${XS[i]},${Y(v)}`).join(' L');
+ const dn=lo.slice().reverse().map((v,i)=>`${XS[lo.length-1-i]},${Y(v)}`).join(' L');
+ return `M${up} L${dn} Z`;
+}
+const ZERO=[0,0,0,0,0];
+const stackFills=['rgba(129,140,248,.5)','rgba(34,211,238,.42)','rgba(96,165,250,.48)','rgba(167,139,250,.52)'];
+const CHART=`<svg class="lk-svg" id="lksvg" viewBox="0 0 1596 240" aria-label="Wykres popytu i przypisań w kolejnych tygodniach">
+  <g id="lkgridl" opacity="0">${[0,20,40,60].map(v=>`<line x1="360" x2="1550" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(160,170,230,.12)" stroke-width="1"/>`).join('')}${XS.map(x=>`<line x1="${x}" x2="${x}" y1="28" y2="204" stroke="rgba(160,170,230,.08)" stroke-width="1"/>`).join('')}</g>
+  <path id="lkst0" fill="${stackFills[0]}" d="${area(ZERO,STK[0])}" opacity="0"/>
+  <path id="lkst1" fill="${stackFills[1]}" d="${area(STK[0],STK[1])}" opacity="0"/>
+  <path id="lkst2" fill="${stackFills[2]}" d="${area(STK[1],STK[2])}" opacity="0"/>
+  <path id="lkst3" fill="${stackFills[3]}" d="${area(STK[2],STK[3])}" opacity="0"/>
+  <path id="lkgapf" fill="url(#lk-gapg)" d="${area(ASN,DEM)}" opacity="0"/>
+  <polyline id="lkdem" fill="none" stroke="#eef1fb" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${pt(DEM)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+  <polyline id="lkasn" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${pt(ASN)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+  ${XS.map((x,i)=>`<circle id="lkd${i}" cx="${x}" cy="${Y(DEM[i])}" r="5.5" fill="#eef1fb" opacity="0"/>`).join('')}
+  ${XS.map((x,i)=>`<circle id="lka${i}" cx="${x}" cy="${Y(ASN[i])}" r="5.5" fill="#34d399" opacity="0"/>`).join('')}
+  <g id="lklabs" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">
+   <text id="lkld0" x="466" y="${Y(DEM[0])-14}" fill="#eef1fb" opacity="0">61</text>
+   <text id="lkld1" x="717" y="${Y(DEM[1])-14}" fill="#eef1fb" opacity="0">63</text>
+   <text id="lkld2" x="968" y="${Y(DEM[2])-14}" fill="#eef1fb" opacity="0">63</text>
+   <text id="lkld3" x="1219" y="${Y(DEM[3])-14}" fill="#eef1fb" opacity="0">63</text>
+   <text id="lkld4" x="1470" y="${Y(DEM[4])-14}" fill="#eef1fb" opacity="0">63</text>
+   <text id="lkla2" x="968" y="${Y(ASN[2])+22}" fill="#86efac" opacity="0">58</text>
+   <text id="lkla3" x="1219" y="${Y(ASN[3])+22}" fill="#86efac" opacity="0">52</text>
+   <text id="lkla4" x="1470" y="${Y(ASN[4])+22}" fill="#86efac" opacity="0">52</text>
+  </g>
+  <g id="lkxaxis" font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" text-anchor="middle" opacity="0">
+   <text class="lk-x" x="466" y="230">T48 · poprz.</text>
+   <text class="lk-x on" x="717" y="230">T49 · teraz</text>
+   <text class="lk-x" x="968" y="230">T50</text>
+   <text class="lk-x" x="1219" y="230" id="lkx51">T51</text>
+   <text class="lk-x" x="1470" y="230">T52</text>
+  </g>
+  <circle id="lkmark" cx="1219" cy="${((Y(DEM[3])+Y(ASN[3]))/2).toFixed(1)}" r="22" fill="none" stroke="#f87171" stroke-width="2.5" opacity="0"/>
+</svg>`
+
+const LEG=`<div class="lk-leg" id="lkleg" style="opacity:0">
+  <span class="lk-sw"><span class="lk-dot ln" style="background:#eef1fb"></span>Popyt razem</span>
+  <span class="lk-sw"><span class="lk-dot ln" style="background:#34d399"></span>Przypisani</span>
+  <span class="lk-sw"><span class="lk-dot sq" style="background:rgba(248,113,113,.7)"></span>Luka</span>
+  <span class="lk-sw"><span class="lk-mix"></span>Popyt projektu</span>
+</div>`;
+
+const WINS=[
+ [160,150,-6,'Arkusz · obsada T51','s0',`<div class="lk-srow"><span>Nordport</span><b>??</b><span>18</span></div><div class="lk-srow"><span>Linia Brno</span><b>12?</b><span>14</span></div><div class="lk-srow"><span>Odra</span><span class="mono">22</span><span>22</span></div><div style="margin-top:12px;color:#fca5a5;font-weight:700">brakuje… ile?</div>`],
+ [620,200,3.5,'Lista na wyjazd','s1',`<div style="font-weight:800;font-size:22px;margin-bottom:8px">Tydzień 52</div><div style="color:#8b93ad;font-size:17px;line-height:1.5">Nordport — kto jedzie?<br>Terminal — 3 osoby?<br>Policzone z dwóch kart.</div>`],
+ [1120,160,-3,'Nordport — ludzie','s2',`<div class="lk-srow"><span>T48</span><span class="mono" style="color:#86efac">18/18</span><span></span></div><div class="lk-srow"><span>T49</span><span class="mono" style="color:#86efac">18/18</span><span></span></div><div class="lk-srow"><span>T51</span><b>12/18 ?</b><span></span></div><div style="margin-top:14px;opacity:.55;font-size:16px">otwórz kolejny arkusz…</div>`],
+ [300,500,4,'Plan wyjazdów','s3',`<div style="font-weight:800;font-size:22px">Hala? Linia Brno?</div><div style="margin-top:10px;color:#cfd5ea;font-size:17px;line-height:1.45">W tym tygodniu się zgadza.<br>Za trzy tygodnie — nie wiadomo.</div>`],
+ [1080,520,-5,'EC Odra · notatki','s4',`<div style="font-size:17px;color:#c9cfe3;line-height:1.5">Przypisani: 22<br>Potrzebni: ? 22 albo 24<br><span style="color:#fcd34d">Sprawdź drugi ekran.</span></div>`]
+];
+
+// S1 hook
+H+=S('s1',`
+${WINS.map(([x,y,r,title,id,body])=>`<div class="lk-win" id="lkw${id}" style="left:${x}px;top:${y}px;width:520px;min-height:210px;transform:rotate(${r}deg)"><div class="lk-wbar"><i></i><i></i><i></i><span style="margin-left:8px">${title}</span></div><div class="lk-wb">${body}</div></div>`).join('')}
+<div class="lk-note" id="lknote" style="left:820px;top:430px;opacity:0">ile osób<br>brakuje na T52??</div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:790px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;opacity:0">Ilu ludzi brakuje za 3 tygodnie?</div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:880px;text-align:center;font-size:28px;font-weight:600;color:#cfd5ea;opacity:0">Dziś trzeba to zliczyć z kartek i z wielu ekranów.</div>`);
+
+const HL=[
+ [5.5,14.2,'01 · Zapotrzebowanie na ludzi','Projekt po projekcie, <span class="gradp">tydzień po tygodniu.</span>'],
+ [14.2,19.2,'02 · Razem','Suma na każdy tydzień, <span class="gradp">w jednym wierszu.</span>'],
+ [19.2,28.2,'03 · Popyt w czasie','Zapotrzebowanie <span class="gradp">kontra przypisani.</span>'],
+ [28.2,37.0,'04 · Luka za dwa tygodnie','Widać ją, <span class="gradp">zanim trzeba organizować wyjazd.</span>']
+];
+
+H+=S('s2',`${HL.map(([a,o,kk,h])=>HDR(a,o,kk,h)).join('')}
+<div class="glass" ${A(5.7,37.0,24)} id="lkcard" style="left:130px;top:218px;width:1660px;height:772px;padding:20px 32px 16px;overflow:hidden">
+ <div id="lkmain">
+  <div class="lk-ht" id="lktitle" style="opacity:0">Zapotrzebowanie na ludzi</div>
+  <div class="lk-hs" id="lksub" style="opacity:0">Osoby przypisane / osoby potrzebne, projekt po projekcie i tydzień po tygodniu</div>
+  <div class="lk-tbl" id="lktbl">
+   ${headRow()}
+   ${PROJ.map(p=>projRow(p,'lk')).join('')}
+   ${sumRow('lk')}
+  </div>
+  <div class="lk-ch" id="lkch" style="opacity:0">
+   <div class="lk-ht" id="lkcht" style="font-size:22px;opacity:0">Popyt w czasie</div>
+   <div class="lk-hs" id="lkchs" style="opacity:0">Zapotrzebowanie vs przypisani w tygodniu, z podziałem na projekty</div>
+   ${LEG}
+   ${CHART}
+  </div>
+ </div>
+ <div class="lk-prj" id="lkprj">
+  <div class="lbl" style="margin-bottom:8px">Projekt</div>
+  <div class="lk-ht" style="font-size:42px;letter-spacing:-.03em">Nordport Gdańsk</div>
+  <div class="lk-hs" style="margin-top:14px">Osoby przypisane / osoby potrzebne, projekt po projekcie i tydzień po tygodniu</div>
+  <div class="lk-tbl" style="margin-top:22px">
+   ${headRow()}
+   ${projRow(PROJ[0],'pr')}
+  </div>
+  <div class="lk-ch" style="margin-top:28px;border-top:1px solid rgba(160,170,230,.12);padding-top:16px">
+   <div class="lk-ht" style="font-size:22px">Popyt w czasie</div>
+   <div class="lk-leg" style="margin-top:12px">
+    <span class="lk-sw"><span class="lk-dot ln" style="background:#eef1fb"></span>Popyt razem</span>
+    <span class="lk-sw"><span class="lk-dot ln" style="background:#34d399"></span>Przypisani</span>
+    <span class="lk-sw"><span class="lk-dot sq" style="background:rgba(248,113,113,.7)"></span>Luka</span>
+   </div>
+   <svg class="lk-svg" viewBox="0 0 1596 240" aria-label="Wykres popytu i przypisań w kolejnych tygodniach" style="height:220px">
+    <path d="M466,72.0 L717,72.0 L968,72.0 L1219,72.0 L1470,72.0 L1470,204.0 L1219,204.0 L968,204.0 L717,204.0 L466,204.0 Z" fill="rgba(167,139,250,.4)"/>
+    <path d="M466,72.0 L717,72.0 L968,72.0 L1219,72.0 L1470,72.0 L1470,123.3 L1219,116.0 L968,86.7 L717,72.0 L466,72.0 Z" fill="url(#lk-gapg)"/>
+    <polyline fill="none" stroke="#eef1fb" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="466,72.0 717,72.0 968,72.0 1219,72.0 1470,72.0"/>
+    <polyline fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="466,72.0 717,72.0 968,86.7 1219,116.0 1470,123.3"/>
+    <circle cx="466" cy="72.0" r="5.5" fill="#eef1fb"/><circle cx="717" cy="72.0" r="5.5" fill="#eef1fb"/><circle cx="968" cy="72.0" r="5.5" fill="#eef1fb"/><circle cx="1219" cy="72.0" r="5.5" fill="#eef1fb"/><circle cx="1470" cy="72.0" r="5.5" fill="#eef1fb"/>
+    <circle cx="466" cy="72.0" r="5.5" fill="#34d399"/><circle cx="717" cy="72.0" r="5.5" fill="#34d399"/><circle cx="968" cy="86.7" r="5.5" fill="#34d399"/><circle cx="1219" cy="116.0" r="5.5" fill="#34d399"/><circle cx="1470" cy="123.3" r="5.5" fill="#34d399"/>
+    <g font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">
+     <text x="466" y="58.0" fill="#eef1fb">18</text>
+     <text x="717" y="58.0" fill="#eef1fb">18</text>
+     <text x="968" y="58.0" fill="#eef1fb">18</text>
+     <text x="1219" y="58.0" fill="#eef1fb">18</text>
+     <text x="1470" y="58.0" fill="#eef1fb">18</text>
+     <text x="968" y="108.7" fill="#86efac">16</text>
+     <text x="1219" y="138.0" fill="#86efac">12</text>
+     <text x="1470" y="145.3" fill="#86efac">11</text>
+    </g>
+    <g font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" text-anchor="middle">
+     <text class="lk-x" x="466" y="230">T48 · poprz.</text>
+     <text class="lk-x on" x="717" y="230">T49 · teraz</text>
+     <text class="lk-x" x="968" y="230">T50</text>
+     <text class="lk-x" x="1219" y="230">T51</text>
+     <text class="lk-x" x="1470" y="230">T52</text>
+    </g>
+    <circle cx="1219" cy="94.0" r="22" fill="none" stroke="#f87171" stroke-width="2.5"/>
+   </svg>
+  </div>
+ </div>
+</div>`);
+
+H+=S('s7',`<div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Widzisz lukę, zanim trzeba organizować wyjazd.</div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Planuj ludzi, <span class="gradp">nie arkusze.</span></div>`);
+
+$('#root').innerHTML=H;
+const GA=$$('[data-a]').filter(e=>e.dataset.a&&e.dataset.a.includes(',')).map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=43;const OUT=37.0;
+const SCN=[['#s1',0,6.0],['#s2',5.5,37.2],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+const CUR=[[29.8,31.2,32.2,'#lknordln',[1480,900],0]];
+
+function colOn(t,i){const t0=7.0+i*1.15;return k(t,t0,t0+.45)}
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.4,6.0)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<6.0){
+  const f=k(t,5.2,5.9,eio);
+  const rots=[-6,3.5,-3,4,-5];
+  $$('#s1 .lk-win').forEach((e,i)=>{const t0=.12+i*.2,p=k(t,t0,t0+.55,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`rotate(${rots[i]}deg) translateY(${(1-p)*36}px)`});
+  st($('#lknote'),{o:k(t,1.6,2.1)*(1-f),s:lerp(.92,1,k(t,1.6,2.2,eback))});
+  st($('#hook'),{o:clamp((t-2.4)/.4)*(1-f),s:lerp(.92,1,k(t,2.4,3.1,eback))});
+  st($('#hook2'),{o:k(t,3.4,4.0)*(1-f),y:(1-k(t,3.4,4.0))*16});
+ }
+
+ if(t>=5.5&&t<37.2){
+  const gone=k(t,32.0,32.5);
+  st($('#lktitle'),{o:k(t,5.9,6.4)*(1-gone)});
+  st($('#lksub'),{o:k(t,6.1,6.6)*(1-gone)});
+  // headers
+  $$('#lktbl > .lk-th').forEach((e,i)=>{const p=k(t,6.3+.04*i,6.8);e.style.opacity=p*(1-gone)});
+  // project names
+  PROJ.forEach((p,ri)=>{
+   const pn=$('#lk'+p.id); if(pn){const o=k(t,6.8+ri*.12,7.2+ri*.12)*(1-gone);pn.style.opacity=o;}
+   p.cells.forEach((c,ci)=>{
+    const el=$('#lk'+p.id+'c'+ci); if(!el)return;
+    const o=colOn(t,ci)*k(t,6.9+ri*.1,7.25+ri*.1)*(1-gone);
+    el.style.opacity=o;
+    const gapish=c[1]==='gap'||c[1]==='soft';
+    if(gapish&&o>.5){
+     const pul=c[1]==='gap'?.45+.55*Math.sin((t-7)*4):.25;
+     const col=c[1]==='gap'?'248,113,113':'251,191,36';
+     el.style.boxShadow=`0 0 ${10+10*pul}px rgba(${col},${.25+.4*pul})`;
+    } else el.style.boxShadow='';
+   });
+  });
+  // Razem row from 14.4
+  const so=k(t,14.5,15.2)*(1-gone);
+  const sn=$('#lksumname'); if(sn){sn.style.opacity=so;sn.style.transform=`translateY(${(1-k(t,14.5,15.2,eback))*18}px)`}
+  SUM.forEach((c,i)=>{
+   const el=$('#lksum'+i); if(!el)return;
+   const o=so*k(t,15.0+i*.12,15.4+i*.12);
+   el.style.opacity=o;
+   if((c[1]==='gap'||c[1]==='soft')&&o>.5&&t>=15.6&&t<28.5){
+    const pul=c[1]==='gap'?.5+.5*Math.sin((t-15.6)*4):.2;
+    const col=c[1]==='gap'?'248,113,113':'251,191,36';
+    el.style.boxShadow=`0 0 ${12+10*pul}px rgba(${col},${.3+.4*pul})`;
+   } else if(!(c[1]==='gap'||c[1]==='soft')||t>=28.5) el.style.boxShadow='';
+  });
+
+  // Chart
+  const chvis=k(t,19.2,19.8)*(1-gone);
+  if($('#lkch'))$('#lkch').style.opacity=chvis;
+  const co=k(t,19.4,20.0)*(1-gone);
+  st($('#lkcht'),{o:co});st($('#lkchs'),{o:k(t,19.6,20.2)*(1-gone)});
+  st($('#lkleg'),{o:k(t,19.8,20.4)*(1-gone)});
+  const xo=$('#lkxaxis'); if(xo)xo.style.opacity=k(t,19.8,20.5)*(1-gone);
+  const gl=$('#lkgridl'); if(gl)gl.style.opacity=k(t,19.8,20.5)*(1-gone);
+  [0,1,2,3].forEach(i=>{const e=$('#lkst'+i); if(e)e.style.opacity=k(t,20.2+i*.28,20.7+i*.28)*(1-gone)});
+  const dem=$('#lkdem'),asn=$('#lkasn');
+  if(dem)dem.style.strokeDashoffset=1-k(t,22.2,24.0,eio);
+  if(asn)asn.style.strokeDashoffset=1-k(t,23.6,25.4,eio);
+  XS.forEach((_,i)=>{
+   const od=k(t,23.0+i*.12,23.4+i*.12)*(1-gone);
+   const oa=k(t,24.4+i*.12,24.8+i*.12)*(1-gone);
+   const d=$('#lkd'+i),a=$('#lka'+i),ld=$('#lkld'+i);
+   if(d)d.style.opacity=od; if(ld)ld.style.opacity=od;
+   if(a)a.style.opacity=i>=2?oa:0;
+  });
+  ['lkla2','lkla3','lkla4'].forEach((id,i)=>{const e=$('#'+id); if(e)e.style.opacity=k(t,24.8+i*.15,25.2+i*.15)*(1-gone)});
+  const gf=$('#lkgapf'); if(gf)gf.style.opacity=k(t,24.8,26.0)*(1-gone);
+
+  // Zoom / highlight T51 Nordport (col 3) from 28.2
+  const z=k(t,28.3,29.2)*(1-k(t,31.8,32.4));
+  const cell=$('#lknordc3');
+  if(cell && t>=28.2&&t<32.4){
+   const pul=.6+.4*Math.sin((t-28.2)*6);
+   cell.style.boxShadow=`0 0 0 ${3+2*pul}px rgba(248,113,113,.85),0 0 ${22+10*pul}px rgba(248,113,113,.7)`;
+   cell.style.transform=`scale(${1+.08*z})`;
+   cell.style.zIndex=2;
+  } else if(cell && t>=32.4){cell.style.boxShadow='';cell.style.transform='';}
+  const mk=$('#lkmark'); if(mk)mk.style.opacity=z*(.7+.3*Math.sin(t*6));
+  if($('#lknordln'))$('#lknordln').style.boxShadow=t>=30.8&&t<32.2?'0 0 0 3px rgba(196,181,253,.75),0 0 16px rgba(167,139,250,.5)':'';
+
+  // Project view after click
+  st($('#lkmain'),{o:1-gone,y:-18*gone});
+  st($('#lkprj'),{o:k(t,32.1,32.7),y:(1-k(t,32.1,32.8,eback))*22});
+  const pz=$('#prnordc3'); if(pz&&t>=32.1){const pul=.55+.45*Math.sin((t-32.1)*5);pz.style.boxShadow=`0 0 0 ${3+2*pul}px rgba(248,113,113,.85),0 0 ${18+8*pul}px rgba(248,113,113,.55)`;}
+  $('#lkprj').style.pointerEvents='none';
+ }
+
+ let seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ show($('#cursor'),!!seg);show($('#ripple'),!!seg);
+ if(seg){const [a,cl,e,sel,from,keep]=seg;const el=$(sel);
+  if(el){const p=bpos(el);const fp=typeof from==='string'?($(from)?bpos($(from)):p):from;const m=k(t,a,cl,eio),x=lerp(fp[0],p[0],m),y=lerp(fp[1],p[1],m);const pr=k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+   $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;$('#cursor').style.opacity=keep?1:1-k(t,e-.4,e);
+   const rp=k(t,cl+.05,cl+.7);$('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';$('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`;}
+  else show($('#cursor'),false);}
+
+ if(t>=OUT){const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+</script></body></html>

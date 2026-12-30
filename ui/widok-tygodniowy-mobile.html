@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale">
+<head>
+<meta charset="utf-8">
+<title>Chrono — Mobilny Widok tygodniowy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+:root{
+  --txt:#eef1fb;--mut:#8b93ad;--dim:#5d6683;--pur:#a78bfa;--pur2:#7c5cff;
+  --grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;--cyn:#38bdf8;
+  --sans:'Inter','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+  --mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:0;top:0;width:1920px;height:1080px;
+  transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+  background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%);
+}
+html:not(.js-on) #stage,html.nojs-scale #stage{
+  left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));
+  transform-origin:center center;
+}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{
+  position:absolute;inset:0;z-index:40;display:block;
+  background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%);
+}
+html.js-on #poster{display:none!important}
+#poster .msg{
+  position:absolute;left:0;right:0;bottom:76px;text-align:center;
+  font-family:var(--mono);font-size:23px;letter-spacing:.04em;color:#d6dcf2;
+}
+#poster .msg span{font-size:17px;color:#8b93ad;display:block;margin-top:6px}
+
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{
+  position:absolute;inset:-100px;
+  background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(75% 65% at 50% 50%,#000 30%,transparent 100%);
+}
+.blob{position:absolute;border-radius:50%;filter:blur(95px);pointer-events:none}
+#b1{width:920px;height:920px;background:radial-gradient(circle,rgba(124,92,255,.46),transparent 65%)}
+#b2{width:820px;height:820px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:620px;height:620px;background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none;z-index:35}
+
+/* HUD & Footers */
+#hud{position:absolute;left:130px;right:130px;top:38px;display:flex;align-items:center;justify-content:space-between;z-index:20;opacity:0}
+.hleft{display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hsep{color:#5d6683;font-family:var(--mono);font-size:15px}
+.hmod{font-family:var(--mono);font-size:14px;letter-spacing:.14em;color:#8b93ad;text-transform:uppercase}
+.hrole{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#c4b5fd;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.38);padding:5px 13px;border-radius:999px}
+.hdate{font-family:var(--mono);font-size:14px;color:#aeb6d1;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.18);padding:6px 14px;border-radius:999px}
+#lab1{position:absolute;left:40px;bottom:24px;font-family:var(--mono);font-size:13.5px;color:#6c7494;letter-spacing:.08em;z-index:25}
+#lab2{position:absolute;right:40px;bottom:24px;font-family:var(--mono);font-size:13.5px;color:#8b93ad;letter-spacing:.08em;z-index:25}
+
+/* Typography & Captions */
+.lbl{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#7a84a8}
+.cap{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none;z-index:15}
+.kick{position:absolute;left:130px;top:96px}
+.h2{position:absolute;left:130px;top:120px;font-size:50px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.grad{background:linear-gradient(100deg,#fff 10%,#d2c4ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#dfd4ff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradg{background:linear-gradient(100deg,#a7f3d0,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exm{display:inline-flex;align-items:center;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#aeb6d1;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.22);padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+/* Glass cards */
+.glass{
+  background:linear-gradient(160deg,rgba(26,34,60,.82),rgba(13,18,34,.78));
+  border:1px solid rgba(160,170,230,.18);
+  border-radius:24px;
+  box-shadow:0 28px 80px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.09);
+}
+
+/* Smartphone Frame */
+.phone-wrap{
+  position:absolute;left:156px;top:208px;width:438px;height:812px;
+  border-radius:52px;padding:13px;
+  background:linear-gradient(155deg,#2a3352 0%,#121729 45%,#0b0f1d 100%);
+  border:2px solid rgba(190,200,255,.28);
+  box-shadow:0 36px 100px rgba(0,0,0,.72),0 0 0 1px rgba(0,0,0,.7),inset 0 2px 3px rgba(255,255,255,.16);
+}
+.phone-screen{
+  position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;
+  background:linear-gradient(180deg,#0f162b 0%,#0a0f1f 100%);
+  border:1px solid rgba(160,170,230,.14);
+}
+.notch{
+  position:absolute;left:50%;top:11px;transform:translateX(-50%);
+  width:112px;height:26px;border-radius:999px;background:#03050a;z-index:12;
+  border:1px solid rgba(255,255,255,.06);
+}
+.sbar{
+  position:relative;height:44px;padding:12px 24px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:12.5px;font-weight:700;color:#cfd6ee;z-index:10;
+}
+.homebar{
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  width:130px;height:4.5px;border-radius:999px;background:rgba(220,228,255,.35);z-index:12;
+}
+.app-body{position:relative;padding:6px 14px 20px;height:calc(100% - 44px);overflow:hidden}
+
+/* Mobile App Header & Week Switcher */
+.m-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px}
+.m-title{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#f3f6ff}
+.m-week{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.2);
+  border-radius:14px;padding:7px 9px;margin-bottom:10px;
+}
+.wbtn{
+  width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(124,92,255,.18);border:1px solid rgba(167,139,250,.38);color:#e2d9ff;
+  font-size:15px;font-weight:800;flex:none;transition:transform .12s,background .15s;
+}
+.wbtn.hit{background:rgba(124,92,255,.55);transform:scale(.92)}
+.wrange{font-family:var(--mono);font-size:13.5px;font-weight:700;color:#eef1fb;letter-spacing:-.01em;text-align:center}
+
+/* Radar Card inside Phone */
+.m-card{
+  background:linear-gradient(160deg,rgba(28,37,66,.86),rgba(16,22,42,.82));
+  border:1px solid rgba(160,170,230,.18);border-radius:16px;padding:11px 12px;margin-bottom:10px;
+}
+.m-card.hi{border-color:rgba(167,139,250,.55);box-shadow:0 0 0 1px rgba(167,139,250,.22),0 10px 26px rgba(124,92,255,.16)}
+.rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rc-title{font-size:14.5px;font-weight:800;color:#f3f6ff;display:flex;align-items:center;gap:6px}
+.argus-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;
+}
+.adot{width:7px;height:7px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+.rc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.rkpi{
+  border-radius:11px;padding:7px 7px 6px;background:rgba(8,12,24,.65);
+  border:1px solid rgba(160,170,230,.14);
+}
+.rkpi.amb{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.07)}
+.rkpi.red{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.rkpi.blu{border-color:rgba(96,165,250,.36);background:rgba(96,165,250,.07)}
+.rkpi-v{font-family:var(--mono);font-size:18px;font-weight:800;line-height:1.1}
+.rkpi.amb .rkpi-v{color:#fcd34d}.rkpi.red .rkpi-v{color:#fca5a5}.rkpi.blu .rkpi-v{color:#93c5fd}
+.rkpi-l{font-size:9.5px;line-height:1.22;color:#aeb6d1;margin-top:3px}
+
+.rlist{display:flex;flex-direction:column;gap:4.5px}
+.ritem{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:5.5px 8px;border-radius:9px;background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.06);font-size:11.5px;
+}
+.ritem-l{display:flex;align-items:center;gap:6px;min-width:0}
+.rdot{width:6.5px;height:6.5px;border-radius:50%;flex:none}
+.rdot.r{background:#f87171}.rdot.a{background:#fbbf24}.rdot.b{background:#60a5fa}
+.rname{color:#eef1fb;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtag{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;flex:none}
+.rtag.r{background:rgba(248,113,113,.16);color:#fca5a5}
+.rtag.a{background:rgba(251,191,36,.15);color:#fcd34d}
+.rtag.b{background:rgba(96,165,250,.15);color:#93c5fd}
+.rfold{
+  margin-top:7px;padding:7px 10px;border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(124,92,255,.14);border:1px dashed rgba(167,139,250,.48);
+  font-family:var(--mono);font-size:11px;font-weight:700;color:#d8ccff;
+}
+.rfold.hi{background:rgba(124,92,255,.28);border-style:solid}
+
+/* Project Card inside Phone */
+.p-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
+.p-name{font-size:15.5px;font-weight:800;color:#fff;line-height:1.2}
+.p-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}
+.pb{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:999px;white-space:nowrap;
+}
+.pb.p{background:rgba(124,92,255,.2);border:1px solid rgba(167,139,250,.45);color:#ddd6fe}
+.pb.g{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.42);color:#86efac}
+.pb.a{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.45);color:#fde68a}
+.pb.b{background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.42);color:#bfdbfe}
+
+.p-mgr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);margin-bottom:9px;
+}
+.av{
+  width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;font-weight:800;color:#fff;flex:none;
+  background:linear-gradient(135deg,#8b5cf6,#5b3bd6);
+}
+.av.g{background:linear-gradient(135deg,#10b981,#047857)}
+.av.b{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.mgr-l{display:flex;align-items:center;gap:7px;font-size:12px;color:#cfd6ee}
+.mgr-link{color:#c4b5fd;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.mgr-role{font-family:var(--mono);font-size:10px;color:#8b93ad}
+
+.bars{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.brow-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.brow-k{font-weight:700;color:#eef1fb}
+.brow-v{font-family:var(--mono);font-weight:800;font-size:12px}
+.brow-v.a{color:#fcd34d}.brow-v.g{color:#6ee7b7}.brow-v.r{color:#fca5a5}
+.btrack{height:8px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.bfill{height:100%;border-radius:999px;width:0}
+.bfill.a{background:linear-gradient(90deg,#f59e0b,#fcd34d)}
+.bfill.g{background:linear-gradient(90deg,#10b981,#6ee7b7)}
+.bfill.r{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+.brow-sub{font-size:10px;color:#8b93ad;margin-top:2px;line-height:1.2}
+
+.p-btn{
+  width:100%;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#8b5cf6,#5b3bd6);
+  border:1px solid rgba(196,181,253,.4);
+  box-shadow:0 6px 18px rgba(124,92,255,.35);
+}
+.p-btn.hit{transform:scale(.96);filter:brightness(1.15)}
+
+.mini-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
+.mb{background:rgba(8,12,24,.6);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 7px}
+.mb-t{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:3px}
+.mb-tr{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+
+/* Matrix inside Phone */
+.mx-box{
+  position:relative;border-radius:12px;overflow:hidden;
+  background:rgba(8,12,24,.78);border:1px solid rgba(160,170,230,.18);
+  margin-bottom:10px;
+}
+.mx-head,.mx-row{display:flex;align-items:stretch;height:40px;border-bottom:1px solid rgba(255,255,255,.07)}
+.mx-head{height:34px;background:rgba(255,255,255,.04);font-family:var(--mono);font-size:10.5px;font-weight:700;color:#9aa4c4}
+.mx-row:last-child{border-bottom:0}
+.mx-sticky{
+  position:relative;z-index:4;width:138px;flex:none;
+  display:flex;align-items:center;padding:0 9px;
+  background:#111830;border-right:1px solid rgba(167,139,250,.32);
+  box-shadow:8px 0 18px rgba(0,0,0,.48);
+  font-size:11.5px;font-weight:700;color:#eef1fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mx-head .mx-sticky{background:#161f3d;color:#c4b5fd;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.mx-vp{position:relative;flex:1;overflow:hidden}
+.mx-track{display:flex;height:100%;will-change:transform}
+.mx-cell{
+  width:82px;flex:none;display:flex;align-items:center;justify-content:center;
+  border-right:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:11.5px;font-weight:700;
+}
+.mx-cell.cur{background:rgba(124,92,255,.16);color:#ddd6fe;border-left:1px solid rgba(167,139,250,.4);border-right:1px solid rgba(167,139,250,.4)}
+.mx-pill{padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+.mx-pill.g{background:rgba(52,211,153,.16);color:#6ee7b7}
+.mx-pill.a{background:rgba(251,191,36,.16);color:#fcd34d}
+.mx-pill.r{background:rgba(248,113,113,.18);color:#fca5a5}
+
+.swipe-hint{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;color:#8b93ad;margin-bottom:6px;padding:0 2px;
+}
+
+/* Trend Chart inside Phone */
+.ch-box{
+  position:relative;border-radius:14px;padding:10px 11px 8px;
+  background:linear-gradient(160deg,rgba(28,37,66,.86),rgba(14,20,38,.84));
+  border:1px solid rgba(160,170,230,.18);
+}
+.ch-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ch-title{font-size:13px;font-weight:800;color:#eef1fb}
+.ch-sub{font-family:var(--mono);font-size:10px;color:#8b93ad}
+.ch-tt{
+  position:absolute;left:11px;right:11px;top:34px;
+  padding:8px 10px;border-radius:11px;
+  background:rgba(10,15,30,.96);border:1px solid rgba(167,139,250,.65);
+  box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:8;
+}
+.ch-tt-t{font-size:11.5px;font-weight:800;color:#fff;margin-bottom:2px}
+.ch-tt-s{font-family:var(--mono);font-size:10.5px;color:#fcd34d}
+
+/* Right-side Callouts */
+.right-col{
+  position:absolute;left:648px;top:208px;width:1142px;height:812px;
+  display:flex;flex-direction:column;gap:22px;
+}
+.rtop-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:-4px}
+.rtop-k{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:#a78bfa}
+.ccard{
+  padding:26px 30px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(26,34,60,.82),rgba(13,18,34,.76));
+  border:1px solid rgba(160,170,230,.18);
+  box-shadow:0 24px 70px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:0;
+}
+.ccard.hi{border-color:rgba(167,139,250,.55);box-shadow:0 24px 70px rgba(124,92,255,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+.cc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cc-tag{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c4b5fd;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.36);padding:4px 12px;border-radius:999px}
+.cc-title{font-size:28px;font-weight:800;letter-spacing:-.025em;color:#fff;margin-bottom:8px}
+.cc-desc{font-size:19px;line-height:1.45;color:#aeb6d1}
+.cc-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.cc-mini{
+  padding:14px 16px;border-radius:16px;background:rgba(8,12,26,.68);
+  border:1px solid rgba(160,170,230,.16);
+}
+.cc-mini.amb{border-color:rgba(251,191,36,.38)}
+.cc-mini.red{border-color:rgba(248,113,113,.38)}
+.cc-mini.blu{border-color:rgba(96,165,250,.38)}
+.cc-mini.grn{border-color:rgba(52,211,153,.38)}
+.cc-mv{font-family:var(--mono);font-size:24px;font-weight:800;margin-bottom:6px}
+.cc-mini.amb .cc-mv{color:#fcd34d}.cc-mini.red .cc-mv{color:#fca5a5}.cc-mini.blu .cc-mv{color:#93c5fd}.cc-mini.grn .cc-mv{color:#6ee7b7}
+.cc-ml{font-size:14.5px;line-height:1.35;color:#cfd6ee}
+.cc-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cpill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;
+  font-family:var(--mono);font-size:14px;font-weight:700;
+  background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.22);color:#e6ebfa;
+}
+.cpill.p{background:rgba(124,92,255,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe}
+.cpill.g{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);color:#86efac}
+.cpill.a{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.42);color:#fde68a}
+
+/* Scene 4: Benefits & End Card */
+.bgrid{
+  position:absolute;left:130px;right:130px;top:290px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:34px;
+}
+.bcard{
+  padding:42px 38px;border-radius:28px;min-height:460px;
+  background:linear-gradient(165deg,rgba(28,36,64,.85),rgba(13,18,34,.8));
+  border:1px solid rgba(160,170,230,.2);
+  box-shadow:0 30px 90px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.1);
+  display:flex;flex-direction:column;justify-content:space-between;
+  opacity:0;
+}
+.bnum{font-family:var(--mono);font-size:18px;font-weight:800;color:#a78bfa;letter-spacing:.14em;margin-bottom:22px}
+.btitle{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:18px;color:#fff}
+.bdesc{font-size:21px;line-height:1.5;color:#aeb6d1}
+.bfoot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:14px;color:#86efac}
+
+/* Touch Indicator & Ripple */
+#touch{
+  position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.92) 0%,rgba(167,139,250,.55) 45%,rgba(124,92,255,0) 75%);
+  border:2px solid rgba(220,210,255,.9);
+  box-shadow:0 0 22px rgba(124,92,255,.85);
+  pointer-events:none;z-index:30;display:none;
+}
+#ripple{
+  position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;
+  border:3px solid rgba(196,181,253,.9);background:rgba(124,92,255,.22);
+  pointer-events:none;z-index:29;display:none;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div class="blob" id="b3"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hleft">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13.5" stroke="#a78bfa" stroke-width="2.5"/>
+          <path d="M16 9v7.5l5 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Chrono</span>
+      </div>
+      <span class="hsep">·</span>
+      <span class="hmod">Widok tygodniowy · Mobilny</span>
+      <span class="hrole">Kierownik projektu · Koordynator</span>
+    </div>
+    <div class="hdate">pn 21.12.2026</div>
+  </div>
+
+  <div id="lab1">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+  <div id="lab2">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+
+  <div id="root">
+    <!-- Captions -->
+    <div class="cap" data-c="3.2,7.8">
+      <div class="lbl kick">01 · Nawigacja tygodnia</div>
+      <div class="h2">Zmiana tygodnia jednym stuknięciem — <span class="gradp">bez siadania do komputera.</span></div>
+    </div>
+    <div class="cap" data-c="7.8,13.6">
+      <div class="lbl kick">02 · Radar terminów</div>
+      <div class="h2"><span class="gradp">Argus skanuje terminy</span> — 3 wskaźniki i zwijana lista.</div>
+    </div>
+    <div class="cap" data-c="13.6,24.3">
+      <div class="lbl kick">03 · Karta projektu</div>
+      <div class="h2">Braki widać od razu — <span class="gradp">Osoby, Auta, Domy i stawka EUR.</span></div>
+    </div>
+    <div class="cap" data-c="24.3,34.6">
+      <div class="lbl kick">04 · Macierz i wykres trendu</div>
+      <div class="h2">Przypięta kolumna <span class="gradp">„Projekt”</span> i podpowiedź dotykowa.</div>
+    </div>
+
+    <!-- SCENE 0: HOOK -->
+    <div class="sc" id="s0">
+      <div class="abs" id="h0k" style="left:0;right:0;top:310px;text-align:center">
+        <span class="hrole" style="font-size:15px;padding:7px 18px">WIDOK TYGODNIOWY · TELEFON W TERENIE</span>
+      </div>
+      <div class="abs" id="h1a" style="left:0;right:0;top:382px;text-align:center;font-size:94px;font-weight:800;letter-spacing:-.045em">Cały tydzień operacyjny</div>
+      <div class="abs" id="h1b" style="left:0;right:0;top:508px;text-align:center;font-size:74px;font-weight:800;letter-spacing:-.04em"><span class="gradp">czytelnie na ekranie telefonu.</span></div>
+      <div class="abs" id="h1c" style="left:0;right:0;top:636px;text-align:center;font-size:24px;color:#aeb6d1">Osoby, Auta, Domy, Radar terminów i macierz zapotrzebowania w jednym widoku.</div>
+    </div>
+
+    <!-- SCENE 1: WEEK NAV + RADAR TERMINÓW -->
+    <div class="sc" id="s1">
+      <div class="phone-wrap" data-a="3.2,26">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="sbar"><span>08:15</span><span>5G · 94%</span></div>
+          <div class="app-body">
+            <div class="m-top">
+              <div class="m-title">Widok tygodniowy</div>
+              <span class="exm" style="font-size:9.5px;padding:2px 7px">DANE PRZYKŁADOWE</span>
+            </div>
+            <div class="m-week">
+              <div class="wbtn" id="w_prev" title="Poprzedni tydzień">◀</div>
+              <div class="wrange" id="w_range">14.12.2026 – 20.12.2026</div>
+              <div class="wbtn" id="w_next" title="Następny tydzień">▶</div>
+            </div>
+
+            <div class="m-card" id="m_radar">
+              <div class="rc-head">
+                <div class="rc-title">Radar terminów</div>
+                <div class="argus-pill" id="argus_pill"><span class="adot" id="argus_dot"></span><span id="argus_txt">Argus skanuje…</span></div>
+              </div>
+              <div class="rc-kpis">
+                <div class="rkpi amb"><div class="rkpi-v" id="rk1">3</div><div class="rkpi-l">Od poniedziałku do +7 dni</div></div>
+                <div class="rkpi red"><div class="rkpi-v" id="rk2">1</div><div class="rkpi-l">Przed poniedziałkiem</div></div>
+                <div class="rkpi blu"><div class="rkpi-v" id="rk3">9</div><div class="rkpi-l">Wszystkie w oknie radaru</div></div>
+              </div>
+              <div class="rlist" id="rlist">
+                <div class="ritem"><div class="ritem-l"><span class="rdot r"></span><span class="rname">Badania BHP · Marek W.</span></div><span class="rtag r">-2 dni</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot r"></span><span class="rname">Przegląd auta · KR 4821A</span></div><span class="rtag r">-1 dzień</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot a"></span><span class="rname">Umowa najmu · Gdańsk</span></div><span class="rtag a">22.12</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot a"></span><span class="rname">Uprawnienia UDT · Piotr S.</span></div><span class="rtag a">23.12</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot a"></span><span class="rname">Zaświadczenie A1 · Tomasz N.</span></div><span class="rtag a">24.12</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot a"></span><span class="rname">Ubezpieczenie · GD 9104C</span></div><span class="rtag a">27.12</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot b"></span><span class="rname">Szkolenie ppoż. · Anna K.</span></div><span class="rtag b">30.12</span></div>
+                <div class="ritem"><div class="ritem-l"><span class="rdot b"></span><span class="rname">Karta paliwowa · Ewa L.</span></div><span class="rtag b">02.01</span></div>
+              </div>
+              <div class="rfold" id="rfold">
+                <span>+ 3 kolejne pozycje schowane</span>
+                <span>limit 8</span>
+              </div>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="rtop-bar">
+          <div class="rtop-k">Zmiany w systemie · PR #2, #3, #4</div>
+          <span class="exm">DANE PRZYKŁADOWE</span>
+        </div>
+
+        <div class="ccard" id="c1_nav">
+          <div class="cc-head"><span class="cc-tag">Nawigacja tygodnia</span></div>
+          <div class="cc-title">Przełączanie tygodni strzałkami na telefonie</div>
+          <div class="cc-desc">Wyraźne przyciski nawigacji i czytelny zakres dat tygodnia bez zbędnych etykiet na wąskim ekranie.</div>
+          <div class="cc-pills">
+            <span class="cpill">◀ Poprzedni tydzień</span>
+            <span class="cpill p" id="cp_range">21.12.2026 – 27.12.2026</span>
+            <span class="cpill">Następny tydzień ▶</span>
+          </div>
+        </div>
+
+        <div class="ccard" id="c1_rad">
+          <div class="cc-head"><span class="cc-tag">Radar terminów · Argus</span></div>
+          <div class="cc-title">3 wskaźniki pilności w jednym oknie</div>
+          <div class="cc-desc">Asystent <b>Argus</b> pilnuje terminów dla wybranego tygodnia (<span class="mono" style="color:#7dd3fc">Argus skanuje terminy</span>).</div>
+          <div class="cc-grid3">
+            <div class="cc-mini amb"><div class="cc-mv">4</div><div class="cc-ml">Terminy od poniedziałku tygodnia do +7 dni</div></div>
+            <div class="cc-mini red"><div class="cc-mv">2</div><div class="cc-ml">Terminy przed poniedziałkiem przeglądanego tygodnia</div></div>
+            <div class="cc-mini blu"><div class="cc-mv">11</div><div class="cc-ml">Wszystkie terminy w oknie radaru</div></div>
+          </div>
+        </div>
+
+        <div class="ccard" id="c1_fold">
+          <div class="cc-head"><span class="cc-tag">Porządek na małym ekranie</span></div>
+          <div class="cc-title">Zwijany Radar powyżej 8 pozycji</div>
+          <div class="cc-desc">Gdy terminów jest więcej niż 8, pozostałe są schowane — projekty i braki zasobów pozostają od razu pod kciukiem.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 2: KARTA PROJEKTU -->
+    <div class="sc" id="s2">
+      <div class="phone-wrap" data-a="13.6,24">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="sbar"><span>08:16</span><span>5G · 94%</span></div>
+          <div class="app-body">
+            <div class="m-top">
+              <div class="m-title">Widok tygodniowy</div>
+              <span class="exm" style="font-size:9.5px;padding:2px 7px">DANE PRZYKŁADOWE</span>
+            </div>
+            <div class="m-week">
+              <div class="wbtn">◀</div>
+              <div class="wrange">21.12.2026 – 27.12.2026</div>
+              <div class="wbtn">▶</div>
+            </div>
+
+            <!-- Main Project Card -->
+            <div class="m-card hi" id="pcard1">
+              <div class="p-head">
+                <div>
+                  <div class="p-name">Montaż linii · Gdańsk</div>
+                  <div class="p-badges">
+                    <span class="pb p" id="pb_os">5 osób</span>
+                    <span class="pb g" id="pb_eur">18,40 EUR/h</span>
+                  </div>
+                </div>
+                <span class="pb a">Brak: 1 os. · 1 auto</span>
+              </div>
+
+              <div class="p-mgr">
+                <div class="mgr-l"><span class="av">MW</span><span>Kierownik: <span class="mgr-link">Marek W. ↗</span></span></div>
+                <span class="mgr-role">karta pracownika</span>
+              </div>
+
+              <div class="bars">
+                <div>
+                  <div class="brow-top"><span class="brow-k">Osoby</span><span class="brow-v a">5 / 6</span></div>
+                  <div class="btrack"><div class="bfill a" id="bf_os"></div></div>
+                  <div class="brow-sub">Przypisani do projektu / zapotrzebowanie</div>
+                </div>
+                <div>
+                  <div class="brow-top"><span class="brow-k">Auta</span><span class="brow-v a">4 / 5</span></div>
+                  <div class="btrack"><div class="bfill a" id="bf_au"></div></div>
+                  <div class="brow-sub">Z przypisanym autem / z przypisanych</div>
+                </div>
+                <div>
+                  <div class="brow-top"><span class="brow-k">Domy</span><span class="brow-v g">5 / 5</span></div>
+                  <div class="btrack"><div class="bfill g" id="bf_do"></div></div>
+                  <div class="brow-sub">Z przypisanym domem / z przypisanych</div>
+                </div>
+              </div>
+
+              <div class="p-btn" id="btn_ed">Edytuj zapotrzebowanie</div>
+            </div>
+
+            <!-- Second compact card -->
+            <div class="m-card" style="padding:10px 11px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="font-size:13.5px;font-weight:800">Serwis hali · Poznań</div>
+                <div style="display:flex;gap:5px"><span class="pb p">2 osoby</span><span class="pb g">19,20 EUR/h</span></div>
+              </div>
+              <div class="mini-bars">
+                <div class="mb"><div class="mb-t"><span>Osoby</span><span style="color:#6ee7b7">2/2</span></div><div class="mb-tr"><div class="bfill g" style="width:100%"></div></div></div>
+                <div class="mb"><div class="mb-t"><span>Auta</span><span style="color:#6ee7b7">2/2</span></div><div class="mb-tr"><div class="bfill g" style="width:100%"></div></div></div>
+                <div class="mb"><div class="mb-t"><span>Domy</span><span style="color:#fcd34d">1/2</span></div><div class="mb-tr"><div class="bfill a" style="width:50%"></div></div></div>
+              </div>
+            </div>
+
+            <!-- Third compact card -->
+            <div class="m-card" style="padding:9px 11px;margin-bottom:0">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="font-size:13px;font-weight:800">Rozruch · Wrocław</div>
+                <div style="display:flex;gap:5px"><span class="pb p">1 osoba</span><span class="pb b">Jan K. ↗</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="rtop-bar">
+          <div class="rtop-k">Karta projektu na telefonie</div>
+          <span class="exm">DANE PRZYKŁADOWE</span>
+        </div>
+
+        <div class="ccard" id="c2_bars">
+          <div class="cc-head"><span class="cc-tag">Paski postępu · Zasoby</span></div>
+          <div class="cc-title">Natychmiastowy podgląd braków w ludziach, autach i mieszkaniach</div>
+          <div class="cc-grid3">
+            <div class="cc-mini amb"><div class="cc-mv">Osoby · 5/6</div><div class="cc-ml">Ilu jest przypisanych do projektu / na ilu było zapotrzebowanie</div></div>
+            <div class="cc-mini amb"><div class="cc-mv">Auta · 4/5</div><div class="cc-ml">Ilu ma przypisane auto / z ilu przypisanych do projektu</div></div>
+            <div class="cc-mini grn"><div class="cc-mv">Domy · 5/5</div><div class="cc-ml">Ilu ma przypisany dom / z ilu przypisanych do projektu</div></div>
+          </div>
+        </div>
+
+        <div class="ccard" id="c2_meta">
+          <div class="cc-head"><span class="cc-tag">Plakietki i kierownik budowy</span></div>
+          <div class="cc-title">Obsada tygodnia i średnia stawka godzinowa w EUR</div>
+          <div class="cc-desc">Wyraźne plakietki na górze karty projektu oraz link do karty pracownika przy kierowniku budowy (<b style="color:#fff">Marek W.</b>).</div>
+          <div class="cc-pills">
+            <span class="cpill p">5 osób · Liczba przypisanych w tym tygodniu</span>
+            <span class="cpill g">18,40 EUR/h · Średnia stawka godzinowa w euro (4/5 osób ma stawkę EUR)</span>
+          </div>
+        </div>
+
+        <div class="ccard" id="c2_act">
+          <div class="cc-head"><span class="cc-tag">Szybka edycja w terenie</span></div>
+          <div class="cc-title">Przycisk „Edytuj zapotrzebowanie” pod ręką</div>
+          <div class="cc-desc">Kierownik projektu widzi brakującą osobę lub auto i od razu otwiera edycję zapotrzebowania z poziomu karty.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: MACIERZ ZAPOTRZEBOWANIA + WYKRES TRENDU -->
+    <div class="sc" id="s3">
+      <div class="phone-wrap" data-a="24.3,24">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="sbar"><span>08:17</span><span>5G · 94%</span></div>
+          <div class="app-body">
+            <div class="m-top">
+              <div class="m-title">Macierz zapotrzebowania</div>
+              <span class="exm" style="font-size:9.5px;padding:2px 7px">DANE PRZYKŁADOWE</span>
+            </div>
+            <div class="m-week">
+              <div class="wbtn">◀</div>
+              <div class="wrange">21.12.2026 – 27.12.2026</div>
+              <div class="wbtn">▶</div>
+            </div>
+
+            <div class="swipe-hint">
+              <span>Przypięta kolumna: Projekt</span>
+              <span style="color:#c4b5fd">← Przewiń tygodnie →</span>
+            </div>
+
+            <div class="mx-box" id="mx_box">
+              <div class="mx-head">
+                <div class="mx-sticky">Projekt</div>
+                <div class="mx-vp">
+                  <div class="mx-track" id="mxt0">
+                    <div class="mx-cell cur">Tydzień 52</div>
+                    <div class="mx-cell">Tydzień 1</div>
+                    <div class="mx-cell">Tydzień 2</div>
+                    <div class="mx-cell">Tydzień 3</div>
+                    <div class="mx-cell">Tydzień 4</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mx-row">
+                <div class="mx-sticky">Montaż · Gdańsk</div>
+                <div class="mx-vp">
+                  <div class="mx-track" id="mxt1">
+                    <div class="mx-cell cur"><span class="mx-pill a">5 / 6</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">6 / 6</span></div>
+                    <div class="mx-cell"><span class="mx-pill a">6 / 8</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">8 / 8</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">4 / 4</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mx-row">
+                <div class="mx-sticky">Serwis · Poznań</div>
+                <div class="mx-vp">
+                  <div class="mx-track" id="mxt2">
+                    <div class="mx-cell cur"><span class="mx-pill g">2 / 2</span></div>
+                    <div class="mx-cell"><span class="mx-pill a">3 / 4</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">4 / 4</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">2 / 2</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">2 / 2</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mx-row">
+                <div class="mx-sticky">Rozruch · Wrocław</div>
+                <div class="mx-vp">
+                  <div class="mx-track" id="mxt3">
+                    <div class="mx-cell cur"><span class="mx-pill r">1 / 2</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">2 / 2</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">3 / 3</span></div>
+                    <div class="mx-cell"><span class="mx-pill a">3 / 4</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">3 / 3</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mx-row">
+                <div class="mx-sticky">Instalacja · Łódź</div>
+                <div class="mx-vp">
+                  <div class="mx-track" id="mxt4">
+                    <div class="mx-cell cur"><span class="mx-pill g">4 / 4</span></div>
+                    <div class="mx-cell"><span class="mx-pill a">4 / 5</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">5 / 5</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">5 / 5</span></div>
+                    <div class="mx-cell"><span class="mx-pill g">4 / 4</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trend Chart with Touch Tooltip -->
+            <div class="ch-box" id="ch_box">
+              <div class="ch-head">
+                <div class="ch-title">Wykres trendu zapotrzebowania</div>
+                <div class="ch-sub">Dotknij punkt</div>
+              </div>
+              <div class="ch-tt" id="ch_tt">
+                <div class="ch-tt-t">Montaż · Gdańsk — Tydzień 2</div>
+                <div class="ch-tt-s">Przypisani: 6 / 8 osób · brakuje 2</div>
+              </div>
+              <svg width="360" height="196" viewBox="0 0 360 196" style="display:block;width:100%;height:auto;margin-top:52px">
+                <!-- Grid lines -->
+                <line x1="28" y1="22" x2="344" y2="22" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+                <line x1="28" y1="64" x2="344" y2="64" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+                <line x1="28" y1="106" x2="344" y2="106" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+                <line x1="28" y1="148" x2="344" y2="148" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+                <!-- Y labels -->
+                <text x="8" y="26" fill="#6b7494" font-family="monospace" font-size="10">8</text>
+                <text x="8" y="68" fill="#6b7494" font-family="monospace" font-size="10">6</text>
+                <text x="8" y="110" fill="#6b7494" font-family="monospace" font-size="10">4</text>
+                <text x="8" y="152" fill="#6b7494" font-family="monospace" font-size="10">2</text>
+                <!-- X labels -->
+                <text x="40" y="178" fill="#c4b5fd" font-family="monospace" font-size="10.5" font-weight="700">T52</text>
+                <text x="116" y="178" fill="#8b93ad" font-family="monospace" font-size="10.5">T1</text>
+                <text x="190" y="178" fill="#8b93ad" font-family="monospace" font-size="10.5">T2</text>
+                <text x="262" y="178" fill="#8b93ad" font-family="monospace" font-size="10.5">T3</text>
+                <text x="326" y="178" fill="#8b93ad" font-family="monospace" font-size="10.5">T4</text>
+                <!-- Secondary project lines -->
+                <path d="M50 148 L124 106 L198 106 L270 148 L334 148" fill="none" stroke="#34d399" stroke-width="2.2" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M50 106 L124 85 L198 85 L270 85 L334 106" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Primary highlighted line (Montaż · Gdańsk) -->
+                <path id="ch_line" d="M50 64 L124 64 L198 22 L270 22 L334 106" fill="none" stroke="#a78bfa" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Vertical guide on T2 -->
+                <line id="ch_guide" x1="198" y1="22" x2="198" y2="156" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 4" opacity="0"/>
+                <!-- Data points -->
+                <circle cx="50" cy="64" r="4.5" fill="#a78bfa"/>
+                <circle cx="124" cy="64" r="4.5" fill="#a78bfa"/>
+                <circle id="ch_pt" cx="198" cy="22" r="5.5" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+                <circle cx="270" cy="22" r="4.5" fill="#a78bfa"/>
+                <circle cx="334" cy="106" r="4.5" fill="#a78bfa"/>
+              </svg>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="rtop-bar">
+          <div class="rtop-k">Planowanie kolejnych tygodni na telefonie</div>
+          <span class="exm">DANE PRZYKŁADOWE</span>
+        </div>
+
+        <div class="ccard" id="c3_mx">
+          <div class="cc-head"><span class="cc-tag">Macierz zapotrzebowania</span></div>
+          <div class="cc-title">Przypięta kolumna „Projekt” podczas przewijania</div>
+          <div class="cc-desc">Przewijasz w bok kolejne kolumny (<span class="mono" style="color:#c4b5fd">Tydzień 52</span> → <span class="mono" style="color:#c4b5fd">Tydzień 4</span>), a nazwa projektu nie znika z ekranu. Bieżący tydzień pozostaje wyraźnie wyróżniony.</div>
+          <div class="cc-pills">
+            <span class="cpill p">Kolumna „Projekt” przypięta po lewej</span>
+            <span class="cpill">Wyróżniony bieżący tydzień (Tydzień 52)</span>
+          </div>
+        </div>
+
+        <div class="ccard" id="c3_ch">
+          <div class="cc-head"><span class="cc-tag">Wykres trendu · Tooltipy</span></div>
+          <div class="cc-title">Podpowiedź dotykowa mieści się w ekranie telefonu</div>
+          <div class="cc-desc">Stuknięcie punktu na wykresie otwiera czytelny tooltip mieszczący się w szerokości ekranu — bez ucinania przy krawędziach i bez poziomego rozjeżdżania strony.</div>
+          <div class="cc-pills">
+            <span class="cpill a">Dotykowa podpowiedź na wykresie</span>
+            <span class="cpill g">Zero uciętych etykiet na telefonie</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: BENEFITS + END CARD -->
+    <div class="sc" id="s4">
+      <div class="abs lbl" id="s4k" style="left:0;right:0;top:216px;text-align:center;color:#a78bfa;font-size:16px">MOBILNY WIDOK TYGODNIOWY · CO DAJE W TERENIE</div>
+
+      <div class="bgrid">
+        <div class="bcard" id="bc1">
+          <div>
+            <div class="bnum">01 · RADAR TERMINÓW</div>
+            <div class="btitle">Pilne terminy z Argusem w jednym miejscu</div>
+            <div class="bdesc">Trzy wskaźniki okna radaru i zwijana lista powyżej 8 pozycji trzymają ekran telefonu w porządku.</div>
+          </div>
+          <div class="bfoot">Argus skanuje terminy · limit 8</div>
+        </div>
+
+        <div class="bcard" id="bc2">
+          <div>
+            <div class="bnum">02 · KARTA PROJEKTU</div>
+            <div class="btitle">Braki w ludziach, autach i domach od razu</div>
+            <div class="bdesc">Paski Osoby, Auta i Domy, plakietka przypisanych oraz średnia stawka EUR — wszystko na jednej karcie.</div>
+          </div>
+          <div class="bfoot">Osoby · Auta · Domy · EUR/h</div>
+        </div>
+
+        <div class="bcard" id="bc3">
+          <div>
+            <div class="bnum">03 · MACIERZ TYGODNI</div>
+            <div class="btitle">Kolejne tygodnie bez gubienia projektu</div>
+            <div class="bdesc">Przypięta lewa kolumna „Projekt”, szybka zmiana tygodni strzałkami i tooltip mieszczący się w ekranie.</div>
+          </div>
+          <div class="bfoot">Tydzień N · podpowiedź dotykowa</div>
+        </div>
+      </div>
+
+      <!-- End Card -->
+      <div class="abs" id="end_logo" style="left:0;right:0;top:360px;display:flex;align-items:center;justify-content:center;gap:22px;opacity:0">
+        <svg width="78" height="78" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13.5" stroke="#a78bfa" stroke-width="2.2"/>
+          <path d="M16 9v7.5l5 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div style="font-size:84px;font-weight:800;letter-spacing:-.04em"><span class="grad">Chrono</span> <span style="color:#6c7494;font-weight:500">·</span> <span style="font-size:66px;color:#c4b5fd">w systemie</span></div>
+      </div>
+      <div class="abs" id="end_sub" style="left:0;right:0;top:492px;text-align:center;font-size:30px;color:#cfd6ee;opacity:0">
+        Mobilny Widok tygodniowy dla kierownika projektu i koordynatora delegacji.
+      </div>
+      <div class="abs" id="end_meta" style="left:0;right:0;top:576px;text-align:center;opacity:0">
+        <span class="exm" style="font-size:14px;padding:8px 18px;color:#aeb6d1">DANE PRZYKŁADOWE · PR #2–#4 (HEAD d5e92b7b) · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATIC NO-JS POSTER -->
+  <div id="poster">
+    <div style="position:absolute;left:130px;right:130px;top:46px;display:flex;align-items:center;justify-content:space-between">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13.5" stroke="#a78bfa" stroke-width="2.5"/>
+          <path d="M16 9v7.5l5 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Chrono</span>
+        <span class="hsep">·</span>
+        <span class="hmod">Widok tygodniowy · Mobilny</span>
+      </div>
+      <div class="hdate">pn 21.12.2026</div>
+    </div>
+
+    <div class="phone-wrap" style="top:148px;height:780px">
+      <div class="phone-screen">
+        <div class="notch"></div>
+        <div class="sbar"><span>08:15</span><span>5G · 94%</span></div>
+        <div class="app-body">
+          <div class="m-top"><div class="m-title">Widok tygodniowy</div><span class="exm" style="font-size:9.5px;padding:2px 7px">DANE PRZYKŁADOWE</span></div>
+          <div class="m-week"><div class="wbtn">◀</div><div class="wrange">21.12.2026 – 27.12.2026</div><div class="wbtn">▶</div></div>
+          <div class="m-card">
+            <div class="rc-head"><div class="rc-title">Radar terminów</div><div class="argus-pill"><span class="adot"></span>Argus skanuje terminy</div></div>
+            <div class="rc-kpis">
+              <div class="rkpi amb"><div class="rkpi-v">4</div><div class="rkpi-l">Od poniedziałku do +7 dni</div></div>
+              <div class="rkpi red"><div class="rkpi-v">2</div><div class="rkpi-l">Przed poniedziałkiem</div></div>
+              <div class="rkpi blu"><div class="rkpi-v">11</div><div class="rkpi-l">Wszystkie w oknie</div></div>
+            </div>
+          </div>
+          <div class="m-card hi">
+            <div class="p-head">
+              <div><div class="p-name">Montaż linii · Gdańsk</div><div class="p-badges"><span class="pb p">5 osób</span><span class="pb g">18,40 EUR/h</span></div></div>
+            </div>
+            <div class="bars" style="margin-bottom:8px">
+              <div><div class="brow-top"><span class="brow-k">Osoby</span><span class="brow-v a">5 / 6</span></div><div class="btrack"><div class="bfill a" style="width:83%"></div></div></div>
+              <div><div class="brow-top"><span class="brow-k">Auta</span><span class="brow-v a">4 / 5</span></div><div class="btrack"><div class="bfill a" style="width:80%"></div></div></div>
+              <div><div class="brow-top"><span class="brow-k">Domy</span><span class="brow-v g">5 / 5</span></div><div class="btrack"><div class="bfill g" style="width:100%"></div></div></div>
+            </div>
+            <div class="p-btn">Edytuj zapotrzebowanie</div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <div style="position:absolute;left:660px;top:240px;width:1120px">
+      <div class="lbl" style="color:#a78bfa;margin-bottom:14px">CHRONO · WIDOK TYGODNIOWY NA TELEFONIE</div>
+      <div style="font-size:66px;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-bottom:24px">Cały tydzień operacyjny <span class="gradp">w kieszeni koordynatora.</span></div>
+      <div style="font-size:24px;line-height:1.5;color:#aeb6d1;margin-bottom:28px">
+        Radar terminów z Argusem, karty projektów z paskami Osoby / Auta / Domy oraz macierz zapotrzebowania z przypiętą kolumną „Projekt”.
+      </div>
+      <div class="cc-pills">
+        <span class="cpill p">Poprzedni / Następny tydzień</span>
+        <span class="cpill a">Radar terminów · limit 8</span>
+        <span class="cpill g">Osoby · Auta · Domy · EUR/h</span>
+      </div>
+    </div>
+
+    <div class="msg">Otwórz w Chrome lub Safari<span>aby odtworzyć animację</span></div>
+    <div class="abs mono" style="left:40px;bottom:24px;font-size:13.5px;color:#6c7494;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+    <div class="abs mono" style="right:40px;bottom:24px;font-size:13.5px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+  </div>
+
+  <div id="ripple"></div>
+  <div id="touch"></div>
+  <div id="vign"></div>
+</div>
+
+<script>
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v));
+const lin=x=>x;
+const eo=x=>1-Math.pow(1-x,4);
+const eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;
+const eback=x=>{const c=1.35;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+const TOTAL=42;
+const SCN=[['#s0',0,3.4],['#s1',3.1,13.8],['#s2',13.5,24.5],['#s3',24.2,34.8],['#s4',34.5,TOTAL]];
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const GC=$$('[data-c]').map(e=>({e,v:e.dataset.c.split(',').map(Number)}));
+
+function bpos(el){
+  const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;
+  return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5];
+}
+
+// Touch actions: [start, end, getPos(t), tapAt?]
+function render(t){
+  t=Math.max(0,Math.min(TOTAL,t));
+
+  // Ambient blobs & grid
+  $('#b1').style.transform='translate('+(1080+Math.sin(t*.35)*160)+'px,'+(-160+Math.cos(t*.28)*110)+'px)';
+  $('#b2').style.transform='translate('+(-220+Math.cos(t*.3)*140)+'px,'+(440+Math.sin(t*.25)*110)+'px)';
+  $('#b3').style.transform='translate('+(680+Math.sin(t*.48+1)*220)+'px,'+(340+Math.cos(t*.38)*140)+'px)';
+  $('#grid').style.transform='translate('+((t*10)%80)+'px,'+((t*5)%80)+'px)';
+
+  // Scene visibility & crossfade
+  SCN.forEach(([id,a,b])=>{
+    const e=$(id);
+    const on=t>=a&&t<b;
+    e.style.display=on?'':'none';
+    if(on){
+      const fi=a===0?1:k(t,a,a+.32,lin);
+      e.style.opacity=fi*(b===TOTAL?1:1-k(t,b-.32,b,lin));
+    }
+  });
+
+  // Generic entrance animations
+  GA.forEach(({e,v})=>{
+    const p=k(t,v[0],v[0]+.65,eback);
+    e.style.opacity=clamp((t-v[0])/.28);
+    e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.975,1,p)+')';
+  });
+
+  // Captions
+  GC.forEach(({e,v})=>{
+    const o=k(t,v[0],v[0]+.38,lin)*(1-k(t,v[1]-.28,v[1],lin));
+    e.style.opacity=o;
+    e.style.transform='translateY('+((1-k(t,v[0],v[0]+.45))*12)+'px)';
+  });
+
+  // HUD
+  $('#hud').style.opacity=k(t,3.0,3.5)*(1-k(t,34.5,35.0));
+
+  // Scene 0: Hook
+  {
+    const o=1-k(t,2.85,3.3,lin);
+    const p0=k(t,.1,.65,eback),p1=k(t,.25,.9,eback),p2=k(t,.85,1.5,eback),p3=k(t,1.45,2.05,eo);
+    $('#h0k').style.opacity=clamp((t-.1)/.3)*o;
+    $('#h0k').style.transform='translateY('+((1-p0)*16)+'px)';
+    $('#h1a').style.opacity=clamp((t-.25)/.35)*o;
+    $('#h1a').style.transform='translateY('+((1-p1)*28)+'px)';
+    $('#h1b').style.opacity=clamp((t-.85)/.35)*o;
+    $('#h1b').style.transform='translateY('+((1-p2)*28)+'px)';
+    $('#h1c').style.opacity=clamp((t-1.45)/.4)*o;
+    $('#h1c').style.transform='translateY('+((1-p3)*20)+'px)';
+  }
+
+  // Scene 1: Week Nav + Radar Terminów
+  if(t>=3.1&&t<13.8){
+    const switched=t>=5.25;
+    $('#w_next').classList.toggle('hit',t>=5.15&&t<5.42);
+    $('#w_range').textContent=switched?'21.12.2026 – 27.12.2026':'14.12.2026 – 20.12.2026';
+    $('#cp_range').textContent=switched?'21.12.2026 – 27.12.2026':'14.12.2026 – 20.12.2026';
+
+    const scanning=t>=5.25&&t<6.8;
+    $('#argus_txt').textContent=scanning?'Argus skanuje…':'Argus skanuje terminy';
+    $('#argus_dot').style.opacity=scanning?(0.4+0.6*Math.abs(Math.sin(t*9))):1;
+
+    $('#rk1').textContent=switched?'4':'3';
+    $('#rk2').textContent=switched?'2':'1';
+    $('#rk3').textContent=switched?'11':'9';
+
+    $('#m_radar').classList.toggle('hi',t>=7.6);
+    $('#rfold').classList.toggle('hi',t>=9.6);
+
+    const cards=[['#c1_nav',3.6,true],['#c1_rad',6.3,t>=7.6&&t<9.5],['#c1_fold',9.1,t>=9.5]];
+    cards.forEach(([id,a,hi])=>{
+      const e=$(id),p=k(t,a,a+.55,eback);
+      e.style.opacity=clamp((t-a)/.3);
+      e.style.transform='translateX('+((1-p)*26)+'px)';
+      e.classList.toggle('hi',hi);
+    });
+  }
+
+  // Scene 2: Karta projektu
+  if(t>=13.5&&t<24.5){
+    const pOs=k(t,14.5,15.7,eo),pAu=k(t,14.9,16.1,eo),pDo=k(t,15.3,16.5,eo);
+    $('#bf_os').style.width=(83.3*pOs)+'%';
+    $('#bf_au').style.width=(80*pAu)+'%';
+    $('#bf_do').style.width=(100*pDo)+'%';
+
+    $('#btn_ed').classList.toggle('hit',t>=19.25&&t<19.6);
+
+    const cards=[
+      ['#c2_bars',14.1,t>=14.4&&t<17.1],
+      ['#c2_meta',16.9,t>=17.1&&t<19.1],
+      ['#c2_act',19.0,t>=19.1]
+    ];
+    cards.forEach(([id,a,hi])=>{
+      const e=$(id),p=k(t,a,a+.55,eback);
+      e.style.opacity=clamp((t-a)/.3);
+      e.style.transform='translateX('+((1-p)*26)+'px)';
+      e.classList.toggle('hi',hi);
+    });
+  }
+
+  // Scene 3: Macierz + Wykres trendu
+  if(t>=24.2&&t<34.8){
+    // Horizontal scroll of matrix weeks (5 cells * 84px = 420px; viewport ~248px -> shift up to -156px)
+    const sw=k(t,26.2,28.8,eio);
+    const dx=-164*sw;
+    ['#mxt0','#mxt1','#mxt2','#mxt3','#mxt4'].forEach(id=>{
+      $(id).style.transform='translateX('+dx+'px)';
+    });
+
+    // Touch tooltip on trend chart at 30.2s
+    const ttOn=k(t,30.25,30.65,eback);
+    const tt=$('#ch_tt');
+    tt.style.opacity=clamp((t-30.25)/.22);
+    tt.style.transform='translateY('+((1-ttOn)*8)+'px)';
+    $('#ch_guide').style.opacity=clamp((t-30.2)/.25);
+    $('#ch_pt').setAttribute('r',t>=30.2?'7':'5.5');
+
+    const cards=[
+      ['#c3_mx',24.8,t>=25.6&&t<29.6],
+      ['#c3_ch',29.5,t>=29.6]
+    ];
+    cards.forEach(([id,a,hi])=>{
+      const e=$(id),p=k(t,a,a+.55,eback);
+      e.style.opacity=clamp((t-a)/.3);
+      e.style.transform='translateX('+((1-p)*26)+'px)';
+      e.classList.toggle('hi',hi);
+    });
+  }
+
+  // Scene 4: Benefits + End Card
+  if(t>=34.5){
+    const bOut=1-k(t,38.4,38.85,lin);
+    $('#s4k').style.opacity=clamp((t-34.8)/.3)*bOut;
+    [['#bc1',34.9],['#bc2',35.35],['#bc3',35.8]].forEach(([id,a])=>{
+      const e=$(id),p=k(t,a,a+.6,eback);
+      e.style.opacity=clamp((t-a)/.3)*bOut;
+      e.style.transform='translateY('+((1-p)*30)+'px)';
+    });
+
+    const el=k(t,38.9,39.55,eback);
+    $('#end_logo').style.opacity=clamp((t-38.9)/.3);
+    $('#end_logo').style.transform='scale('+lerp(.86,1,el)+')';
+    const es=k(t,39.35,39.95,eo);
+    $('#end_sub').style.opacity=es;
+    $('#end_sub').style.transform='translateY('+((1-es)*22)+'px)';
+    $('#end_meta').style.opacity=k(t,39.85,40.35,lin);
+  }
+
+  // Touch Indicator & Ripple
+  let tp=null,rip=null;
+  // 1) Tap "Następny tydzień" at 5.2s
+  if(t>=4.6&&t<=5.8){
+    const p=bpos($('#w_next'));
+    const o=clamp((t-4.6)/.2)*(1-k(t,5.45,5.8,lin));
+    tp={x:p[0],y:p[1],o,s:(t>=5.15&&t<5.38)?.82:1};
+    if(t>=5.2&&t<=5.8)rip={x:p[0],y:p[1],q:(t-5.2)/.6};
+  }
+  // 2) Tap collapsed Radar bar at 9.7s
+  else if(t>=9.2&&t<=10.3){
+    const p=bpos($('#rfold'));
+    const o=clamp((t-9.2)/.2)*(1-k(t,9.95,10.3,lin));
+    tp={x:p[0],y:p[1],o,s:(t>=9.65&&t<9.88)?.82:1};
+    if(t>=9.7&&t<=10.3)rip={x:p[0],y:p[1],q:(t-9.7)/.6};
+  }
+  // 3) Tap "Edytuj zapotrzebowanie" at 19.3s
+  else if(t>=18.7&&t<=19.9){
+    const p=bpos($('#btn_ed'));
+    const o=clamp((t-18.7)/.2)*(1-k(t,19.55,19.9,lin));
+    tp={x:p[0],y:p[1],o,s:(t>=19.25&&t<19.48)?.82:1};
+    if(t>=19.3&&t<=19.9)rip={x:p[0],y:p[1],q:(t-19.3)/.6};
+  }
+  // 4) Swipe matrix left (26.0s - 29.0s)
+  else if(t>=25.8&&t<=29.1){
+    const box=bpos($('#mx_box'));
+    const sw=k(t,26.2,28.8,eio);
+    const o=clamp((t-25.8)/.25)*(1-k(t,28.8,29.1,lin));
+    tp={x:lerp(box[0]+115,box[0]-55,sw),y:box[1]+10,o,s:(t>=26.15&&t<=28.8)?.86:1};
+  }
+  // 5) Tap trend chart point at 30.2s
+  else if(t>=29.6&&t<=30.85){
+    const p=bpos($('#ch_pt'));
+    const o=clamp((t-29.6)/.2)*(1-k(t,30.5,30.85,lin));
+    tp={x:p[0],y:p[1],o,s:(t>=30.15&&t<30.38)?.82:1};
+    if(t>=30.2&&t<=30.85)rip={x:p[0],y:p[1],q:(t-30.2)/.65};
+  }
+
+  const te=$('#touch');
+  te.style.display=tp?'':'none';
+  if(tp){te.style.left=tp.x+'px';te.style.top=tp.y+'px';te.style.opacity=tp.o;te.style.transform='scale('+tp.s+')'}
+
+  const re=$('#ripple');
+  re.style.display=rip?'':'none';
+  if(rip){re.style.left=rip.x+'px';re.style.top=rip.y+'px';re.style.opacity=1-rip.q;re.style.transform='scale('+(.35+rip.q*1.35)+')'}
+
+  // Vignette fade in/out
+  const f=Math.min(1,k(t,TOTAL-.45,TOTAL)+(1-k(t,0,.45)));
+  $('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(56-f*56)+'%,rgba(0,0,0,'+Math.min(1,.58+.42*f)+') 100%)';
+}
+
+function fit(){
+  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  const e=$('#stage');
+  e.style.transform='scale('+s+')';
+  e.style.left=(innerWidth-1920*s)/2+'px';
+  e.style.top=(innerHeight-1080*s)/2+'px';
+}
+
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+
+const ctl=document.createElement('div');ctl.id='ctl';
+ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00 / 0:42</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');
+css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.8);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px ui-monospace,monospace;color:#cfd5ea;z-index:50;opacity:.38;transition:opacity .25s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.38);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}';
+document.head.appendChild(css);
+
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};
+$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T);ui()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{
+  $('#pgf').style.width=(T/TOTAL*100)+'%';
+  const s=Math.floor(T);
+  $('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL;
+};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+
+if(!/capture/.test(location.hash)){
+  addEventListener('resize',fit);fit();
+  (function loop(){
+    const now=performance.now();
+    if(playing){
+      T+=(now-last)/1000;
+      if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}
+    }
+    last=now;render(T);ui();requestAnimationFrame(loop);
+  })();
+}else{
+  ctl.style.display='none';fit();addEventListener('resize',fit);render(0);
+}
+</script>
+</body>
+</html>

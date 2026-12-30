@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Mieszkania · najem i obłożenie na wybrany dzień</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<style>
+
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.04em;color:#cfd5ea}
+#poster .msg b{color:#fff}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.7),rgba(14,19,36,.64));border:1px solid rgba(160,170,230,.16);border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass.in{background:linear-gradient(160deg,rgba(40,48,80,.55),rgba(22,28,50,.5));border-radius:20px;box-shadow:none}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:56px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gra{background:linear-gradient(100deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.45)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}.p{background:rgba(124,92,255,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.bd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap}
+.bd.a{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}.bd.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.nt{font-size:15px;color:#8b93ad;margin-top:6px}
+.plate{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:700;font-size:20px;padding:5px 12px 5px 8px;border-radius:8px;background:#e9ecf3;color:#10131c;border-left:10px solid #2b5cd6;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.av.E{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.av.F{background:linear-gradient(135deg,#10b981,#0b7a5c)}.av.P{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}
+.ct{position:absolute;left:36px;top:26px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.sec{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa}
+.fr{display:flex;align-items:center;height:60px;border-bottom:1px solid rgba(255,255,255,.07)}
+.fr:last-child{border-bottom:0}
+.fr .k{width:330px;color:#8b93ad;font-size:21px;flex:none}
+.fr .v{font-size:24px;font-weight:600;color:#eef1fb;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.fl{font-size:17px;color:#8b93ad;margin-bottom:8px}
+.inp{height:62px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:24px;font-weight:600;white-space:nowrap}
+.inp.fo{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.ph{color:#59617c;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:64px;padding:0 30px;border-radius:18px;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);box-shadow:0 12px 40px rgba(124,92,255,.5),inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.btn.gh{background:rgba(255,255,255,.05);box-shadow:none;border:1px solid rgba(160,170,230,.28);color:#cfd5ea}
+table.pt{border-collapse:collapse;width:100%}
+table.pt th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#59617c;font-weight:500;text-align:left;height:44px;padding:0 12px}
+table.pt td{padding:0 12px;height:92px;font-size:22px;font-weight:600;border-top:1px solid rgba(255,255,255,.07);vertical-align:middle;white-space:nowrap}
+table.pt td.m{color:#8b93ad;font-weight:500}
+.cb{width:40px;height:40px;border-radius:11px;border:2px solid #59617c;display:flex;align-items:center;justify-content:center;flex:none}
+.bar{position:absolute;height:38px;border-radius:10px;font-size:15px;font-weight:700;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;color:#fff}
+.bar.pu{background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}.bar.bl{background:linear-gradient(135deg,#3b82f6,#1d4fb8)}.bar.gn{background:linear-gradient(135deg,#10b981,#0b7a5c)}
+.bar.wk{background:repeating-linear-gradient(45deg,rgba(251,191,36,.34) 0 10px,rgba(251,191,36,.12) 10px 20px);border:1px solid rgba(251,191,36,.7);color:#fde68a}
+.bar.gh{background:rgba(248,113,113,.06);border:2px dashed rgba(248,113,113,.7);color:#fca5a5;font-size:13px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.06)}
+.ok{display:flex;gap:18px;align-items:center;height:76px}
+.ok .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ok b{font-size:24px;font-weight:700}
+.ok i{font-style:normal;color:#8b93ad;font-size:19px;display:block;margin-top:2px}
+#cursor{position:absolute;left:0;top:0;width:36px;height:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:30}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:29}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+
+.cap{position:absolute;inset:0;pointer-events:none;opacity:0}
+.cap .h2{font-size:56px;white-space:nowrap}
+.pgl{position:absolute;left:130px;top:236px;width:1660px;height:754px}
+.fld .fl,.fl{font-size:17px;color:#8b93ad}
+.srch{position:absolute;height:60px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;gap:14px;padding:0 20px;font-size:22px;color:#59617c;font-weight:500}
+.dd{position:absolute;height:60px;border-radius:14px;background:rgba(8,12,26,.7);border:1px solid rgba(160,170,230,.22);display:flex;align-items:center;padding:0 18px;font-size:21px;font-weight:600;white-space:nowrap;gap:12px;color:#eef1fb}
+.dd .cv{margin-left:auto;display:flex;color:#8b93ad}
+.dd.on{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.menu{position:absolute;border-radius:16px;background:linear-gradient(160deg,#1d2547,#11162c);border:1px solid rgba(167,139,250,.45);box-shadow:0 30px 80px rgba(0,0,0,.7);padding:10px;z-index:22;opacity:0;transform-origin:top center}
+.mi{height:52px;display:flex;align-items:center;padding:0 18px;border-radius:10px;font-size:21px;font-weight:600;color:#cfd5ea;white-space:nowrap}
+.mi.hl{background:rgba(124,92,255,.22);color:#fff}
+.fchip{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 16px;border-radius:999px;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.45);color:#d8ccff;font-size:18px;font-weight:700;white-space:nowrap;opacity:0}
+.fchip .xx{display:flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08);font-size:20px;line-height:1;color:#d8ccff}
+.tb{position:absolute;left:36px;right:36px}
+.th,.tr{display:grid;grid-template-columns:84px 420px 330px 330px 250px 220px;align-items:center;padding:0 8px}
+.th{height:50px;font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#59617c;border-bottom:1px solid rgba(255,255,255,.08)}
+.tr{height:92px;border-bottom:1px solid rgba(255,255,255,.06);font-size:23px;font-weight:600;position:absolute;left:0;right:0}
+.avh{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(124,92,255,.16);border:1px solid rgba(167,139,250,.35);color:#c4b5fd}
+.nm{font-weight:800;letter-spacing:-.01em;color:#eef1fb;display:block}
+.loc{color:#cfd5ea;display:block}.city{display:block;font-size:17px;color:#8b93ad;font-weight:500;margin-top:3px}
+.sub{display:block;font-family:var(--mono);font-size:16px;color:#8b93ad;font-weight:500;margin-top:5px}
+.tg{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;font-size:18px;font-weight:800;white-space:nowrap}
+.tg.i{background:rgba(96,165,250,.16);color:#bfdbfe;border:1px solid rgba(96,165,250,.5)}
+.tg.w{background:rgba(251,191,36,.13);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}
+.tg.s{background:rgba(255,255,255,.06);color:#cfd5ea;border:1px solid rgba(255,255,255,.2)}
+.tg.ok{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.5)}
+.tg.d{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+.meter{display:flex;align-items:center;gap:14px}
+.mtk{width:150px;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.mtf{height:100%;border-radius:6px}
+.mtf.success{background:#34d399}.mtf.warning{background:#fbbf24}.mtf.danger{background:#f87171}.mtf.muted{background:#59617c}
+.ml{font-family:var(--mono);font-weight:800;font-size:21px;color:#eef1fb}
+.cnt{font-family:var(--mono);font-size:17px;color:#8b93ad}
+.bc{position:absolute;top:360px;width:520px;height:300px;border-radius:24px;padding:34px 34px;background:linear-gradient(160deg,rgba(40,48,80,.85),rgba(22,28,50,.8));border:1px solid rgba(160,170,230,.2);opacity:0}
+.bc b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;margin:14px 0 14px}.bc i{font-style:normal;font-size:23px;line-height:1.4;color:#aab2cc}
+.dl{display:flex;align-items:center;min-height:70px;border-bottom:1px solid rgba(255,255,255,.07);font-size:24px}
+.dl .k{width:260px;color:#8b93ad;font-size:21px;flex:none}.dl .v{font-weight:600;display:flex;align-items:center;gap:12px}
+.note{font-family:var(--mono);font-size:17px;color:#a78bfa;letter-spacing:.04em}
+</style></head><body>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="stage"><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="ret" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14l9-9M13 5h6v6M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;opacity:0"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Mieszkania · Najem i obłożenie</span><span class="chip p" id="role" style="margin-left:18px">BIURO · LOGISTYKA</span>
+<span class="chip" style="margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd5ea">śr 16.12.2026</span></div>
+<div id="root"><div class="cap" data-c="3.1,9.8"><div class="lbl kick">01 · Mieszkania</div><div class="h2">Lista <span class="gradp">„Mieszkania”</span> — własne i aktywny najem.</div></div><div class="cap" data-c="9.8,16.3"><div class="lbl kick">02 · Najem</div><div class="h2">Filtr <span class="gradp">„Najem”</span>: tylko aktywne umowy.</div></div><div class="cap" data-c="16.3,25.1"><div class="lbl kick">03 · Obłożenie</div><div class="h2">Filtr <span class="gradp">„Obłożenie”</span>: gdzie są wolne miejsca.</div></div><div class="cap" data-c="25.1,31.8"><div class="lbl kick">04 · Stan na dzień</div><div class="h2">Inny dzień — <span class="gradp">inny stan najmu.</span></div></div><div class="cap" data-c="31.8,36.9"><div class="lbl kick">05 · Karta mieszkania</div><div class="h2">Karta: <span class="gradp">„Aktywny najem”</span> z okresem umowy.</div></div><div class="sc" id="s0"><div class="abs" id="h1a" style="left:0;right:0;top:390px;text-align:center;font-size:100px;font-weight:800;letter-spacing:-.05em">Gdzie jest wolne łóżko?</div><div class="abs" id="h1b" style="left:0;right:0;top:540px;text-align:center;font-size:80px;font-weight:800;letter-spacing:-.045em"><span class="gradp">Najem i obłożenie — na wybrany dzień.</span></div></div><div class="sc" id="s1"><div class="glass pgl" data-a="3.3,30"><div class="abs" style="left:36px;top:26px;font-size:42px;font-weight:800;letter-spacing:-.03em">Mieszkania</div><span class="btn" id="bAdd" style="position:absolute;right:36px;top:20px;height:60px;font-size:22px">Dodaj Mieszkanie</span><div class="srch" style="left:36px;top:112px;width:520px"><svg width="24" height="24" style="flex:none;"><use href="#search"/></svg>Nazwa, adres, miasto…</div><div class="abs" style="left:576px;top:104px"><div class="fl" style="font-size:15px;margin-bottom:4px;padding-left:4px">Stan na dzień</div></div><div class="dd" id="adate" style="left:576px;top:128px;width:250px"><svg width="22" height="22" style="flex:none;color:#8b93ad"><use href="#cal"/></svg><span id="adatev">16.12.2026</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="aten" style="left:846px;top:112px;width:400px"><span id="atenv">W użyciu (własne + najem)</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="aocc" style="left:1266px;top:112px;width:358px"><span id="aoccv">Obłożenie: wszystkie</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="abs" style="left:36px;top:196px;height:44px;display:flex;align-items:center;gap:14px"><span class="cnt" id="acnt"></span><span class="note" id="anote">stan na 16.12.2026</span><div id="achips" style="display:flex;gap:10px"></div></div><div class="tb" id="ta" style="top:330px"><div class="th"><div></div><div>Mieszkanie</div><div>Lokalizacja</div><div>Najem</div><div>Pojemność</div><div>Status</div></div><div style="position:relative"><div class="tr" data-id="por" id="a_por" style="top:0px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Portowa 4</span></div><div><span class="loc">Port Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:50%"></div></div><span class="ml">3/6</span></div></div><div><span class="tg ok">Wolne</span></div></div><div class="tr" data-id="sos" id="a_sos" style="top:92px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Dom Sosnowa</span></div><div><span class="loc">Stocznia Gdynia</span><span class="city">Gdynia</span></div><div><span class="tg i">Najem</span><span class="sub">do 31.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf warning" style="width:100%"></div></div><span class="ml">4/4</span></div></div><div><span class="tg w">Pełne</span></div></div><div class="tr" data-id="dwo" id="a_dwo" style="top:184px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Apartament Dworcowa 12</span></div><div><span class="loc">Centrum Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg i">Najem</span><span class="sub">do 20.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf danger" style="width:100%"></div></div><span class="ml">5/4</span></div></div><div><span class="tg d">Przepełnione</span></div></div><div class="tr" data-id="lip" id="a_lip" style="top:276px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Lipowa 7</span></div><div><span class="loc">Sopot Centrum</span><span class="city">Sopot</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:25%"></div></div><span class="ml">1/4</span></div></div><div><span class="tg ok">Wolne</span></div></div></div></div></div></div><div class="sc" id="s2"><div class="glass pgl" data-a="10.0,30"><div class="abs" style="left:36px;top:26px;font-size:42px;font-weight:800;letter-spacing:-.03em">Mieszkania</div><span class="btn" id="bAdd" style="position:absolute;right:36px;top:20px;height:60px;font-size:22px">Dodaj Mieszkanie</span><div class="srch" style="left:36px;top:112px;width:520px"><svg width="24" height="24" style="flex:none;"><use href="#search"/></svg>Nazwa, adres, miasto…</div><div class="abs" style="left:576px;top:104px"><div class="fl" style="font-size:15px;margin-bottom:4px;padding-left:4px">Stan na dzień</div></div><div class="dd" id="bdate" style="left:576px;top:128px;width:250px"><svg width="22" height="22" style="flex:none;color:#8b93ad"><use href="#cal"/></svg><span id="bdatev">16.12.2026</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="bten" style="left:846px;top:112px;width:400px"><span id="btenv">W użyciu (własne + najem)</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="bocc" style="left:1266px;top:112px;width:358px"><span id="boccv">Obłożenie: wszystkie</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="abs" style="left:36px;top:196px;height:44px;display:flex;align-items:center;gap:14px"><span class="cnt" id="bcnt"></span><span class="note" id="bnote">stan na 16.12.2026</span><div id="bchips" style="display:flex;gap:10px"></div></div><div class="tb" id="tb2" style="top:330px"><div class="th"><div></div><div>Mieszkanie</div><div>Lokalizacja</div><div>Najem</div><div>Pojemność</div><div>Status</div></div><div style="position:relative"><div class="tr" data-id="por" id="b_por" style="top:0px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Portowa 4</span></div><div><span class="loc">Port Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:50%"></div></div><span class="ml">3/6</span></div></div><div><span class="tg ok">Wolne</span></div></div><div class="tr" data-id="sos" id="b_sos" style="top:92px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Dom Sosnowa</span></div><div><span class="loc">Stocznia Gdynia</span><span class="city">Gdynia</span></div><div><span class="tg i">Najem</span><span class="sub">do 31.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf warning" style="width:100%"></div></div><span class="ml">4/4</span></div></div><div><span class="tg w">Pełne</span></div></div><div class="tr" data-id="dwo" id="b_dwo" style="top:184px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Apartament Dworcowa 12</span></div><div><span class="loc">Centrum Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg i">Najem</span><span class="sub">do 20.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf danger" style="width:100%"></div></div><span class="ml">5/4</span></div></div><div><span class="tg d">Przepełnione</span></div></div><div class="tr" data-id="lip" id="b_lip" style="top:276px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Lipowa 7</span></div><div><span class="loc">Sopot Centrum</span><span class="city">Sopot</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:25%"></div></div><span class="ml">1/4</span></div></div><div><span class="tg ok">Wolne</span></div></div></div></div></div><div class="abs" id="chipb" style="left:420px;top:432px;display:flex;gap:10px;z-index:5"></div><div class="menu" id="mTen" style="left:976px;top:414px;width:400px"><div class="mi" id="mTen_0">W użyciu (własne + najem)</div><div class="mi" id="mTen_1">Własne</div><div class="mi" id="mTen_2">Aktywny najem</div><div class="mi" id="mTen_3">Najem zakończony</div><div class="mi" id="mTen_4">Najem: wszystkie</div></div><div class="menu" id="mOcc" style="left:1396px;top:414px;width:358px"><div class="mi" id="mOcc_0">Obłożenie: wszystkie</div><div class="mi" id="mOcc_1">Wolne miejsca</div><div class="mi" id="mOcc_2">Pełne</div><div class="mi" id="mOcc_3">Przepełnione</div></div></div><div class="sc" id="s3"><div class="glass pgl" data-a="25.3,30"><div class="abs" style="left:36px;top:26px;font-size:42px;font-weight:800;letter-spacing:-.03em">Mieszkania</div><span class="btn" id="bAdd" style="position:absolute;right:36px;top:20px;height:60px;font-size:22px">Dodaj Mieszkanie</span><div class="srch" style="left:36px;top:112px;width:520px"><svg width="24" height="24" style="flex:none;"><use href="#search"/></svg>Nazwa, adres, miasto…</div><div class="abs" style="left:576px;top:104px"><div class="fl" style="font-size:15px;margin-bottom:4px;padding-left:4px">Stan na dzień</div></div><div class="dd" id="cdate" style="left:576px;top:128px;width:250px"><svg width="22" height="22" style="flex:none;color:#8b93ad"><use href="#cal"/></svg><span id="cdatev">16.12.2026</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="cten" style="left:846px;top:112px;width:400px"><span id="ctenv">W użyciu (własne + najem)</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="dd" id="cocc" style="left:1266px;top:112px;width:358px"><span id="coccv">Obłożenie: wszystkie</span><span class="cv"><svg width="20" height="20" style="flex:none;"><use href="#chev"/></svg></span></div><div class="abs" style="left:36px;top:196px;height:44px;display:flex;align-items:center;gap:14px"><span class="cnt" id="ccnt"></span><span class="note" id="cnote">stan na 16.12.2026</span><div id="cchips" style="display:flex;gap:10px"></div></div><div class="tb" id="tblc" style="top:330px"><div class="th"><div></div><div>Mieszkanie</div><div>Lokalizacja</div><div>Najem</div><div>Pojemność</div><div>Status</div></div><div style="position:relative"><div class="tr" data-id="por" id="c_por" style="top:0px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Portowa 4</span></div><div><span class="loc">Port Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:50%"></div></div><span class="ml">3/6</span></div></div><div><span class="tg ok">Wolne</span></div></div><div class="tr" data-id="sos" id="c_sos" style="top:92px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Dom Sosnowa</span></div><div><span class="loc">Stocznia Gdynia</span><span class="city">Gdynia</span></div><div><span class="tg i">Najem</span><span class="sub">do 31.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf warning" style="width:100%"></div></div><span class="ml">4/4</span></div></div><div><span class="tg w">Pełne</span></div></div><div class="tr" data-id="dwo" id="c_dwo" style="top:184px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Apartament Dworcowa 12</span></div><div><span class="loc">Centrum Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg i">Najem</span><span class="sub">do 20.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf danger" style="width:100%"></div></div><span class="ml">5/4</span></div></div><div><span class="tg d">Przepełnione</span></div></div><div class="tr" data-id="lip" id="c_lip" style="top:276px"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Lipowa 7</span></div><div><span class="loc">Sopot Centrum</span><span class="city">Sopot</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:25%"></div></div><span class="ml">1/4</span></div></div><div><span class="tg ok">Wolne</span></div></div><div class="tr" data-id="les" id="c_les" style="top:368px;opacity:0"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Dom Leśny</span></div><div><span class="loc">Gdańsk Osowa</span><span class="city">Gdańsk</span></div><div><span class="tg w">Zakończony</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:0%"></div></div><span class="ml">0/5</span></div></div><div><span class="tg s">Poza użytkiem</span></div></div></div></div></div><div class="abs" id="chipc" style="left:420px;top:432px;display:flex;gap:10px;z-index:5"></div><div class="menu" id="mTen2" style="left:976px;top:414px;width:400px"><div class="mi" id="mTen2_0">W użyciu (własne + najem)</div><div class="mi" id="mTen2_1">Własne</div><div class="mi" id="mTen2_2">Aktywny najem</div><div class="mi" id="mTen2_3">Najem zakończony</div><div class="mi" id="mTen2_4">Najem: wszystkie</div></div></div><div class="sc" id="s4"><div class="glass pgl" data-a="32.0,30"><span class="btn gh" style="position:absolute;left:36px;top:22px;height:54px;font-size:20px;padding:0 20px;gap:10px"><svg width="22" height="22" style="flex:none;"><use href="#back"/></svg>Powrót</span><div class="abs" style="left:200px;top:26px;font-size:38px;font-weight:800;letter-spacing:-.03em">Akomodacja: Dom Sosnowa</div><span class="btn gh" style="position:absolute;right:36px;top:22px;height:54px;font-size:20px;padding:0 22px">Edytuj</span><div class="glass in" style="left:36px;top:110px;width:960px;height:600px"><div class="abs" style="left:32px;top:22px;font-size:26px;font-weight:800">Informacje podstawowe</div><div class="abs" style="left:32px;right:32px;top:76px"><div class="dl"><span class="k">Nazwa</span><span class="v">Dom Sosnowa</span></div><div class="dl"><span class="k">Lokalizacja</span><span class="v">Stocznia Gdynia · Gdynia</span></div><div class="dl"><span class="k">Pojemność</span><span class="v">4 osób</span></div><div class="dl"><span class="k">Status</span><span class="v"><span class="tg i">Wynajmowany</span></span></div><div class="dl"><span class="k">Aktywny najem</span><span class="v"><span class="mono">01.06.2026 – 31.12.2026</span></span></div></div></div><div class="glass in" style="left:1020px;top:110px;width:604px;height:600px"><div class="abs" style="left:28px;top:22px;font-size:26px;font-weight:800">Historia najmu</div><div class="abs" style="left:16px;right:16px;top:70px"><table class="pt" style="width:100%"><tr><th>Typ</th><th>Od</th><th>Do</th></tr><tr><td style="height:64px"><span class="tg i">Wynajem</span></td><td class="mono" style="height:64px">01.06.2026</td><td class="mono" style="height:64px">31.12.2026</td></tr></table></div></div></div></div><div class="sc" id="s5"><div class="abs lbl" data-a="37.0,10" style="left:130px;top:300px;font-size:20px">Dla biura i logistyki planujących zakwaterowanie</div><div class="bc" id="bc1" style="left:130px"><span class="lbl" style="color:#a78bfa">Najem</span><b>Własne i wynajęte w jednym widoku</b><i>Odznaki „Własny”, „Najem” z datą „do dd.mm.rrrr” i „Zakończony”.</i></div><div class="bc" id="bc2" style="left:700px"><span class="lbl" style="color:#a78bfa">Dzień</span><b>Stan na wybrany dzień</b><i>Pole „Stan na dzień” pokazuje najem i obłożenie z konkretnej daty.</i></div><div class="bc" id="bc3" style="left:1270px"><span class="lbl" style="color:#a78bfa">Obłożenie</span><b>Wolne miejsca, pełne, przepełnione</b><i>Filtr „Obłożenie” i wskaźnik zajętości w kolumnie „Pojemność”.</i></div><div class="abs" id="g2" style="left:0;right:0;top:300px;display:flex;justify-content:center;opacity:0"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div><div class="abs" id="g3" style="left:0;right:0;top:530px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em;opacity:0">Kwatera dla załogi. <span class="gradp">Na wybrany dzień.</span></div><div class="abs mono" id="g4" style="left:0;right:0;top:650px;text-align:center;font-size:22px;letter-spacing:.06em;color:#8b93ad;opacity:0">Funkcja w systemie · wdrożenie produkcyjne niepotwierdzone</div></div></div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div><div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div><div id="poster" aria-hidden="false"><div style="position:absolute;left:130px;top:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Mieszkania · Najem i obłożenie</span></div><div class="h2" style="top:114px;font-size:48px;color:#eef1fb">Mieszkania — <span class="gradp">najem i obłożenie na wybrany dzień.</span></div><div class="glass" style="left:130px;top:220px;width:1660px;height:640px;color:#eef1fb"><div class="abs" style="left:36px;top:26px;font-size:36px;font-weight:800">Mieszkania</div><span class="chip p" style="position:absolute;right:36px;top:30px">W użyciu (własne + najem)</span><span class="note" style="position:absolute;left:36px;top:84px">stan na 16.12.2026</span><div class="tb" style="top:130px"><div class="th"><div></div><div>Mieszkanie</div><div>Lokalizacja</div><div>Najem</div><div>Pojemność</div><div>Status</div></div><div style="position:relative"><div class="tr" data-id="por" style="position:relative;top:0"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Portowa 4</span></div><div><span class="loc">Port Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:50%"></div></div><span class="ml">3/6</span></div></div><div><span class="tg ok">Wolne</span></div></div><div class="tr" data-id="sos" style="position:relative;top:0"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Dom Sosnowa</span></div><div><span class="loc">Stocznia Gdynia</span><span class="city">Gdynia</span></div><div><span class="tg i">Najem</span><span class="sub">do 31.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf warning" style="width:100%"></div></div><span class="ml">4/4</span></div></div><div><span class="tg w">Pełne</span></div></div><div class="tr" data-id="dwo" style="position:relative;top:0"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Apartament Dworcowa 12</span></div><div><span class="loc">Centrum Gdańsk</span><span class="city">Gdańsk</span></div><div><span class="tg i">Najem</span><span class="sub">do 20.12.2026</span></div><div><div class="meter"><div class="mtk"><div class="mtf danger" style="width:100%"></div></div><span class="ml">5/4</span></div></div><div><span class="tg d">Przepełnione</span></div></div><div class="tr" data-id="lip" style="position:relative;top:0"><div><span class="avh"><svg width="28" height="28" style="flex:none;"><use href="#home"/></svg></span></div><div><span class="nm">Lipowa 7</span></div><div><span class="loc">Sopot Centrum</span><span class="city">Sopot</span></div><div><span class="tg s">Własny</span></div><div><div class="meter"><div class="mtk"><div class="mtf success" style="width:25%"></div></div><span class="ml">1/4</span></div></div><div><span class="tg ok">Wolne</span></div></div></div></div></div><div class="msg">Otwórz w Chrome lub Safari<br><span style="font-size:17px;color:#8b93ad">aby odtworzyć animację</span></div><div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div><div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div></div><div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div></div>
+<script>
+
+document.documentElement.classList.add('js-on');document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster');if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),lin=x=>x,eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const TOTAL=42;
+const SCN=[['#s0',0,3.4],['#s1',3.1,10.1],['#s2',9.8,25.3],['#s3',25.0,32.0],['#s4',31.7,37.1],['#s5',36.8,TOTAL]];
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const GC=$$('[data-c]').map(e=>({e,v:e.dataset.c.split(',').map(Number)}));
+/* dane wierszy: stan liczony tak jak w systemie (najem na dzień, obłożenie) */
+const FL={por:{cap:6,ten:'owned'},sos:{cap:4,ten:'rented'},dwo:{cap:4,ten:'rented'},lip:{cap:4,ten:'owned'},les:{cap:5,ten:'ended'}};
+const OCC={d1:{por:3,sos:4,dwo:5,lip:1,les:0},d2:{por:3,sos:2,dwo:0,lip:1,les:0}};
+const ORDER=['por','sos','dwo','lip','les'];
+function tenure(id,d){const f=FL[id];if(f.ten==='ended')return 'ended';if(f.ten==='rented'&&d==='d2'&&id==='dwo')return 'ended';return f.ten}
+function status(id,d){if(tenure(id,d)==='ended')return 'Poza użytkiem';const o=OCC[d][id],c=FL[id].cap;return o>c?'Przepełnione':o>=c?'Pełne':'Wolne'}
+function tone(o,c){if(c<=0)return 'muted';if(o>c)return 'danger';if(o>=c)return 'warning';return 'success'}
+const STC={'Poza użytkiem':'s','Przepełnione':'d','Pełne':'w','Wolne':'ok'};
+function najemHTML(id,d){const t=tenure(id,d);if(t==='rented')return '<span class="tg i">Najem</span><span class="sub">do '+(id==='sos'?'31.12.2026':'20.12.2026')+'</span>';if(t==='ended')return '<span class="tg w">Zakończony</span>';return '<span class="tg s">Własny</span>'}
+function meterHTML(id,d){const o=OCC[d][id],c=FL[id].cap,pct=c>0?Math.min(100,Math.round(o/c*100)):0;return '<div class="meter"><div class="mtk"><div class="mtf '+tone(o,c)+'" style="width:'+pct+'%"></div></div><span class="ml">'+o+'/'+c+'</span></div>'}
+function statusHTML(id,d){const s=status(id,d);return '<span class="tg '+STC[s]+'">'+s+'</span>'}
+function setRow(prefix,id,d){const r=$('#'+prefix+'_'+id);if(!r)return;const c=r.children;c[3].innerHTML=najemHTML(id,d);c[4].innerHTML=meterHTML(id,d);c[5].innerHTML=statusHTML(id,d)}
+/* widoczność wierszy: lista docelowa, przejście */
+function layout(prefix,ids,from,to,t,at,dur){
+ const p=at==null?1:k(t,at,at+dur,eio);
+ ORDER.forEach(id=>{const r=$('#'+prefix+'_'+id);if(!r)return;const i1=to.indexOf(id),i0=from.indexOf(id);
+  if(i1<0&&i0<0){r.style.opacity=0;return}
+  if(i1<0){r.style.opacity=1-p;r.style.top=(i0*92)+'px';r.style.transform='translateX('+(p*40)+'px)';return}
+  if(i0<0){r.style.opacity=p;r.style.top=(i1*92+(1-p)*30)+'px';r.style.transform='none';return}
+  r.style.opacity=1;r.style.transform='none';r.style.top=lerp(i0,i1,p)*92+'px'})}
+const CS=[
+ [[11.0,[1500,900]],[11.9,'#bten'],[12.35,'#bten',1],[13.1,'#mTen_2'],[13.55,'#mTen_2',1],[14.3,'#mTen_2']],
+ [[16.6,[1300,760]],[17.3,'#bocc'],[17.75,'#bocc',1],[18.4,'#mOcc_1'],[18.85,'#mOcc_1',1],[19.4,'#mOcc_1'],[20.6,'#bocc'],[21.05,'#bocc',1],[21.7,'#mOcc_3'],[22.15,'#mOcc_3',1],[22.9,'#mOcc_3']],
+ [[25.6,[1500,820]],[26.3,'#cdate'],[26.8,'#cdate',1],[27.6,'#cdate'],[28.9,'#cten'],[29.35,'#cten',1],[30.0,'#mTen2_3'],[30.45,'#mTen2_3',1],[31.2,'#mTen2_3']],
+ [[32.3,[1500,820]],[33.0,'#cdate']],
+];
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const pos=x=>Array.isArray(x)?x:bpos($(x));
+const win=(t,a,b,f=.15)=>k(t,a,a+f,lin)*(1-k(t,b-f,b,lin));
+function menuAnim(id,a,b,t){const e=$(id);const p=k(t,a,a+.25,eo),q=k(t,b,b+.2,lin);e.style.opacity=clamp((t-a)/.15)*(1-q);e.style.transform='translateY('+((1-p)*-10)+'px) scale('+lerp(.97,1,p)+')'}
+function hl(menu,idx,on){$$('.mi',$('#'+menu)).forEach((m,i)=>m.classList.toggle('hl',on&&i===idx))}
+function chipShow(id,on){const e=$(id);e.style.opacity=on?1:0}
+function render(t){
+ t=Math.max(0,Math.min(TOTAL,t));
+ $('#b1').style.transform='translate('+(1100+Math.sin(t*.35)*180)+'px,'+(-150+Math.cos(t*.28)*120)+'px)';$('#b2').style.transform='translate('+(-200+Math.cos(t*.3)*160)+'px,'+(450+Math.sin(t*.25)*120)+'px)';$('#b3').style.transform='translate('+(700+Math.sin(t*.5+1)*260)+'px,'+(350+Math.cos(t*.4)*160)+'px)';
+ $('#grid').style.transform='translate('+((t*12)%80)+'px,'+((t*6)%80)+'px)';
+ SCN.forEach(([id,a,b])=>{const e=$(id);const on=t>=a&&t<b;e.style.display=on?'':'none';if(on){const fi=a===0?1:k(t,a,a+.3,lin);e.style.opacity=fi*(b===TOTAL?1:1-k(t,b-.3,b,lin))}});
+ GA.forEach(({e,v})=>{const p=k(t,v[0],v[0]+.7,eback);e.style.opacity=clamp((t-v[0])/.3);e.style.transform='translateY('+((1-p)*v[1])+'px) scale('+lerp(.97,1,p)+')'});
+ GC.forEach(({e,v})=>{const o=k(t,v[0],v[0]+.4,lin)*(1-k(t,v[1]-.3,v[1],lin));e.style.opacity=o;e.style.transform='translateY('+((1-k(t,v[0],v[0]+.5))*14)+'px)'});
+ const hud=k(t,3.0,3.6)*(1-k(t,36.5,36.9));$('#hud').style.opacity=hud;
+ /* hook */
+ {const a=k(t,.2,.9,eback),b=k(t,.9,1.6,eback),o=1-k(t,2.9,3.3,lin);const h1=$('#h1a'),h2=$('#h1b');h1.style.opacity=clamp((t-.2)/.4)*o;h1.style.transform='translateY('+((1-a)*30)+'px)';h2.style.opacity=clamp((t-.9)/.4)*o;h2.style.transform='translateY('+((1-b)*30)+'px)'}
+ /* s1: wiersze wjeżdżają */
+ {['por','sos','dwo','lip'].forEach((id,i)=>{const r=$('#a_'+id);const p=k(t,3.7+i*.22,4.4+i*.22,eback);r.style.opacity=clamp((t-3.7-i*.22)/.3);r.style.transform='translateY('+((1-p)*26)+'px)';r.style.top=(i*92)+'px'})}
+ /* s2: filtry */
+ {
+  const rented=t>=13.55, occ1=t>=18.85&&t<22.15, occ2=t>=22.15;
+  $('#btenv').textContent=rented?'Aktywny najem':'W użyciu (własne + najem)';
+  $('#boccv').textContent=occ2?'Przepełnione':occ1?'Wolne miejsca':'Obłożenie: wszystkie';
+  $('#bten').classList.toggle('on',t>=12.35&&t<14.2);$('#bocc').classList.toggle('on',(t>=17.75&&t<19.4)||(t>=21.05&&t<22.7));
+  menuAnim('#mTen',12.4,13.55,t);hl('mTen',2,t>=12.9);
+  menuAnim('#mOcc',17.8,18.85,t);hl('mOcc',1,t>=18.2);
+  if(t>=19.6){menuAnim('#mOcc',21.1,22.15,t);hl('mOcc',3,t>=21.5)}
+  let from,to,at=null;
+  if(!rented){from=['por','sos','dwo','lip'];to=from}
+  else if(!occ1&&!occ2){from=['por','sos','dwo','lip'];to=['sos','dwo'];at=13.6}
+  else if(occ1){from=['sos','dwo'];to=['por','lip'];at=18.9}
+  else {from=['por','lip'];to=['dwo'];at=22.2}
+  // occupancy filter applies on top of tenure: after reset of tenure to default at occ1
+  if(occ1||occ2)$('#btenv').textContent='W użyciu (własne + najem)';
+  layout('b',to,from,to,t,at,.6);
+  const cb=$('#chipb');
+  const chips=[];
+  if(rented&&!occ1&&!occ2)chips.push('Najem: aktywny');
+  if(occ1)chips.push('Obłożenie: wolne miejsca');
+  if(occ2)chips.push('Obłożenie: przepełnione');
+  cb.innerHTML=chips.map(c=>'<span class="fchip" style="opacity:1">'+c+'<span class="xx">×</span></span>').join('');
+ }
+ /* s3: data i najem zakończony */
+ {
+  const d2=t>=27.35, ended=t>=30.45;
+  $('#cdatev').textContent=d2?'22.12.2026':'16.12.2026';$('#cnote').textContent='stan na '+(d2?'22.12.2026':'16.12.2026');
+  $('#cdate').classList.toggle('on',t>=26.8&&t<27.8);
+  $('#ctenv').textContent=ended?'Najem zakończony':'W użyciu (własne + najem)';
+  $('#cten').classList.toggle('on',t>=29.35&&t<31.0);
+  menuAnim('#mTen2',29.4,30.45,t);hl('mTen2',3,t>=29.8);
+  ['por','sos','dwo','lip','les'].forEach(id=>setRow('c',id,d2?'d2':'d1'));
+  let from,to,at=null;
+  if(!d2){from=['por','sos','dwo','lip'];to=from}
+  else if(!ended){from=['por','sos','dwo','lip'];to=['por','sos','lip'];at=27.4}
+  else {from=['por','sos','lip'];to=['dwo','les'];at=30.5}
+  layout('c',to,from,to,t,at,.6);
+  const chips=[];if(d2)chips.push('Stan na: 22.12.2026');if(ended)chips.push('Najem: zakończony');
+  $('#chipc').innerHTML=chips.map(c=>'<span class="fchip" style="opacity:1">'+c+'<span class="xx">×</span></span>').join('');
+ }
+ /* s5 */
+ {[['#bc1',37.1],['#bc2',37.5],['#bc3',37.9]].forEach(([id,a])=>{const p=k(t,a,a+.6,eback);const e=$(id);const o=clamp((t-a)/.3)*(1-k(t,40.0,40.3,lin));e.style.opacity=o;e.style.transform='translateY('+((1-p)*30)+'px)'});
+  const l=k(t,40.3,40.9,eback);$('#g2').style.opacity=clamp((t-40.3)/.3);$('#g2').style.transform='scale('+lerp(.8,1,l)+')';
+  const q=k(t,40.7,41.3,lin);$('#g3').style.opacity=q;$('#g3').style.transform='translateY('+((1-q)*30)+'px)';$('#g4').style.opacity=k(t,41.2,41.7,lin)}
+ /* kursor */
+ let cp=null,clicks=[];
+ CS.forEach(seq=>{const a=seq[0][0],b=seq[seq.length-1][0];seq.forEach(s=>{if(s[2])clicks.push([s[0],s[1]])});
+  if(t>=a&&t<=b+.4){let i=0;while(i<seq.length-1&&t>=seq[i+1][0])i++;const s0=seq[i],s1=seq[Math.min(i+1,seq.length-1)];const p0=pos(s0[1]),p1=pos(s1[1]);const m=s1===s0?1:k(t,s0[0],s1[0],eio);cp={x:lerp(p0[0],p1[0],m),y:lerp(p0[1],p1[1],m),o:clamp((t-a)/.25)*(1-k(t,b+.05,b+.4,lin))}}});
+ const cu=$('#cursor');cu.style.display=cp?'':'none';
+ if(cp){const pr=clicks.some(c=>t>=c[0]&&t<c[0]+.18)?.85:1;cu.style.opacity=cp.o;cu.style.transform='translate('+(cp.x-6)+'px,'+(cp.y-4)+'px) scale('+pr+')'}
+ {const rp=$('#ripple');let on=false;for(const c of clicks){if(t>=c[0]&&t<=c[0]+.7){const p=pos(c[1]),q=(t-c[0])/.7;rp.style.left=p[0]+'px';rp.style.top=p[1]+'px';rp.style.opacity=1-q;rp.style.transform='scale('+(.3+q*1.4)+')';on=true;break}}rp.style.display=on?'':'none'}
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));$('#vign').style.background='radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,'+f+') '+(55-f*55)+'%,rgba(0,0,0,'+Math.min(1,.6+.4*f)+') 100%)';
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform='scale('+s+')';e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;window.__ended=false;
+let T=0,playing=true,last=performance.now();
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML='<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>';
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent='#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px "JetBrains Mono",monospace;color:#cfd5ea;z-index:50;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}';document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>{if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)};$('#br').onclick=()=>{T=0;window.__ended=false;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;window.__ended=false;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(T>=TOTAL){T=0;window.__ended=false}setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T/TOTAL*100)+'%';const s=Math.floor(T);$('#tc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 0:'+TOTAL};
+window.__T=()=>T;window.__setT=v=>{T=v;render(T);ui()};window.__pause=()=>setP(false);
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(){const now=performance.now();if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=TOTAL;window.__ended=true;setP(false);$('#bp').textContent='▶'}}last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';fit();addEventListener('resize',fit);render(0)}
+
+</script></body></html>

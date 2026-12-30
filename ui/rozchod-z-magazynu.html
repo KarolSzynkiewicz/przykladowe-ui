@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pl" class="nojs-scale"><head><meta charset="utf-8"><title>Chrono — Rozchód z magazynu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--txt:#eef1fb;--mut:#8b93ad;--dim:#59617c;--pur:#a78bfa;--grn:#34d399;--blu:#60a5fa;--amb:#fbbf24;--red:#f87171;
+--sans:'Inter','Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','Geist Mono','IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--sans);color:var(--txt);
+background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+.abs{position:absolute}.mono{font-family:var(--mono)}.sc{position:absolute;inset:0}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(140,150,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,200,.05) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;background:radial-gradient(circle,rgba(124,92,255,.5),transparent 65%)}
+#b2{width:800px;height:800px;background:radial-gradient(circle,rgba(56,120,255,.32),transparent 65%)}
+#b3{width:600px;height:600px;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%)}
+#vign{position:absolute;inset:0;pointer-events:none}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(30,38,66,.64),rgba(14,19,36,.58));border:1px solid rgba(160,170,230,.16);border-radius:26px;
+backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.lbl{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.h2{position:absolute;left:130px;top:128px;font-size:48px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.kick{position:absolute;left:132px;top:104px}
+.grad{background:linear-gradient(100deg,#fff 10%,#c9b8ff 55%,#8f7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradp{background:linear-gradient(100deg,#d8ccff,#8f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n{font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.14);color:#86efac;border:1px solid rgba(52,211,153,.45)}.a{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}.r{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:8;pointer-events:none}
+#ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #c4b5fd;z-index:7;pointer-events:none}
+.logo{display:flex;align-items:center;gap:30px}.logo .word{font-size:160px;font-weight:800;letter-spacing:-.055em;line-height:1}
+#poster{position:absolute;inset:0;z-index:40;display:block;background:radial-gradient(120% 90% at 50% 0%,#0e1530 0%,#070b16 55%,#05070e 100%)}
+html.js-on #poster{display:none!important}
+html:not(.js-on) #root,html:not(.js-on) #hud,html:not(.js-on) #lab1,html:not(.js-on) #lab2{display:none}
+#poster .msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:.04em;color:#cfd5ea;z-index:2}
+#poster .msg b{color:#fff}
+html:not(.js-on) #stage,html.nojs-scale #stage{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(min(100vw / 1920px, 100vh / 1080px));transform-origin:center center}
+/* okna haka */
+.cp-win{position:absolute;border-radius:22px;background:linear-gradient(160deg,rgba(30,38,66,.92),rgba(14,19,36,.92));border:1px solid rgba(160,170,230,.2);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.cp-wbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(160,170,230,.12);font-family:var(--mono);font-size:14px;color:#8b93ad}
+.cp-wbar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.15)}
+.cp-wbar i:first-child{background:#f87171}.cp-wbar i:nth-child(2){background:#fbbf24}.cp-wbar i:nth-child(3){background:#34d399}
+.cp-wb{padding:16px 18px}
+.cp-srow{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;height:38px;font-size:16px;color:#c9cfe3;border-top:1px solid rgba(255,255,255,.06)}
+.cp-srow:first-child{border-top:0}
+.cp-srow b{font-family:var(--mono);font-size:15px;color:#e8ecf8}
+.cp-note{position:absolute;width:320px;padding:18px 20px;border-radius:8px;background:linear-gradient(160deg,#3d3a1a,#2a2714);border:1px solid rgba(251,191,36,.25);box-shadow:0 20px 50px rgba(0,0,0,.45);color:#fde68a;font-weight:700;font-size:22px;line-height:1.35}
+/* aplikacja */
+.cp-app{position:absolute;left:80px;top:218px;width:1760px;height:772px;padding:22px 28px 16px;overflow:hidden}
+.cp-title{font-size:30px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.cp-title em{font-style:normal;color:#c4b5fd;font-weight:700}
+.cp-range{font-family:var(--mono);font-size:14px;font-weight:600;color:#8b93ad;margin:6px 0 0;white-space:nowrap}
+.cp-nav{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.cp-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#e8ecf8;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.18);white-space:nowrap;cursor:pointer}
+.cp-btn.pri{background:linear-gradient(135deg,#8b5cf6,#5b3bd6);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.cp-btn.ghost{background:transparent}
+.cp-btn.act{background:rgba(124,92,255,.28);border-color:rgba(167,139,250,.55);color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.cp-btn.pri.act{background:linear-gradient(135deg,#9d7bff,#6a49e6);box-shadow:0 0 0 4px rgba(139,92,246,.35),0 8px 24px rgba(124,92,255,.5)}
+.tr-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;height:52px}
+.tr-view{position:absolute;inset:22px 28px 16px}
+.tr-f{position:absolute;top:72px;height:76px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12);overflow:hidden}
+.tr-fl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;white-space:nowrap}
+.tr-fv{margin-top:8px;font-family:var(--mono);font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.tr-fv.sn{font-family:var(--sans);font-size:22px;letter-spacing:-.02em}
+.tr-row{position:absolute;left:0;width:780px;height:92px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);display:flex;align-items:center;padding:0 14px;gap:12px}
+.tr-row.base{background:rgba(124,92,255,.10);border-color:rgba(167,139,250,.32)}
+.tr-row.sel{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(139,92,246,.2),0 12px 30px rgba(124,92,255,.2)}
+.tr-no{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-family:var(--mono);font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#5b3bd6)}
+.tr-row.base .tr-no{border-radius:12px;background:linear-gradient(135deg,#34d399,#0b7a5c)}
+.tr-info{flex:1;min-width:0}
+.tr-nm{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.tr-sb{margin-top:4px;font-size:14px;font-weight:600;color:#8b93ad;white-space:nowrap}
+.tr-dest{margin-top:5px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em;color:#fcd34d;white-space:nowrap}
+.tr-chip{gap:7px;flex:none}
+.tr-chip svg,.pin{width:16px;height:16px;flex:none}
+.tr-mv{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.06);border:1px solid rgba(160,170,230,.2);color:#d7dced}
+.tr-mv svg{width:20px;height:20px}
+.tr-mv.off{opacity:.18}
+.tr-mv.act{background:rgba(124,92,255,.35);border-color:rgba(167,139,250,.7);color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.tr-map{position:absolute;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,rgba(18,26,52,.9),rgba(10,15,32,.9));border:1px solid rgba(160,170,230,.16)}
+.tr-map svg{display:block;width:100%;height:100%}
+.tr-tile{position:absolute;height:128px;border-radius:18px;padding:16px 22px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.12)}
+.tr-tile.sm{height:110px;padding:14px 20px}
+.tr-tile.glow{border-color:rgba(167,139,250,.55);box-shadow:0 0 0 1px rgba(139,92,246,.2),0 12px 36px rgba(124,92,255,.2)}
+.tr-tl{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:8px}
+.tr-tv{margin-top:12px;font-family:var(--mono);font-size:54px;font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;height:60px}
+.tr-tile.sm .tr-tv{font-size:46px;height:52px;margin-top:10px}
+.tr-wait{font-family:var(--sans);font-size:26px;font-weight:700;letter-spacing:-.01em;color:#c4b5fd;display:flex;align-items:center;gap:14px;height:60px}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid rgba(196,181,253,.25);border-top-color:#c4b5fd;flex:none}
+.ico-i{width:20px;height:20px;border-radius:50%;border:1.5px solid #8b93ad;color:#8b93ad;display:inline-flex;align-items:center;justify-content:center;font:700 12px var(--mono);text-transform:none;letter-spacing:0}
+.tr-tip{position:absolute;width:420px;padding:12px 16px;border-radius:12px;background:rgba(16,20,40,.96);border:1px solid rgba(167,139,250,.45);box-shadow:0 14px 34px rgba(0,0,0,.5);font-size:16px;line-height:1.4;font-weight:600;color:#e9e3ff;z-index:6;pointer-events:none;opacity:0}
+.tr-tip.sm{width:auto;white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:700;padding:8px 12px}
+.tr-panel{position:absolute;left:838px;top:94px;width:894px;height:650px;border-radius:22px;padding:22px 26px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:-20px 20px 70px rgba(0,0,0,.5);opacity:0;z-index:3}
+.tr-ph{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.tr-ph em{font-style:normal;color:#c4b5fd}
+.tr-ps{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.tr-in{height:50px;border-radius:12px;padding:0 16px;display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.22);font-size:18px;font-weight:600;color:#eef1fb;white-space:nowrap;overflow:hidden}
+.tr-in.focus{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.caret{display:inline-block;width:2px;height:22px;background:#c4b5fd;margin-left:2px}
+.tr-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:16px}
+.tr-lb{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:6px;white-space:nowrap}
+.tr-v{height:46px;border-radius:12px;padding:0 14px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);font-size:17px;font-weight:700;white-space:nowrap}
+.tr-v.mutv{color:#59617c}
+.tr-seg{display:inline-flex;height:46px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.16)}
+.tr-seg b{display:flex;align-items:center;padding:0 16px;border-radius:9px;font-size:16px;font-weight:700;color:#8b93ad}
+.tr-seg b.on{background:rgba(124,92,255,.4);color:#fff}
+.tr-found{margin-top:14px;height:48px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.45);color:#86efac;font-family:var(--mono);font-size:15px;font-weight:700;opacity:0}
+.tr-mini{margin-top:12px;height:92px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(18,26,52,.9),rgba(10,15,32,.9));border:1px solid rgba(160,170,230,.16)}
+.flag{display:inline-block;width:26px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex:none}
+.flag.pl{background:linear-gradient(#fff 50%,#dc143c 50%)}
+.flag.de{background:linear-gradient(#111 33.4%,#d00 33.4% 66.7%,#ffce00 66.7%)}
+.tr-dr{position:absolute;left:0;width:800px;height:70px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.13);display:flex;align-items:center;gap:14px;padding:0 16px}
+.tr-dr .tr-no{width:36px;height:36px;font-size:16px}
+.tr-dr .tr-nm{font-size:18px}.tr-dr .tr-sb{margin-top:3px;font-size:13px}
+.tr-leg{margin-left:auto;font-family:var(--mono);font-size:15px;font-weight:700;color:#c4b5fd;white-space:nowrap}
+.tr-sh{position:absolute;left:0;top:304px;font-size:20px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.tr-tbl{position:absolute;left:0;top:72px}
+.tr-th,.tr-tr{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.25fr;align-items:center;gap:12px;padding:0 20px;white-space:nowrap}
+.tr-th{height:44px;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.tr-tr{height:72px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);font-size:19px;font-weight:700}
+.tr-tr.sel{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.tr-tr span.c{display:flex;align-items:center;gap:10px}
+.tr-card{position:absolute;left:1142px;top:94px;width:590px;height:580px;border-radius:22px;padding:22px 26px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:-20px 20px 70px rgba(0,0,0,.5);opacity:0}
+.tr-lnk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#c4b5fd;font-weight:800;font-size:18px;border-bottom:2px solid rgba(196,181,253,.5);padding-bottom:3px}
+.tr-cap{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#59617c}
+.mk-t{font:800 20px var(--sans);fill:#eef1fb;letter-spacing:-.02em}.mk-s{font:600 14px var(--sans);fill:#8b93ad}
+.lg-t{font:700 14px var(--mono);fill:#e9e3ff}
+
+/* logi systemowe */
+.chip.b{background:rgba(96,165,250,.14);color:#93c5fd;border:1px solid rgba(96,165,250,.45)}
+.chip.sm{height:28px;font-size:14px;padding:0 12px}
+.lg-card{position:absolute;left:0;width:1704px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14);overflow:hidden}
+.lg-h{position:absolute;left:20px;top:12px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#8b93ad;font-weight:700}
+.lg-fld{position:absolute;top:34px}
+.lg-sel{height:46px;border-radius:12px;padding:0 14px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.22);font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden}
+.lg-sel svg{width:18px;height:18px;flex:none;color:#8b93ad}
+.lg-sel.focus{border-color:rgba(167,139,250,.85);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.lg-sel .ph{color:#8b93ad;font-weight:600}
+.lg-sel .v{color:#eef1fb}
+.dd{position:absolute;z-index:5;padding:5px;border-radius:14px;background:rgba(18,23,44,.99);border:1px solid rgba(167,139,250,.5);box-shadow:0 22px 50px rgba(0,0,0,.55);opacity:0;pointer-events:none}
+.dd div{height:42px;display:flex;align-items:center;padding:0 14px;border-radius:10px;font-size:17px;font-weight:700;color:#d7dced;white-space:nowrap}
+.dd div.hov{background:rgba(124,92,255,.4);color:#fff}
+.dd div.cur{color:#c4b5fd}
+.lg-hd,.lg-row{display:grid;grid-template-columns:1.25fr 1.35fr 2fr .55fr 1fr 1.1fr;align-items:center;gap:12px;position:absolute;left:20px;width:1664px;white-space:nowrap}
+.lg-hd{top:42px;height:28px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:0 18px}
+.lg-row{height:54px;padding:0 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);font-size:18px;font-weight:700}
+.lg-row .mn{font-family:var(--mono);font-size:16px;color:#c9cfe3;font-weight:600}
+.lg-row.new{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 3px rgba(52,211,153,.16),0 10px 28px rgba(52,211,153,.12);background:rgba(52,211,153,.07)}
+.lg-row.sel{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+.cp-btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:10px}
+.lg-panel{position:absolute;left:0;width:1704px;height:250px;border-radius:20px;padding:14px 22px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:0 -10px 50px rgba(0,0,0,.4);z-index:3}
+.lg-panel.glow{box-shadow:0 0 0 3px rgba(139,92,246,.28),0 -10px 50px rgba(0,0,0,.4);border-color:rgba(167,139,250,.75)}
+.lg-meta{display:flex;gap:40px;margin-top:6px;height:36px;align-items:center;font-size:18px;white-space:nowrap}
+.lg-meta i{font-style:normal;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:#8b93ad;font-weight:600;margin-right:8px}
+.lg-meta b{font-weight:800}
+.lg-meta .mt{padding:4px 10px;border-radius:10px;border:1px solid transparent}
+.lg-meta .mt.hl{border-color:rgba(167,139,250,.7);background:rgba(124,92,255,.2)}
+.pv-h,.pv-r{display:grid;grid-template-columns:220px 1fr 1fr;gap:12px;position:absolute;left:22px;right:22px}
+.pv-h{top:84px;height:28px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;align-items:center;padding:0 14px}
+.pv-r{height:50px;align-items:stretch}
+.pv-r>div{display:flex;align-items:center;padding:0 16px;border-radius:12px;font-size:19px;font-weight:700;white-space:nowrap;border:1px solid rgba(160,170,230,.12);background:rgba(255,255,255,.04)}
+.pv-r>div.f{font-family:var(--mono);font-size:16px;color:#c9cfe3}
+.pv-r>div.del{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5);color:#fca5a5}
+.pv-r>div.add{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.5);color:#86efac}
+.pv-r>div.emp{color:#59617c}
+.pv-r>div.hl{box-shadow:0 0 0 3px rgba(167,139,250,.5)}
+.ann{position:absolute;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#5b3bd6);color:#fff;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.08em;white-space:nowrap;box-shadow:0 10px 28px rgba(124,92,255,.5);z-index:6;pointer-events:none;opacity:0}
+/* formularz */
+.fm{position:absolute;left:0;top:84px;width:820px;height:470px;border-radius:20px;padding:26px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14)}
+.fm .tr-lb{margin-bottom:7px}
+.fm .fg{margin-bottom:20px}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 15px var(--mono);color:#fff;position:absolute;border:2px solid rgba(255,255,255,.12)}
+.av.s{position:static;width:30px;height:30px;font-size:12px}
+.pj{position:absolute;left:860px;width:844px;height:210px;border-radius:20px;padding:22px 26px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14)}
+.pj .tt{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.pj .ct{margin-top:6px;font-family:var(--mono);font-size:15px;font-weight:700;color:#8b93ad}
+.pj.glow{border-color:rgba(52,211,153,.6);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.toast{position:absolute;left:0;top:576px;height:52px;border-radius:14px;padding:0 20px;display:flex;align-items:center;gap:12px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.45);color:#86efac;font-family:var(--mono);font-size:16px;font-weight:700;opacity:0}
+.hint{position:absolute;left:860px;top:566px;width:844px;font-size:18px;font-weight:600;color:#8b93ad;line-height:1.45}
+
+/* rozchod */
+.wh-card{position:absolute;left:0;top:76px;width:1704px;height:432px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(160,170,230,.14);overflow:hidden}
+.wh-hd,.wh-row{display:grid;grid-template-columns:2fr 1.5fr .6fr 1.4fr;gap:12px;align-items:center;position:absolute;left:20px;width:1664px;white-space:nowrap}
+.wh-hd{top:42px;height:28px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:0 18px}
+.wh-row{height:56px;padding:0 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);font-size:19px;font-weight:700}
+.wh-row.sel{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+.wh-row.flash{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 3px rgba(52,211,153,.16);background:rgba(52,211,153,.07)}
+.wh-row .st{font-family:var(--mono);font-weight:800;font-size:21px}
+.delta{margin-left:8px;font-family:var(--mono);font-size:15px;font-weight:800;color:#fca5a5;opacity:0}
+.wh-cap{position:absolute;left:0;top:526px;font-family:var(--mono);font-size:14px;font-weight:600;color:#8b93ad;letter-spacing:.04em;white-space:nowrap}
+.rz-panel{position:absolute;left:1030px;top:76px;width:674px;height:600px;border-radius:22px;background:linear-gradient(160deg,rgba(34,42,76,.98),rgba(16,21,40,.98));border:1px solid rgba(167,139,250,.4);box-shadow:-20px 20px 70px rgba(0,0,0,.4);z-index:3;opacity:0}
+.rz-panel>*{position:absolute;left:26px}
+.rz-panel .tr-ph{top:20px;white-space:nowrap}
+.rz-hint{top:64px;width:622px;font-size:15px;line-height:1.45;color:#aeb6d0;font-weight:600}
+.rz-panel .tr-lb{margin:0;font-size:12px}
+.rz-panel .tr-in{width:622px}
+.rz-panel .tr-in .ph{color:#8b93ad;font-weight:600}
+.rz-panel .dd{left:26px;width:622px}
+.rz-item{width:622px;height:68px;border-radius:14px;display:flex;align-items:center;padding:0 16px;gap:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.14);font-size:19px;font-weight:800;white-space:nowrap}
+.rz-item small{display:block;font-family:var(--mono);font-size:13px;font-weight:600;color:#8b93ad;margin-top:3px}
+.qty{display:flex;align-items:center;gap:6px;margin-left:auto}
+.qty b{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 20px var(--mono);background:rgba(255,255,255,.07);border:1px solid rgba(160,170,230,.2)}
+.qty b.act{background:rgba(124,92,255,.4);border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.qty span{min-width:34px;text-align:center;font:800 24px var(--mono)}
+.rz-done{position:absolute;left:1030px;top:76px;width:674px;height:330px;border-radius:22px;padding:26px;background:linear-gradient(160deg,rgba(26,52,52,.96),rgba(14,24,36,.98));border:1px solid rgba(52,211,153,.5);box-shadow:0 0 0 3px rgba(52,211,153,.12),-20px 20px 70px rgba(0,0,0,.4);z-index:3;opacity:0}
+.rz-done .ok{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:800;letter-spacing:-.03em;color:#86efac}
+.rz-done .ln{margin-top:16px;font-size:20px;font-weight:700;color:#e8ecf8;line-height:1.5}
+.rz-done .ln i{font-style:normal;font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:#8b93ad;margin-right:10px;text-transform:uppercase}
+.rz-hd,.rz-row{display:grid;grid-template-columns:.85fr 1.5fr 1.2fr .5fr 1.2fr 2.4fr;gap:12px;align-items:center;position:absolute;left:20px;width:1664px;white-space:nowrap}
+.rz-hd{top:42px;height:28px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:0 18px}
+.rz-row{height:62px;padding:0 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,230,.12);font-size:19px;font-weight:700}
+.rz-row.new{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 3px rgba(52,211,153,.16),0 10px 28px rgba(52,211,153,.12);background:rgba(52,211,153,.07)}
+.rz-row .mn{font-family:var(--mono);font-size:17px;color:#c9cfe3;font-weight:600}
+.rz-row .neg{font-family:var(--mono);font-size:22px;font-weight:800;color:#fca5a5}
+.cl{padding:5px 9px;border-radius:9px;border:1px solid transparent;margin-left:-9px}
+.cl.hl{border-color:rgba(167,139,250,.75);background:rgba(124,92,255,.22)}
+.ent{position:absolute;right:20px;top:9px;font-family:var(--mono);font-size:14px;font-weight:700;color:#c4b5fd;white-space:nowrap}
+.tg-chip{position:absolute;top:76px;width:411px;height:96px;border-radius:18px;padding:12px 18px;background:rgba(255,255,255,.035);border:1px solid rgba(160,170,230,.14)}
+.tg-chip.on{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.25);background:rgba(124,92,255,.12)}
+.tg-chip .t{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tg-chip .s{margin-top:8px;height:38px;border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:16px;font-weight:600;color:#8b93ad;background:rgba(255,255,255,.05);border:1px solid rgba(160,170,230,.2)}
+.tg-card{opacity:0}
+.tg-card.glow{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.tg-hint{position:absolute;left:0;top:676px;width:1704px;font-size:18px;font-weight:600;color:#aeb6d0;line-height:1.45;opacity:0}
+.car-note{position:absolute;left:0;top:592px;font-size:18px;font-weight:600;color:#aeb6d0}
+
+
+</style></head><body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="210 400" transform="rotate(-50 50 50)"/><path d="M50 26v24l16 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+</defs></svg>
+<div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div id="hud" class="abs" style="left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em">
+ <svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Rozchód z magazynu · Magazyn</span></div>
+<div id="root">
+<div class="sc" id="s1"><div class="cp-win" id="cpw1" style="left:120px;top:150px;width:700px;transform:rotate(-6deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">Czat · Magazyn i planowanie</span></div>
+ <div class="cp-wb">
+  <div class="cp-srow"><b>Anna</b><span>Olej zeszedł ze stanu. Na które auto?</span></div>
+  <div class="cp-srow"><b>Krzysztof</b><span>Brałem rano… chyba do busa.</span></div>
+  <div class="cp-srow"><b>Piotr</b><span style="color:#fcd34d">Do mnie nie trafił.</span></div>
+  <div class="cp-srow"><b>Ewa</b><span>A płyn i środki do domu?</span></div>
+  <div class="cp-srow"><b>Anna</b><span style="color:#fca5a5">Nikt nie wie, na co poszły.</span></div>
+ </div>
+</div>
+<div class="cp-win" id="cpw2" style="left:1060px;top:170px;width:660px;transform:rotate(4deg)">
+ <div class="cp-wbar"><i></i><i></i><i></i><span style="margin-left:8px">stany_magazyn.xlsx</span></div>
+ <div class="cp-wb">
+  <div class="cp-srow"><b>Olej</b><span>9 → 8 <span style="color:#fca5a5">· gdzie poszedł?</span></span></div>
+  <div class="cp-srow"><b>Płyn</b><span>6 → 4 <span style="color:#fca5a5">· brak śladu</span></span></div>
+  <div class="cp-srow"><b>Środek</b><span>10 → 8 <span style="color:#fca5a5">· na co?</span></span></div>
+  <div class="cp-srow"><b>Edycja</b><span style="color:#fcd34d">ostatnia zmiana: ktoś, kiedyś</span></div>
+ </div>
+</div>
+<div class="cp-note" id="cpnote" style="left:760px;top:520px;transform:rotate(-5deg);opacity:0">Stan spadł.<br>Na co poszedł materiał?</div>
+<div class="abs" id="hook" style="left:80px;right:80px;top:790px;text-align:center;font-size:68px;font-weight:800;letter-spacing:-.04em;opacity:0">Gdzie zniknął olej z magazynu?</div>
+<div class="abs" id="hook2" style="left:80px;right:80px;top:890px;text-align:center;font-size:28px;font-weight:600;color:#cfd5ea;opacity:0">Materiał zużyty na miejscu znikał ze stanu — bez śladu, na co poszedł.</div></div>
+<div class="sc" id="s2"><div class="lbl kick" data-a="5.5,9.0,10">01 · Pozycja w magazynie</div><div class="h2" data-a="5.58,9.0,30">Przy oleju klikasz <span class="gradp">Rozchód.</span></div>
+<div class="lbl kick" data-a="9.0,14.0,10">02 · Przeznaczenie</div><div class="h2" data-a="9.08,14.0,30">Wybierasz cel: <span class="gradp">Auto</span> i numer rejestracyjny.</div>
+<div class="lbl kick" data-a="14.0,19.8,10">03 · Ilość i zapis</div><div class="h2" data-a="14.08,19.8,30">Rozchód zdejmuje stan <span class="gradp">od razu.</span></div>
+<div class="lbl kick" data-a="19.8,27.8,10">04 · Karta auta</div><div class="h2" data-a="19.88,27.8,30">Karta pokazuje, <span class="gradp">co z magazynu na nie poszło.</span></div>
+<div class="lbl kick" data-a="27.8,36.4,10">05 · Każdy rodzaj celu</div><div class="h2" data-a="27.88,36.4,30">Osoba, Projekt, Dom <span class="gradp">albo Auto.</span></div>
+<div class="glass cp-app" id="cpcard" data-a="5.6,36.4,24">
+<div class="tr-view" id="wh-view">
+<div class="tr-top"><div><div class="cp-title">Magazyn <em>— Pozycje</em></div><div class="cp-range">Stan na 10.12.2026 · Magazyn Główny</div></div></div>
+<div class="wh-card" id="wh-card"><div class="lg-h">Pozycje magazynowe</div>
+<div class="wh-hd"><span>Pozycja</span><span>Magazyn</span><span>Stan</span><span>Akcje</span></div><div class="wh-row" id="wh-r1" style="top:76px"><span>Kask ochronny</span><span>Magazyn Główny</span><span><span class="st">14</span></span><span><span class="cp-btn sm" id="btn-a0">Wydaj</span></span></div><div class="wh-row" id="wh-r2" style="top:144px"><span>Olej silnikowy</span><span>Magazyn Główny</span><span><span class="st" id="st-olej">8</span><span class="delta" id="st-delta">−1</span></span><span><span class="cp-btn sm pri" id="btn-roz">Rozchód</span></span></div><div class="wh-row" id="wh-r3" style="top:212px"><span>Środek czyszczący</span><span>Magazyn Główny</span><span><span class="st">8</span></span><span><span class="cp-btn sm pri" id="btn-a2">Rozchód</span></span></div><div class="wh-row" id="wh-r4" style="top:280px"><span>Kamizelka odblaskowa</span><span>Magazyn Główny</span><span><span class="st">22</span></span><span><span class="cp-btn sm" id="btn-a3">Wydaj</span></span></div><div class="wh-row" id="wh-r5" style="top:348px"><span>Płyn do spryskiwaczy</span><span>Magazyn Główny</span><span><span class="st">4</span></span><span><span class="cp-btn sm pri" id="btn-a4">Rozchód</span></span></div></div>
+<div class="wh-cap" id="wh-cap">„Rozchód” jest dostępny tylko przy pozycjach niewydawalnych — pozostałe: „Wydaj”.</div>
+<div class="rz-panel" id="roz-panel"><div class="tr-ph">Rozchód <em>— Olej silnikowy</em></div>
+<div class="rz-hint">Rozchód zdejmuje stan od razu. Najpierw wybierz przeznaczenie (projekt, dom, auto albo osobę), potem konkretną pozycję i ilości.</div>
+<div style="top:130px"><div class="tr-lb">Przeznaczenie</div></div>
+<div class="tr-seg" id="seg" style="top:150px"><b id="seg-os">Osoba</b><b id="seg-pr">Projekt</b><b id="seg-dm">Dom</b><b id="seg-auto">Auto</b></div>
+<div style="top:214px"><div class="tr-lb">Cel rozchodu</div></div>
+<div class="tr-in" id="srch-in" style="top:234px"><span class="ph" id="srch-ph">Najpierw wybierz przeznaczenie</span><span id="srch-t" style="color:#eef1fb"></span><span class="caret" id="srch-caret" style="opacity:0"></span><span id="srch-ok" style="margin-left:auto;color:#86efac;opacity:0;display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></div>
+<div class="dd" id="res" style="top:290px"><div id="res-1">GD 7TX41 · Ford Transit</div><div id="res-2">GD 7TX90 · Renault Master</div></div>
+<div id="rz-item" style="top:306px;opacity:0"><div class="tr-lb" style="margin-bottom:8px">Pozycja i ilość</div>
+<div class="rz-item"><div>Olej silnikowy<small>Magazyn Główny · stan 8 szt.</small></div><div class="qty"><b>−</b><span id="qty-val">0</span><b id="qty-plus">+</b></div></div></div>
+<div style="top:430px"><div class="tr-lb">Uwagi</div></div>
+<div class="tr-in" id="note-in" style="top:450px"><span id="note-t" style="color:#eef1fb"></span><span class="caret" id="note-caret" style="opacity:0"></span></div>
+<div style="top:520px;display:flex;gap:12px"><span class="cp-btn pri" id="btn-save" style="height:48px;padding:0 30px;font-size:17px">Zapisz rozchód</span><span class="cp-btn ghost" style="height:48px;padding:0 24px;font-size:17px">Anuluj</span></div>
+</div><div class="rz-done" id="roz-done"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Rozchód zapisany</div>
+<div class="ln"><i>Pozycja</i>Olej silnikowy · −1 szt.</div>
+<div class="ln"><i>Cel</i>Auto · GD 7TX41</div>
+<div class="ln"><i>Stan</i>8 → 7 szt. · Magazyn Główny</div>
+<div style="margin-top:22px"><span class="cp-btn pri" id="btn-card" style="height:50px;padding:0 28px;font-size:18px">Otwórz kartę auta →</span></div></div></div>
+<div class="tr-view" id="car-view" style="display:none;opacity:0">
+<div class="tr-top"><div><div class="cp-title">Auto <em>— GD 7TX41</em></div><div class="cp-range">Karta auta · Ford Transit · Flota</div></div></div>
+<div class="tr-tile sm" style="left:0px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Rejestracja</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">GD 7TX41</div></div><div class="tr-tile sm" style="left:578px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Model</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">Ford Transit</div></div><div class="tr-tile sm" style="left:1156px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Przypisanie</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">Hala Alfa — montaż</div></div>
+<div class="lg-card" style="top:196px;height:368px"><div class="lg-h">Rozchód z magazynu</div>
+<div class="rz-hd"><span>Data</span><span>Pozycja</span><span>Magazyn</span><span>Ilość</span><span>Kto</span><span>Uwagi</span></div><div class="rz-row" id="rz-1" style="top:76px;opacity:0"><span class="mn cl">10.12.2026</span><span class="cl" id="c-pos">Olej silnikowy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl" id="c-kto">Krzysztof Wrona</span><span class="cl" id="c-uw">Wymiana oleju przed wyjazdem</span></div><div class="rz-row" id="rz-2" style="top:76px;opacity:1"><span class="mn cl">02.12.2026</span><span class="cl">Płyn do spryskiwaczy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl">Piotr Zieliński</span><span class="cl">Uzupełnienie przed trasą</span></div><div class="rz-row" id="rz-3" style="top:146px;opacity:1"><span class="mn cl">18.11.2026</span><span class="cl">Żarówka H7</span><span class="cl">Magazyn Główny</span><span class="neg cl">−2</span><span class="cl">Krzysztof Wrona</span><span class="cl">Wymiana lewego reflektora</span></div><div class="rz-row" id="rz-4" style="top:216px;opacity:1"><span class="mn cl">04.11.2026</span><span class="cl">Olej silnikowy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl">Krzysztof Wrona</span><span class="cl">Dolewka oleju w trasie</span></div></div>
+<div class="car-note">Każdy rozchód zostaje na karcie celu — z datą, ilością i osobą, która go zrobiła.</div>
+</div>
+<div class="tr-view" id="tg-view" style="display:none;opacity:0">
+<div class="tr-top"><div><div class="cp-title">Cel rozchodu <em>— Osoba, Projekt, Dom, Auto</em></div><div class="cp-range">Ten sam rozchód, cztery rodzaje przeznaczenia</div></div></div>
+<div class="tg-chip" id="ty-1" style="left:0px"><div class="t">Osoba</div><div class="s">Szukaj pracownika…</div></div><div class="tg-chip" id="ty-2" style="left:431px"><div class="t">Projekt</div><div class="s">Szukaj projektu…</div></div><div class="tg-chip" id="ty-3" style="left:862px"><div class="t">Dom</div><div class="s">Szukaj domu…</div></div><div class="tg-chip" id="ty-4" style="left:1293px"><div class="t">Auto</div><div class="s">Szukaj auta…</div></div><div class="lg-card tg-card" id="cd-1" style="top:190px;height:148px"><div class="lg-h">Rozchód z magazynu</div><div class="ent">Projekt: Hala Alfa — montaż</div>
+<div class="rz-hd" style="top:38px"><span>Data</span><span>Pozycja</span><span>Magazyn</span><span>Ilość</span><span>Kto</span><span>Uwagi</span></div>
+<div class="rz-row" style="top:72px;height:58px"><span class="mn cl">09.12.2026</span><span class="cl">Taśma izolacyjna</span><span class="cl">Magazyn Główny</span><span class="neg cl">−4</span><span class="cl">Marek Lis</span><span class="cl">Zabezpieczenie połączeń</span></div></div><div class="lg-card tg-card" id="cd-2" style="top:350px;height:148px"><div class="lg-h">Rozchód z magazynu</div><div class="ent">Dom: Dom Pod Lipą</div>
+<div class="rz-hd" style="top:38px"><span>Data</span><span>Pozycja</span><span>Magazyn</span><span>Ilość</span><span>Kto</span><span>Uwagi</span></div>
+<div class="rz-row" style="top:72px;height:58px"><span class="mn cl">08.12.2026</span><span class="cl">Środek czyszczący</span><span class="cl">Magazyn Główny</span><span class="neg cl">−2</span><span class="cl">Krzysztof Wrona</span><span class="cl">Sprzątanie po wymianie ekipy</span></div></div><div class="lg-card tg-card" id="cd-3" style="top:510px;height:148px"><div class="lg-h">Rozchód z magazynu</div><div class="ent">Auto: GD 7TX41</div>
+<div class="rz-hd" style="top:38px"><span>Data</span><span>Pozycja</span><span>Magazyn</span><span>Ilość</span><span>Kto</span><span>Uwagi</span></div>
+<div class="rz-row" style="top:72px;height:58px"><span class="mn cl">10.12.2026</span><span class="cl">Olej silnikowy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl">Krzysztof Wrona</span><span class="cl">Wymiana oleju przed wyjazdem</span></div></div>
+<div class="tg-hint" id="tg-hint">Rozchód zdejmuje stan od razu. Najpierw wybierz przeznaczenie (projekt, dom, auto albo osobę), potem konkretną pozycję i ilości.</div></div>
+</div>
+<div class="ann" id="ann-co">CO I ILE</div>
+<div class="ann" id="ann-kto">KTO</div>
+<div class="ann" id="ann-uw">PO CO</div></div>
+<div class="sc" id="s7"><div class="abs" id="g0t" style="left:80px;right:80px;top:400px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.25">Każdy rozchód ma cel — <span class="gradp">w systemie.</span></div>
+<div class="abs" id="g2" style="left:0;right:0;top:390px;display:flex;justify-content:center"><div class="logo"><svg width="150" height="150" viewBox="0 0 100 100"><use href="#i-logo"/></svg><div class="word grad">Chrono</div></div></div>
+<div class="abs" id="g3" style="left:0;right:0;top:600px;text-align:center;font-size:58px;font-weight:800;letter-spacing:-.03em">Wiesz, na co <span class="gradp">poszedł materiał.</span></div></div>
+</div>
+<div id="lab1" class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em;z-index:7">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div id="lab2" class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em;z-index:7">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+<div id="poster" aria-hidden="false">
+<div style="position:absolute;left:130px;top:44px;width:1660px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#eef1fb"><svg width="34" height="34" viewBox="0 0 100 100"><use href="#i-logo"/></svg>Chrono<span class="lbl" style="margin-left:14px">Rozchód z magazynu · Magazyn</span></div>
+<div class="h2" style="top:114px;font-size:42px;color:#eef1fb">Rozchód z magazynu — <span class="gradp">na co poszedł materiał.</span></div>
+<div class="glass cp-app" style="top:186px;height:772px;color:#eef1fb"><div class="tr-view" id="po-car-view" style="opacity:1">
+<div class="tr-top"><div><div class="cp-title">Auto <em>— GD 7TX41</em></div><div class="cp-range">Karta auta · Ford Transit · Flota</div></div></div>
+<div class="tr-tile sm" style="left:0px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Rejestracja</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">GD 7TX41</div></div><div class="tr-tile sm" style="left:578px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Model</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">Ford Transit</div></div><div class="tr-tile sm" style="left:1156px;top:76px;width:548px;height:96px;padding:12px 20px"><div class="tr-tl">Przypisanie</div><div class="tr-tv" style="font-size:28px;height:34px;margin-top:10px;letter-spacing:-.03em;font-family:var(--sans)">Hala Alfa — montaż</div></div>
+<div class="lg-card" style="top:196px;height:368px"><div class="lg-h">Rozchód z magazynu</div>
+<div class="rz-hd"><span>Data</span><span>Pozycja</span><span>Magazyn</span><span>Ilość</span><span>Kto</span><span>Uwagi</span></div><div class="rz-row new" id="po-rz-1" style="top:76px;opacity:1"><span class="mn cl">10.12.2026</span><span class="cl" id="po-c-pos">Olej silnikowy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl" id="po-c-kto">Krzysztof Wrona</span><span class="cl" id="po-c-uw">Wymiana oleju przed wyjazdem</span></div><div class="rz-row" id="po-rz-2" style="top:146px;opacity:1"><span class="mn cl">02.12.2026</span><span class="cl">Płyn do spryskiwaczy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl">Piotr Zieliński</span><span class="cl">Uzupełnienie przed trasą</span></div><div class="rz-row" id="po-rz-3" style="top:216px;opacity:1"><span class="mn cl">18.11.2026</span><span class="cl">Żarówka H7</span><span class="cl">Magazyn Główny</span><span class="neg cl">−2</span><span class="cl">Krzysztof Wrona</span><span class="cl">Wymiana lewego reflektora</span></div><div class="rz-row" id="po-rz-4" style="top:286px;opacity:1"><span class="mn cl">04.11.2026</span><span class="cl">Olej silnikowy</span><span class="cl">Magazyn Główny</span><span class="neg cl">−1</span><span class="cl">Krzysztof Wrona</span><span class="cl">Dolewka oleju w trasie</span></div></div>
+<div class="car-note">Każdy rozchód zostaje na karcie celu — z datą, ilością i osobą, która go zrobiła.</div>
+</div></div>
+<div class="msg">Otwórz w <b>Chrome</b> lub <b>Safari</b>, aby odtworzyć animację</div>
+<div class="abs mono" style="left:40px;bottom:28px;font-size:14px;color:#6b7391;letter-spacing:.08em">UKŁAD EKRANU: KONCEPCJA · NAZWY, OSOBY I DANE FIKCYJNE</div>
+<div class="abs mono" style="right:40px;bottom:28px;font-size:14px;color:#8b93ad;letter-spacing:.08em">DANE PRZYKŁADOWE · FUNKCJA W SYSTEMIE · WDROŻENIE PRODUKCYJNE NIEPOTWIERDZONE</div>
+</div>
+<noscript><style>#poster{display:block!important;visibility:visible!important}</style></noscript>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#0b0f1c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="vign"></div>
+</div>
+<script>
+document.documentElement.classList.add('js-on');
+document.documentElement.classList.remove('nojs-scale');
+{const p=document.querySelector('#poster'); if(p){p.style.display='none';p.setAttribute('aria-hidden','true')}}
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,4),eio=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2,eback=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lin=x=>x;
+const k=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a))),lerp=(a,b,p)=>a+(b-a)*p;
+const GA=$$('[data-a]').map(e=>({e,v:e.dataset.a.split(',').map(Number)}));
+const TOTAL=42,OUT=36.4;
+const SCN=[['#s1',0,5.8],['#s2',5.4,36.6],['#s7',OUT,TOTAL]];
+function st(el,{o=1,x=0,y=0,s=1}={}){if(!el)return;el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function bpos(el){const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect(),f=s.width/1920;return [(r.left-s.left)/f+r.width/f*.5,(r.top-s.top)/f+r.height/f*.5]}
+const show=(el,v)=>{if(el)el.style.display=v?'':'none'};
+const setTxt=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
+const PLATE='GD 7TX41',NOTE='Wymiana oleju przed wyjazdem';
+// cursor: [start, click, end, sel, fromX, fromY, hover]
+const CUR=[
+ [6.0,7.4,7.7,'#btn-roz',1500,880],
+ [7.7,9.2,9.5,'#seg-auto',0,0],
+ [9.5,10.5,10.8,'#srch-in',0,0],
+ [10.8,12.6,13.0,'#res-1',0,0],
+ [13.0,14.2,14.5,'#qty-plus',0,0],
+ [14.5,15.2,16.9,'#note-in',0,0],
+ [16.9,17.7,18.0,'#btn-save',0,0],
+ [18.0,19.3,19.7,'#btn-card',0,0],
+ [21.0,21.8,24.0,'#c-pos',1300,330,1],
+ [24.0,24.4,26.0,'#c-kto',0,0,1],
+ [26.0,26.4,27.7,'#c-uw',0,0,1],
+ [28.0,28.6,29.8,'#ty-1',1000,200,1],
+ [29.8,30.2,31.2,'#ty-2',0,0,1],
+ [31.2,31.6,32.6,'#ty-3',0,0,1],
+ [32.6,33.0,34.0,'#ty-4',0,0,1]
+];
+function ann(id,t,a,b,tgt){const e=$(id);const o=k(t,a,a+.3)*(1-k(t,b-.3,b));e.style.opacity=o;if(o>0){const T=$(tgt),p=bpos(T);
+ e.style.left=p[0]+'px';e.style.top=(p[1]-30)+'px';e.style.transform='translate(-50%,-100%)'}}
+const typed=(s,t,a,b)=>s.slice(0,Math.floor(s.length*k(t,a,b,lin)+.001));
+
+function render(t){
+ t=((t%TOTAL)+TOTAL)%TOTAL;
+ $('#b1').style.transform=`translate(${1100+Math.sin(t*.28)*140}px,${-150+Math.cos(t*.22)*100}px)`;
+ $('#b2').style.transform=`translate(${-200+Math.cos(t*.24)*130}px,${450+Math.sin(t*.2)*100}px)`;
+ $('#b3').style.transform=`translate(${700+Math.sin(t*.4+1)*200}px,${350+Math.cos(t*.32)*130}px)`;
+ $('#grid').style.transform=`translate(${(t*8)%80}px,${(t*4)%80}px)`;
+ SCN.forEach(([id,a,b])=>$(id).style.display=t>=a&&t<b?'':'none');
+ GA.forEach(({e,v})=>{const[i,o,dy]=v;const p=k(t,i,i+.7,eback),q=k(t,o-.5,o,eio);e.style.opacity=clamp((t-i)/.3)*(1-q);e.style.transform=`translateY(${(1-p)*dy-q*20}px) scale(${lerp(.97,1,p)})`});
+ const hud=k(t,5.4,6.0)*(1-k(t,OUT-.4,OUT+.1));st($('#hud'),{o:hud,y:(1-hud)*-14});
+
+ if(t<5.8){
+  const f=k(t,5.2,5.8,eio);
+  const rots=[-6,4];
+  ['#cpw1','#cpw2'].forEach((id,i)=>{const e=$(id);const t0=.15+i*.22,p=k(t,t0,t0+.55,eback);e.style.opacity=clamp((t-t0)/.3)*(1-f);e.style.transform=`rotate(${rots[i]}deg) translateY(${(1-p)*36}px)`});
+  st($('#cpnote'),{o:k(t,1.5,2.1)*(1-f),s:lerp(.92,1,k(t,1.5,2.2,eback))});
+  $('#cpnote').style.transform+=' rotate(-5deg)';
+  st($('#hook'),{o:clamp((t-2.3)/.4)*(1-f),s:lerp(.92,1,k(t,2.3,3.0,eback))});
+  st($('#hook2'),{o:k(t,3.3,3.9)*(1-f),y:(1-k(t,3.3,3.9))*16});
+ }
+
+ if(t>=5.4&&t<36.6){
+  const wh=$('#wh-view'),cv=$('#car-view'),tg=$('#tg-view');
+  const whO=1-k(t,19.5,20.1,eio), cvO=k(t,19.5,20.1,eio)*(1-k(t,27.4,28.0,eio)), tgO=k(t,27.4,28.0,eio);
+  show(wh,t<20.2);wh.style.opacity=whO;
+  show(cv,t>=19.4&&t<28.1);cv.style.opacity=cvO;
+  show(tg,t>=27.3);tg.style.opacity=tgO;
+
+  // --- magazyn ---
+  const tw=lerp(1704,1000,k(t,7.4,8.1,eio));
+  $('#wh-card').style.width=tw+'px';
+  $$('.wh-row,.wh-hd').forEach(e=>e.style.width=(tw-40)+'px');
+  $('#wh-cap').style.opacity=1-k(t,7.3,7.8);
+  const rb=$('#btn-roz');rb.classList.toggle('act',t>=7.3&&t<8.0);rb.style.transform=(t>=7.4&&t<7.65)?'scale(.95)':'scale(1)';
+  $('#wh-r2').classList.toggle('sel',t>=7.4&&t<17.8);
+  $('#wh-r2').classList.toggle('flash',t>=17.8&&t<19.8);
+  const pp=k(t,7.5,8.2,eback),pn=$('#roz-panel');
+  pn.style.opacity=clamp(pp*1.4)*(1-k(t,17.8,18.2));pn.style.transform=`translateX(${(1-pp)*60}px)`;
+  $('#seg-auto').classList.toggle('on',t>=9.2);
+  // wyszukiwarka
+  const full=PLATE;
+  const ty=typed(full,t,10.8,11.9);
+  const picked=t>=12.7;
+  setTxt($('#srch-ph'),t<9.2?'Najpierw wybierz przeznaczenie':'Szukaj auta…');
+  $('#srch-ph').style.display=(t<10.8&&!picked)?'':'none';
+  setTxt($('#srch-t'),picked?'GD 7TX41 · Ford Transit':(t>=10.8?ty:''));
+  $('#srch-in').classList.toggle('focus',t>=10.4&&t<12.8);
+  $('#srch-caret').style.opacity=(t>=10.5&&t<12.7)?(Math.floor(t*2.2)%2?0:1):0;
+  $('#srch-ok').style.opacity=picked?1:0;
+  $('#res').style.opacity=k(t,11.0,11.25)*(1-k(t,12.65,12.9));
+  show($('#res-2'),t<11.55);
+  $('#res-1').classList.toggle('hov',t>=12.2);
+  const ib=k(t,12.8,13.4);const it=$('#rz-item');it.style.opacity=ib;it.style.transform=`translateY(${(1-ib)*14}px)`;
+  setTxt($('#qty-val'),t>=14.2?'1':'0');
+  $('#qty-plus').classList.toggle('act',t>=14.1&&t<14.6);
+  const nt=typed(NOTE,t,15.3,16.7);
+  setTxt($('#note-t'),nt);
+  $('#note-in').classList.toggle('focus',t>=15.2&&t<16.9);
+  $('#note-caret').style.opacity=(t>=15.2&&t<16.9)?(Math.floor(t*2.2)%2?0:1):0;
+  const sv=$('#btn-save');sv.classList.toggle('act',t>=17.6&&t<18.1);sv.style.transform=(t>=17.7&&t<17.95)?'scale(.95)':'scale(1)';
+  // stan
+  setTxt($('#st-olej'),t>=17.8?'7':'8');
+  $('#st-delta').style.opacity=k(t,17.8,18.1)*(1-k(t,19.3,19.7));
+  const dn=k(t,18.0,18.5);const dd=$('#roz-done');dd.style.opacity=dn*(1-k(t,19.4,19.8));dd.style.transform=`translateY(${(1-dn)*18}px)`;
+  $('#btn-card').classList.toggle('act',t>=19.2&&t<19.8);
+
+  // --- karta auta ---
+  const nw=k(t,20.3,20.9,eback), sh=k(t,20.2,20.8,eio);
+  for(let n=1;n<=4;n++){
+   const r=$('#rz-'+n);let slot,o=1;
+   if(n===1){slot=0;o=clamp((t-20.3)/.4)}else{slot=(n-2)+sh}
+   r.style.top=(76+slot*70)+'px';r.style.opacity=o;
+   r.style.transform=n===1?`translateY(${(1-nw)*-24}px)`:'none';
+  }
+  $('#rz-1').classList.toggle('new',t>=20.5);
+  $('#c-pos').classList.toggle('hl',t>=21.8&&t<24.0);
+  $('#c-kto').classList.toggle('hl',t>=24.0&&t<26.0);
+  $('#c-uw').classList.toggle('hl',t>=26.0&&t<27.7);
+  ann('#ann-co',t,21.8,24.0,'#c-pos');
+  ann('#ann-kto',t,24.0,26.0,'#c-kto');
+  ann('#ann-uw',t,26.0,27.7,'#c-uw');
+
+  // --- cele ---
+  const act=t<28.4?0:t<29.8?1:t<31.2?2:t<32.6?3:t<34.0?4:0;
+  for(let i=1;i<=4;i++)$('#ty-'+i).classList.toggle('on',act===i);
+  const cs=[28.3,28.8,29.3];
+  for(let i=1;i<=3;i++){const c=$('#cd-'+i),q=k(t,cs[i-1],cs[i-1]+.5);c.style.opacity=q;c.style.transform=`translateY(${(1-q)*20}px)`;c.classList.toggle('glow',act===i+1)}
+  const th=k(t,34.2,34.8);$('#tg-hint').style.opacity=th;$('#tg-hint').style.transform=`translateY(${(1-th)*10}px)`;
+ }
+
+ // kursor
+ const seg=CUR.find(c=>t>c[0]&&t<c[2]);
+ show($('#cursor'),!!seg);show($('#ripple'),!!seg&&!(seg&&seg[6]));
+ if(seg){
+  const [a,cl,e,sel]=seg,hov=seg[6];
+  const target=$(sel);
+  if(target){
+   const p=bpos(target);
+   let fx=seg[4],fy=seg[5];
+   const idx=CUR.indexOf(seg);
+   if(idx>0&&(fx===0&&fy===0)){const prev=CUR[idx-1],pt=bpos($(prev[3]));fx=pt[0];fy=pt[1]}
+   const m=k(t,a,cl,eio),x=lerp(fx,p[0],m),y=lerp(fy,p[1],m);
+   const pr=hov?0:k(t,cl,cl+.12)*(1-k(t,cl+.2,cl+.5));
+   const nxt=CUR.some(c=>c[0]===e);
+   $('#cursor').style.transform=`translate(${x-6}px,${y-4}px) scale(${1-pr*.15})`;
+   const prevAdj=CUR.some(c=>c[2]===a);
+   $('#cursor').style.opacity=(nxt?1:1-k(t,e-.35,e))*(prevAdj?1:k(t,a,a+.2));
+   if(!hov){const rp=k(t,cl+.05,cl+.7);
+    $('#ripple').style.left=p[0]+'px';$('#ripple').style.top=p[1]+'px';
+    $('#ripple').style.opacity=rp>0&&rp<1?1-rp:0;$('#ripple').style.transform=`scale(${.3+rp*1.4})`}
+  }
+ }
+
+ if(t>=OUT){
+  const q0=k(t,OUT+.2,OUT+.8,eback),go=k(t,OUT+2,OUT+2.3,eio);
+  st($('#g0t'),{o:clamp((t-OUT-.2)/.3)*(1-go),s:lerp(.92,1,q0),y:-go*30});
+  const l=k(t,OUT+2.3,OUT+2.8,eback);st($('#g2'),{o:clamp((t-OUT-2.3)/.3),s:lerp(.8,1,l)});const q=k(t,OUT+2.5,OUT+3);st($('#g3'),{o:q,y:(1-q)*30});
+ }
+ const f=Math.min(1,k(t,TOTAL-.5,TOTAL)+(1-k(t,0,.5)));
+ $('#vign').style.background=`radial-gradient(90% 80% at 50% 50%,rgba(0,0,0,${f}) ${55-f*55}%,rgba(0,0,0,${Math.min(1,.6+.4*f)}) 100%)`;
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=$('#stage');e.style.transform=`scale(${s})`;e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px'}
+window.__seek=render;window.__TOTAL=TOTAL;
+let T=0,playing=true,last=performance.now();
+window.__state=()=>({T,playing});
+const ctl=document.createElement('div');ctl.id='ctl';ctl.innerHTML=`<button id="bp" aria-label="Pauza">❚❚</button><button id="br" aria-label="Od nowa">↺</button><div id="pg"><div id="pgf"></div></div><span id="tc">0:00</span>`;
+document.body.appendChild(ctl);
+const css=document.createElement('style');css.textContent=`#ctl{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(10,14,28,.78);border:1px solid rgba(160,170,230,.25);backdrop-filter:blur(12px);font:600 13px 'JetBrains Mono',monospace;color:#cfd5ea;z-index:10;opacity:.35;transition:opacity .3s}#ctl:hover{opacity:1}#ctl button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(124,92,255,.35);color:#fff;font-size:14px;cursor:pointer}#pg{width:min(40vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);cursor:pointer}#pgf{height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}`;document.head.appendChild(css);
+const setP=p=>{playing=p;$('#bp').textContent=p?'❚❚':'▶';$('#bp').setAttribute('aria-label',p?'Pauza':'Odtwórz');last=performance.now()};
+$('#bp').onclick=()=>setP(!playing);$('#br').onclick=()=>{T=0;setP(true)};
+$('#pg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();T=TOTAL*(e.clientX-r.left)/r.width;render(T)};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setP(!playing)}});
+const ui=()=>{$('#pgf').style.width=(T%TOTAL)/TOTAL*100+'%';const s=Math.floor(T%TOTAL);$('#tc').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} / ${Math.floor(TOTAL/60)}:${String(TOTAL%60).padStart(2,'0')}`};
+if(!/capture/.test(location.hash)){addEventListener('resize',fit);fit();(function loop(n){const now=performance.now();if(playing)T=(T+(now-last)/1000)%TOTAL;last=now;render(T);ui();requestAnimationFrame(loop)})()}else{ctl.style.display='none';render(0)}
+
+</script></body></html>
