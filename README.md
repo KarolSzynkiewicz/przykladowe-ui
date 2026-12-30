@@ -10,6 +10,10 @@ Dzięki temu każdy może pobrać dowolny plik, otworzyć go w przeglądarce i o
 
 > To dema, a nie kod produkcyjny. Dane są przykładowe, a układy to koncepcje, nie zrzuty z działającego systemu.
 
+## Online
+
+Wszystkie dema po kolei, ze strzałkami ← → i linkiem do każdego: **https://karolszynkiewicz.github.io/przykladowe-ui/**
+
 ## Jak uruchomić
 
 1. Wejdź do folderu `ui/` i wybierz demo, które chcesz zobaczyć.

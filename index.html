@@ -1,0 +1,39 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przykładowe UI · Chrono</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0d12;color:#e7e9ee;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+#stage{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#12151d;border-top:1px solid #222838}
+button,select,a.btn{background:#1b2030;color:#e7e9ee;border:1px solid #2a3145;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:#6d7cff}
+#title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#count{color:#8b93a7;font-variant-numeric:tabular-nums}
+select{max-width:38vw}
+.brand{color:#8b93a7;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:640px){.brand,#open{display:none}select{max-width:30vw}}
+</style></head><body>
+<div id="stage"><iframe id="f" title="Demo" allow="fullscreen"></iframe></div>
+<div id="bar">
+<span class="brand">Chrono · UI</span>
+<button id="prev" aria-label="Poprzednie demo">←</button>
+<span id="count"></span>
+<button id="next" aria-label="Następne demo">→</button>
+<span id="title"></span>
+<select id="sel" aria-label="Wybierz demo"></select>
+<a class="btn" id="open" target="_blank" rel="noopener">Otwórz osobno ↗</a>
+</div>
+<script>
+const D=[{"t": "Cofanie wydania sprzętu", "s": "cofanie-wydania-sprzetu"}, {"t": "Czas pracy biura", "s": "czas-pracy-biura"}, {"t": "Dokumenty pracowników · matryca ważności", "s": "dokumenty-pracownikow-waznosc"}, {"t": "Dopasowanie kosztów", "s": "dopasowanie-kosztow"}, {"t": "Administracja · działy", "s": "dzialy"}, {"t": "Ewidencja godzin zespołu · widok miesięczny", "s": "ewidencja-godzin-miesieczna"}, {"t": "Flota · terminy OC, AC i przeglądów", "s": "flota-terminy-oc-ac-przeglady"}, {"t": "Godziny biura i wzmianki", "s": "godziny-biura-i-wzmianki"}, {"t": "Od nazwy do karty klienta", "s": "karta-klienta"}, {"t": "Karta kontrahenta w CRM", "s": "karta-kontrahenta-crm"}, {"t": "Karta pracownika · dossier 360°", "s": "karta-pracownika-360"}, {"t": "Karty zatwierdzeń", "s": "karty-zatwierdzen"}, {"t": "Komentarze tygodnia", "s": "komentarze-tygodnia"}, {"t": "Koszt pracy w P&L", "s": "koszt-pracy-w-pl"}, {"t": "Książka serwisowa · auto w warsztacie", "s": "ksiazka-serwisowa-floty"}, {"t": "Logi systemowe", "s": "logi-systemowe"}, {"t": "Luki w obsadzie", "s": "luki-w-obsadzie"}, {"t": "Mieszkania · najem i obłożenie", "s": "mieszkania-najem-oblozenie"}, {"t": "Oś rotacji", "s": "os-rotacji"}, {"t": "Plan tygodnia", "s": "plan-tygodnia"}, {"t": "Zawieszeni · pracownicy bez projektu", "s": "pracownicy-bez-projektu"}, {"t": "Przypomnienia i powiadomienia push", "s": "przypomnienia-push"}, {"t": "Radar terminów (ARGUS)", "s": "radar-terminow"}, {"t": "Rejestr kosztów", "s": "rejestr-kosztow"}, {"t": "Rekrutacja · karta procesu z etapami", "s": "rekrutacja-etapy"}, {"t": "Rotacje · widok osi", "s": "rotacje-widok-osi"}, {"t": "Rozchód z magazynu", "s": "rozchod-z-magazynu"}, {"t": "Słownik dokumentów", "s": "slownik-dokumentow"}, {"t": "Stawki załogi", "s": "stawki-zalogi"}, {"t": "Tablica sprintu", "s": "tablica-sprintu"}, {"t": "Transfery między projektami", "s": "transfery-miedzy-projektami"}, {"t": "Trasa wyjazdu", "s": "trasa-wyjazdu"}, {"t": "Urlopy biura", "s": "urlopy-biura"}, {"t": "Warstwy zapotrzebowania", "s": "warstwy-zapotrzebowania"}, {"t": "Mobilny widok tygodniowy", "s": "widok-tygodniowy-mobile"}, {"t": "Widoki listy pracowników", "s": "widoki-listy-pracownikow"}, {"t": "Wyjazdy i zjazdy", "s": "wyjazdy-i-zjazdy"}, {"t": "Zlecenie wydania z magazynu · kanban", "s": "zlecenie-wydania-kanban"}, {"t": "Zmiany w obsadzie", "s": "zmiany-w-obsadzie"}];let i=0;const f=document.getElementById('f'),sel=document.getElementById('sel');
+D.forEach((d,k)=>{const o=document.createElement('option');o.value=k;o.textContent=d.t;sel.appendChild(o)});
+function go(k,push){i=(k+D.length)%D.length;const d=D[i],u='ui/'+d.s+'.html';f.src=u;
+document.getElementById('title').textContent=d.t;document.getElementById('count').textContent=(i+1)+' / '+D.length;
+document.getElementById('open').href=u;sel.value=i;document.title=d.t+' · Przykładowe UI';
+if(location.hash.slice(1)!==d.s)history[push?'pushState':'replaceState'](null,'','#'+d.s)}
+function fromHash(){const h=location.hash.slice(1);const k=D.findIndex(d=>d.s===h);go(k<0?0:k,false)}
+document.getElementById('prev').onclick=()=>go(i-1,true);document.getElementById('next').onclick=()=>go(i+1,true);
+sel.onchange=()=>go(+sel.value,true);window.addEventListener('popstate',fromHash);
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(i+1,true);if(e.key==='ArrowLeft')go(i-1,true)});
+f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1,true);if(e.key==='ArrowLeft')go(i-1,true)})}catch(_){}});
+fromHash();
+</script></body></html>
