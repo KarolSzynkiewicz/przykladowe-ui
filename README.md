@@ -10,9 +10,13 @@ Dzięki temu każdy może pobrać dowolny plik, otworzyć go w przeglądarce i o
 
 > To dema, a nie kod produkcyjny. Dane są przykładowe, a układy to koncepcje, nie zrzuty z działającego systemu.
 
-## Jak oglądać
+## Jak uruchomić
 
-Pobierz lub otwórz dowolny plik z folderu `ui/` w Chrome lub Safari.
+1. Wejdź do folderu `ui/` i wybierz demo, które chcesz zobaczyć.
+2. Pobierz plik `.html` (na GitHubie przycisk **Download raw file**).
+3. Otwórz go dwuklikiem albo przeciągnij do okna przeglądarki (Chrome lub Safari).
+
+Animacja uruchomi się sama w przeglądarce. Nie trzeba niczego instalować ani mieć internetu.
 
 ## Dema
 
