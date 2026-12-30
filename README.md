@@ -1,8 +1,20 @@
 # Przykładowe UI · Chrono / ERP Delegacje
 
-Animowane koncepcje UI/UX systemu **Chrono (ERP Delegacje)**. Każdy plik w folderze `ui/` to jeden samodzielny HTML (UI + animacja UX, zero zasobów zewnętrznych), nazwany od funkcji, którą pokazuje. Otwórz dowolny w Chrome lub Safari.
+Animowane koncepcje UI/UX systemu **Chrono (ERP Delegacje)**, każda w osobnym pliku nazwanym od funkcji, którą pokazuje.
 
-> Dane są przykładowe, a układy to koncepcje, nie zrzuty z działającego systemu.
+## Dlaczego pojedyncze pliki HTML?
+
+To **celowo** zestaw samodzielnych plików. Każdy HTML zawiera cały swój kod (strukturę, style, animacje i logikę) w jednym miejscu i nie zależy od żadnego środowiska, frameworka, buildu ani zasobów z sieci.
+
+Dzięki temu każdy może pobrać dowolny plik, otworzyć go w przeglądarce i od razu zobaczyć, jak praca wygląda i działa. Nie trzeba niczego instalować ani uruchamiać. Współczesne przeglądarki obsługują wszystko, czego te dema potrzebują, a ich jedynym celem jest prezentacja wizualna, więc ciężkie zależności byłyby tu zbędnym balastem.
+
+> To dema, a nie kod produkcyjny. Dane są przykładowe, a układy to koncepcje, nie zrzuty z działającego systemu.
+
+## Jak oglądać
+
+Pobierz lub otwórz dowolny plik z folderu `ui/` w Chrome lub Safari.
+
+## Dema
 
 - [Cofanie wydania sprzętu](ui/cofanie-wydania-sprzetu.html)
 - [Czas pracy biura](ui/czas-pracy-biura.html)
